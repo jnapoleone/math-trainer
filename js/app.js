@@ -415,6 +415,44 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  ev:function(root){
+    root.innerHTML='<div class="trio" id="et"></div><svg class="chart" viewBox="0 0 320 170" id="ec" role="img" aria-label="Running total of a repeated bet"></svg><div class="legend"><span class="k1">Running total</span><span class="k2">Expected</span></div>'
+      +slider("ep","Chance to win:",5,95,5,50,"%")+slider("ew","Win pays:",1,10,0.5,3,"")+'<p class="muted small">Each play costs $1.</p><button class="btn" id="eagain">Play 200 again</button>';
+    var svg=root.querySelector("#ec"),N=200,W=290,H=140,x0=24,y0=80;
+    function draw(){
+      var p=val(root,"ep")/100,w=val(root,"ew"),ev=p*w-1,t=0,pts=[[x0,y0]],tot=[0];
+      root.querySelector("#ewv").textContent=U.money(w);
+      for(var i=1;i<=N;i++){t+=(Math.random()<p?w:0)-1;tot.push(t)}
+      var m=Math.max(10,Math.abs(ev*N),Math.max.apply(null,tot.map(Math.abs)));
+      function py(v){return y0-(H/2)*v/m}
+      tot.forEach(function(v,i){pts.push([x0+W*i/N,py(v)])});
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/><text x="'+(x0-4)+'" y="'+(y0+4)+'" class="lbl" text-anchor="end">$0</text>'
+        +'<polyline class="l2" points="'+poly([[x0,y0],[x0+W,py(ev*N)]])+'"/><polyline class="l1" points="'+poly(pts.slice(1))+'"/>'
+        +'<text x="'+(x0+W)+'" y="166" class="lbl" text-anchor="end">200 plays</text>';
+      root.querySelector("#et").innerHTML='<span><b>'+(ev<0?"−$":"+$")+Math.abs(ev).toFixed(2)+'</b>EV per play</span><span><b>'+(ev*N<0?"−$":"+$")+U.fmt(Math.abs(ev*N),0)+'</b>expected, 200 plays</span><span><b>'+(t<0?"−$":"+$")+U.fmt(Math.abs(t),1)+'</b>this run</span>';
+    }
+    root.querySelector("#eagain").addEventListener("click",draw);
+    bind(root,["ep","ew"],draw);
+  },
+  sim:function(root){
+    root.innerHTML='<div class="trio" id="mt"></div><svg class="chart" viewBox="0 0 320 170" id="mc" role="img" aria-label="Share of heads as more coins are flipped"></svg>'
+      +'<div class="row"><button class="btn" data-n="10">Flip 10</button><button class="btn" data-n="100">Flip 100</button><button class="btn" data-n="1000">Flip 1,000</button></div><button class="btn ghost" id="mreset">Start over</button>';
+    var svg=root.querySelector("#mc"),flips=0,heads=0,hist=[],W=290,H=140,x0=34,y0=150;
+    function draw(){
+      var n=hist.length,pts=hist.map(function(v,i){return[x0+W*(i+1)/Math.max(n,1),y0-H*v]});
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/><line x1="'+x0+'" y1="'+(y0-H/2)+'" x2="'+(x0+W)+'" y2="'+(y0-H/2)+'" class="base"/>'
+        +'<text x="'+(x0-4)+'" y="'+(y0-H/2+4)+'" class="lbl" text-anchor="end">50%</text><text x="'+(x0-4)+'" y="'+(y0-H+4)+'" class="lbl" text-anchor="end">100%</text><text x="'+(x0-4)+'" y="'+(y0+4)+'" class="lbl" text-anchor="end">0%</text>'
+        +(n?'<polyline class="l1" points="'+poly(pts)+'"/>':"");
+      root.querySelector("#mt").innerHTML='<span><b>'+U.fmt(flips)+'</b>flips</span><span><b>'+U.fmt(heads)+'</b>heads</span><span><b>'+(flips?U.fmt(100*heads/flips,1)+"%":"—")+'</b>heads so far</span>';
+    }
+    Array.prototype.forEach.call(root.querySelectorAll("[data-n]"),function(b){b.addEventListener("click",function(){
+      for(var i=0;i<+b.dataset.n;i++){flips++;if(Math.random()<0.5)heads++;hist.push(heads/flips)}
+      if(hist.length>600){var step=hist.length/600,h=[];for(var j=0;j<600;j++)h.push(hist[Math.floor(j*step)]);h[599]=hist[hist.length-1];hist=h}
+      draw();
+    })});
+    root.querySelector("#mreset").addEventListener("click",function(){flips=0;heads=0;hist=[];draw()});
+    draw();
+  },
   slope:function(root){
     root.innerHTML='<p class="wtxt eq" id="se"></p><svg class="chart" viewBox="0 0 320 220" id="sg" role="img" aria-label="A line with adjustable slope and intercept"></svg>'+slider("sm","Slope m:",-3,3,0.5,1.5,"")+slider("sb","Start b:",-4,8,1,2,"");
     var svg=root.querySelector("#sg"),X0=0,X1=8,Y0=-8,Y1=16,L=30,T=10,W=280,H=190;

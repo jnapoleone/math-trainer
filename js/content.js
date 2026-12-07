@@ -756,6 +756,111 @@ var SKILLS={
       [[simple,"That spreads the total gain evenly without compounding. Compounding needs a smaller yearly rate."],[fmt((c[1]/c[0]-1)*100,0)+"%","That's the total gain over all "+c[2]+" years."]],
       "This is the compound annual growth rate (CAGR): the rate r where (1 + r)<sup>"+c[2]+"</sup> = "+fmt(c[1]/c[0])+".");
   }
+]},
+"prob-basic":{name:"Probability basics",gens:[
+  function(){
+    var c=pick([["rolling a 6 on one die",1,6],["rolling an even number on one die",3,6],["rolling 5 or 6 on one die",2,6],["drawing a heart from a 52-card deck",13,52],["drawing an ace from a 52-card deck",4,52],["flipping heads on a coin",1,2]]),a=r2(c[1]/c[2]*100);
+    return{t:"num",q:"What's the probability of "+c[0]+", as a percent?",a:a,post:"%",tol:0.1,
+      hints:[[c[1],"That's the number of good outcomes. Divide by all "+c[2]+" outcomes."],[r4(c[1]/c[2]),"That's the decimal. Multiply by 100 for the percent."]],
+      why:c[1]+" good out of "+c[2]+" = "+fmt(a,1)+"%"};
+  },
+  function(){
+    var n=pick([40,50,80,200,250,500]),k=pick([2,4,5,10,20]),a=r2(k/n*100);
+    return{t:"num",q:"Of "+n+" small-business loans, "+k+" defaulted. Based on that, what's the chance a loan like these defaults?",a:a,post:"%",tol:0.05,
+      hints:[[r2((n-k)/n*100),"That's the chance it doesn't default."],[k,"Divide by the "+n+" loans."]],why:k+" ÷ "+n+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var p=pick([5,10,15,20,30,35,60,72,95]);
+    return{t:"num",q:"The chance of rain tomorrow is "+p+"%. What's the chance it <b>doesn't</b> rain?",a:100-p,post:"%",
+      hints:[[p,"That's the chance it does rain. The two add up to 100%."]],why:"100% − "+p+"% = "+(100-p)+"%"};
+  }
+]},
+
+"prob-andor":{name:"And, or, at least one",gens:[
+  function(){
+    var n=ri(2,5),a=r2(100/Math.pow(2,n));
+    return{t:"num",q:"You flip a coin "+n+" times. What's the chance of heads <b>every</b> time, as a percent?",a:a,post:"%",tol:0.05,
+      hints:[[50*n,"Probabilities of separate events in a row multiply, they don't add."],[r2(50/n),"Multiply ½ by itself "+n+" times: (½)<sup>"+n+"</sup>."]],why:"(½)<sup>"+n+"</sup> = 1/"+Math.pow(2,n)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var p=pick([10,20,30,40,50]),q=pick([10,20,25,50]),a=r2(p*q/100);
+    return{t:"num",q:"Two separate investments each might fail: one has a "+p+"% chance, the other "+q+"%. What's the chance <b>both</b> fail?",a:a,post:"%",tol:0.05,
+      hints:[[p+q,"For both to happen, multiply: "+p/100+" × "+q/100+"."],[p*q,"Multiply as decimals: "+p/100+" × "+q/100+" = "+r4(p*q/10000)+", then × 100."]],
+      why:p/100+" × "+q/100+" = "+r4(p*q/10000)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var c=pick([[10,2,0.81],[10,3,0.729],[20,2,0.64],[50,2,0.25],[50,3,0.125],[5,2,0.9025],[20,3,0.512]]),a=r2((1-c[2])*100);
+    return{t:"num",q:"Each try has a "+c[0]+"% chance of success. In "+c[1]+" tries, what's the chance of <b>at least one</b> success? ("+(1-c[0]/100)+"<sup>"+c[1]+"</sup> = "+c[2]+")",a:a,post:"%",tol:0.05,
+      hints:[[c[0]*c[1],"Adding overcounts the times you succeed more than once. Use 1 − P(no successes)."],[r2(c[2]*100),"That's the chance of no successes at all. Take it away from 100%."]],
+      why:"1 − "+c[2]+" = "+r4(1-c[2])+" = "+fmt(a)+"%"};
+  }
+]},
+
+"prob-ev":{name:"Expected value",gens:[
+  function(){
+    var cost=pick([1,2,5,10]),p=pick([[1,10],[1,20],[1,50],[1,100]]),prize=pick([5,10,20,50,100,500]),ev=r2(prize*p[0]/p[1]-cost);
+    return{t:"num",q:"A game costs "+money(cost)+" to play. You have a 1 in "+p[1]+" chance of winning "+money(prize)+". What's the expected value of playing, per game? (Use − for a loss.)",a:ev,pre:"$",
+      hints:[[r2(prize*p[0]/p[1]),"That's the expected winnings. Subtract the "+money(cost)+" it costs to play."],[prize-cost,"That's if you win. You only win 1 time in "+p[1]+"."]],
+      why:prize+" ÷ "+p[1]+" − "+cost+" = "+money(ev)};
+  },
+  function(){
+    var pu=pick([50,60,70,80]),up=pick([20,30,40,50]),dn=pick([10,20,30,40]),ev=r2(pu/100*up-(1-pu/100)*dn);
+    return{t:"num",q:"A trade has a "+pu+"% chance to gain "+up+"% and a "+(100-pu)+"% chance to lose "+dn+"%. What's the expected return? (Use − if negative.)",a:ev,post:"%",tol:0.05,
+      hints:[[up-dn,"Weight each outcome by its chance: "+pu/100+" × "+up+" − "+r2(1-pu/100)+" × "+dn+"."],[r2(pu/100*up),"Include the losing case too: − "+r2(1-pu/100)+" × "+dn+"."]],
+      why:pu/100+" × "+up+" − "+r2(1-pu/100)+" × "+dn+" = "+fmt(ev)+"%"};
+  },
+  function(){
+    var c=pick([[[50,10],[30,20],[20,50]],[[60,0],[30,10],[10,100]],[[25,4],[50,8],[25,12]],[[70,5],[20,-10],[10,40]]]);
+    var ev=r2(c.reduce(function(s,x){return s+x[0]/100*x[1]},0));
+    return{t:"num",q:"An investment returns "+c.map(function(x){return signed(x[1])+" with a "+x[0]+"% chance"}).join(", ")+". What's the expected return?",a:ev,post:"%",tol:0.05,
+      hints:[[r2(c.reduce(function(s,x){return s+x[1]},0)/3),"That's a plain average. Weight each return by its chance."]],
+      why:c.map(function(x){return x[0]/100+" × "+x[1]}).join(" + ")+" = "+fmt(ev)+"%"};
+  },
+  function(){
+    return choice("A casino game's expected value is −$0.05 per $1 bet. What happens over 10,000 $1 bets?","You'll very likely be down about $500",
+      [["Anything can happen, so you're as likely up as down","One bet is a coin toss, but over many bets the average gets close to the expected value."],["You'll be down exactly $500","Close to $500 is likely, but not exactly: there's still some luck."],["You'll break even in the long run","Expected value is the long-run average: −5¢ a bet."]],
+      "Expected value is the long-run average per bet: 10,000 × −$0.05 ≈ −$500.");
+  }
+]},
+
+"prob-insure":{name:"Insurance and warranties",gens:[
+  function(){
+    var w=pick([50,80,100,150,200]),p=pick([5,10,15,20]),cost=pick([200,300,400,500,600]),e=cost*p/100;
+    return{t:"num",q:"A "+money(w)+" extended warranty covers a repair that costs "+money(cost)+" and happens to "+p+"% of devices. What's the expected repair cost without the warranty?",a:e,pre:"$",
+      hints:[[cost,"That's if it breaks. It only breaks "+p+"% of the time."],[w-e,"Just the expected repair: "+p/100+" × "+cost+"."]],
+      why:p/100+" × "+cost+" = "+money(e)+(e<w?". The warranty costs "+money(w)+", more than you'd expect to pay.":". The warranty costs "+money(w)+".")};
+  },
+  function(){
+    var prem=pick([100,200,300,500]),cost=pick([2000,5000,10000,20000]),a=r2(prem/cost*100);
+    return{t:"num",q:"Insurance costs "+money(prem)+" a year and pays "+money(cost)+" if something happens. Above what yearly chance does it pay off on average?",a:a,post:"%",tol:0.05,
+      hints:[[r2(cost/prem),"Flipped: break-even chance = premium ÷ payout."],[r4(prem/cost),"That's the decimal. × 100 for the percent."]],
+      why:prem+" ÷ "+fmt(cost)+" = "+fmt(a)+"%: expected payout equals the premium at that chance"};
+  },
+  function(){
+    return choice("Insurance on average pays out less than you pay in premiums. So when does buying it make sense?","When a loss would be too big to absorb",
+      [["Never: it's always a losing bet","On average yes, but it swaps a loss that could ruin you for a small certain cost."],["Whenever it's offered","For small losses you can easily cover, the extra margin isn't worth it: self-insure."],["Only for things that are likely to break","Likely losses make insurance expensive. It's for rare but huge losses."]],
+      "Insure what you can't afford to lose (home, health, liability). Self-insure small things like phone warranties.");
+  }
+]},
+
+"prob-sim":{name:"Simulation",gens:[
+  function(){
+    var p=pick([0.1,0.2,0.25,0.3,0.4,0.5,0.75]);
+    return{t:"num",q:"In code, <b>Math.random() &lt; "+p+"</b> is true about what percent of the time?",a:p*100,post:"%",
+      hints:[[r2(100-p*100),"Math.random() gives a number from 0 to 1. Being below "+p+" happens "+p*100+"% of the time."],[p,"That's the decimal. × 100."]],
+      why:"Math.random() is equally likely to land anywhere from 0 to 1, so below "+p+" is "+p*100+"% of the range.",
+      code:"if (Math.random() < "+p+") {\n  // happens about "+p*100+"% of the time\n}"};
+  },
+  function(){
+    var n=pick([1000,10000,100000]),c=pick([["coin flips","heads",0.5],["die rolls","sixes",1/6],["die rolls","even numbers",0.5],["simulated loans with a 4% default rate","defaults",0.04]]),a=Math.round(n*c[2]);
+    return{t:"num",q:"You simulate "+fmt(n)+" "+c[0]+". About how many "+c[1]+" do you expect?",a:a,tol:n*0.002+1,
+      hints:[[n,"Only some of them: "+fmt(n)+" × "+r4(c[2])+"."]],why:fmt(n)+" × "+fmt(c[2],4)+" ≈ "+fmt(a)};
+  },
+  function(){
+    return choice("You run a simulation 10 times and then 10,000 times. Which is true?","The 10,000-run average is much closer to the true value",
+      [["Both are equally reliable","Small samples swing a lot. Averages settle down as runs increase."],["The 10-run average is more accurate, since there's less noise","Fewer runs means more noise, not less."],["10,000 runs gives exactly the true value","Close, but there's still a little randomness."]],
+      "The law of large numbers: the more runs, the closer the average gets to the expected value.");
+  }
 ]}
 
 };
@@ -1143,6 +1248,64 @@ var UNITS=[
     code:"const cagr = Math.pow(end / start, 1 / years) - 1;"},
   {t:"choice",q:"A stock went from $100 to $200 in 10 years (1.072<sup>10</sup> ≈ 2). What steady yearly growth is that?",opts:["7.2%","10%","100%","20%"],a:0,
     fb:{1:"That spreads the 100% gain over 10 years without compounding. Compounding needs less.",2:"That's the total gain over all 10 years."},why:"Doubling in 10 years ≈ 7.2% a year. The Rule of 72 again: 72 ÷ 10."},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"prob",title:"Probability and expected value",blurb:"Odds, bets, insurance, and simulating it in code.",lessons:[
+
+{id:"prob-1",title:"Probability is a fraction",skill:"prob-basic",steps:[
+  {t:"read",html:"<p>When outcomes are equally likely:</p><p><span class='f'>probability = good outcomes ÷ all outcomes</span></p><p class='ex'>Rolling a 6: 1 ÷ 6 ≈ 16.7%</p><p>It's always between 0 (never) and 1 (certain), or 0% to 100%.</p>",
+    code:"const p = good / total; // 1 / 6 ≈ 0.167"},
+  {t:"num",q:"What's the chance of rolling a 1 or a 2 on one die, as a percent?",a:33.33,post:"%",tol:0.1,hints:[[2,"That's the number of good outcomes. Divide by all 6."],[0.33,"That's the decimal. × 100."]],why:"2 ÷ 6 ≈ 33.3%"},
+  {t:"read",html:"<p>In finance you rarely count outcomes. You estimate from history: if 3 of 100 similar loans defaulted, a fair estimate is 3%.</p><p>The chance something <b>doesn't</b> happen is <span class='f'>1 − p</span></p>"},
+  {t:"num",q:"Historically, 6 out of 200 bonds like this one defaulted. What's the estimated chance this one <b>doesn't</b> default?",a:97,post:"%",
+    hints:[[3,"That's the chance it does default. Take it away from 100%."],[194,"As a percent: 194 ÷ 200 × 100."]],why:"6 ÷ 200 = 3%, so 100% − 3% = 97%"},
+  {t:"gen",n:3}
+]},
+
+{id:"prob-2",title:"And, or, at least one",skill:"prob-andor",steps:[
+  {t:"read",html:"<p>For separate (independent) events, the chance that <b>both</b> happen is the product:</p><p><span class='f'>P(A and B) = P(A) × P(B)</span></p><p class='ex'>Two coin flips, both heads: ½ × ½ = ¼ = 25%</p>",code:"const both = pA * pB;"},
+  {t:"num",q:"Two independent startups each have a 30% chance of success. What's the chance <b>both</b> succeed?",a:9,post:"%",tol:0.05,
+    hints:[[60,"For both, multiply: 0.3 × 0.3."],[900,"Multiply as decimals: 0.3 × 0.3 = 0.09."]],why:"0.3 × 0.3 = 0.09 = 9%"},
+  {t:"read",html:"<p><b>At least one</b> is easiest backwards: take away the chance of <b>none</b>.</p><p><span class='f'>P(at least one) = 1 − P(none)</span></p><p class='ex'>Each of 2 startups: 30% success.<br>Chance neither succeeds: 0.7 × 0.7 = 0.49<br>At least one succeeds: 1 − 0.49 = 51%</p>",
+    code:"const none = Math.pow(1 - p, n);\nconst atLeastOne = 1 - none;"},
+  {t:"num",q:"You make 3 independent bets, each with a 50% chance to win. What's the chance you win <b>at least one</b>?",a:87.5,post:"%",tol:0.05,
+    hints:[[150,"Adding overcounts. Use 1 − P(lose all three)."],[12.5,"That's the chance of losing all three. Take it from 100%."]],why:"Lose all: 0.5³ = 0.125. At least one win: 1 − 0.125 = 87.5%"},
+  {t:"choice",q:"A stock has a 10% chance of a crash each year. Over 10 years, is a crash certain?",opts:["No: about 65% chance of at least one","Yes: 10 × 10% = 100%","No: still 10%"],a:0,
+    fb:{1:"Adding chances overcounts. Use 1 − 0.9<sup>10</sup> ≈ 1 − 0.35.",2:"Each year adds another chance. 1 − 0.9<sup>10</sup> ≈ 65%."},why:"0.9<sup>10</sup> ≈ 0.35 of no crash, so ≈ 65% of at least one."},
+  {t:"gen",n:3}
+]},
+
+{id:"prob-3",title:"Expected value",skill:"prob-ev",steps:[
+  {t:"read",html:"<p><b>Expected value</b> (EV) is the long-run average result: each outcome times its chance, added up.</p><p><span class='f'>EV = Σ probability × value</span></p><p class='ex'>Pay $1 to flip a coin: heads wins $3, tails nothing.<br>EV = 0.5 × $3 − $1 = +$0.50 a play</p>",
+    code:"const ev = outcomes.reduce((s, o) => s + o.p * o.value, 0);"},
+  {t:"read",html:"<p>Drag the sliders. The line plays the bet 200 times: one play is luck, but the average heads toward the EV.</p>",widget:"ev"},
+  {t:"num",q:"A $2 lottery ticket has a 1 in 1,000,000 chance of winning $1,000,000 (and nothing else). What's the EV per ticket? (Use − for a loss.)",a:-1,pre:"$",
+    hints:[[1,"That's the expected winnings. Subtract the $2 ticket."],[999998,"That's if you win. You win once in a million."]],why:"1,000,000 ÷ 1,000,000 − 2 = −$1 a ticket: you lose half of what you spend, on average."},
+  {t:"num",q:"A trade has a 60% chance to gain 25% and a 40% chance to lose 20%. What's the expected return?",a:7,post:"%",tol:0.05,
+    hints:[[5,"Weight each outcome by its chance: 0.6 × 25 − 0.4 × 20."],[15,"Include the losing case: − 0.4 × 20."]],why:"0.6 × 25 − 0.4 × 20 = 15 − 8 = +7%"},
+  {t:"gen",n:3}
+]},
+
+{id:"prob-4",title:"Insurance and warranties",skill:"prob-insure",steps:[
+  {t:"read",html:"<p>Insurance is a bet you expect to lose. The insurer prices it above the expected payout, which covers their costs and profit.</p><p class='ex'>$150 phone warranty. Repair costs $400, and 15% of phones need one.<br>Expected repair: 0.15 × $400 = $60. You'd pay $150 to avoid $60.</p>"},
+  {t:"num",q:"A $120 laptop warranty covers a $600 repair that 10% of laptops need. What's the expected repair cost without it?",a:60,pre:"$",hints:[[600,"That's if it breaks, which is only 10% of the time."],[60.5,"0.1 × 600."]],why:"0.1 × 600 = $60, half the price of the warranty."},
+  {t:"read",html:"<p>The <b>break-even chance</b> is where the expected payout equals the price:</p><p><span class='f'>break-even chance = premium ÷ payout</span></p><p>If the real chance is lower, you're overpaying on average.</p>"},
+  {t:"num",q:"Travel insurance costs $80 and pays $2,000 if you have to cancel. Above what chance of cancelling does it pay off on average?",a:4,post:"%",hints:[[25,"Flipped: premium ÷ payout = 80 ÷ 2,000."],[0.04,"That's the decimal. × 100."]],why:"80 ÷ 2,000 = 4%"},
+  {t:"choice",q:"So is insurance a bad deal?",opts:["For losses you could absorb, usually yes. For ruinous ones, it's worth it.","Always: negative EV means never buy it","Never: it's always worth the peace of mind"],a:0,
+    fb:{1:"A small certain cost can be worth it to avoid a loss that would ruin you, like a house fire.",2:"For small losses you can cover yourself, you're paying extra for nothing."},why:"Insure the big, rare losses. Self-insure the small ones."},
+  {t:"gen",n:3}
+]},
+
+{id:"prob-5",title:"Simulate it",skill:"prob-sim",steps:[
+  {t:"read",html:"<p>When the maths gets hard, programmers <b>simulate</b>: run the random process thousands of times and look at the results. This is called a <b>Monte Carlo</b> simulation.</p>",
+    code:"let heads = 0;\nfor (let i = 0; i < 10000; i++) {\n  if (Math.random() < 0.5) heads++;\n}\nheads / 10000; // ≈ 0.5"},
+  {t:"read",html:"<p>Flip some coins. With few flips the share of heads jumps around. With many, it settles near 50%: the <b>law of large numbers</b>.</p>",widget:"sim"},
+  {t:"num",q:"In code, <b>Math.random() &lt; 0.04</b> is true about what percent of the time?",a:4,post:"%",hints:[[96,"Being below 0.04 is the small part of the range: 4%."],[0.04,"That's the decimal. × 100."]],why:"Math.random() lands anywhere from 0 to 1, so it's below 0.04 about 4% of the time. A neat way to simulate a 4% default rate."},
+  {t:"choice",q:"Which simulates one year of a portfolio that gains 20% with 60% chance and loses 10% otherwise?",
+    code:"let v = 1000;",opts:["v *= Math.random() < 0.6 ? 1.2 : 0.9;","v *= Math.random() < 0.6 ? 0.9 : 1.2;","v += Math.random() < 0.6 ? 0.2 : -0.1;","v *= 0.6 * 1.2 + 0.4 * 0.9;"],a:0,
+    fb:{1:"Swapped: the 60% branch should be the gain.",2:"That adds 0.2 dollars. Multiply by 1.2 for +20%.",3:"That's the expected factor every year, with no randomness: it's not a simulation."},why:"60% of the time ×1.2, otherwise ×0.9. Run it 10,000 times to see the spread of outcomes."},
   {t:"gen",n:3}
 ]}
 
