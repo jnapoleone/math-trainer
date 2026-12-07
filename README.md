@@ -10,6 +10,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 6, Functions and graphs:** reading a graph · slope is a rate · lines: y = mx + b · linear vs exponential · reading financial charts
 **Unit 7, Probability and expected value:** probability is a fraction · and, or, at least one · expected value · insurance and warranties · simulate it
 **Unit 8, Statistics for risk:** mean and median · volatility: standard deviation · the bell curve · correlation · diversification
+**Unit 9, Time value of money:** a dollar today vs. tomorrow · valuing a stream of payments · net present value · internal rate of return · putting it all together
 
 The **</>** button shows the JavaScript version of each idea.
 

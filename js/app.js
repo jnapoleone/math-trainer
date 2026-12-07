@@ -425,7 +425,7 @@ var WIDGETS={
   },
   npv:function(root){
     var cost=10000,C=[3000,3000,3000,3000,3000];
-    root.innerHTML='<div class="trio" id="pt2"></div><svg class="chart" viewBox="0 0 320 180" id="pn" role="img" aria-label="Cash flows and their present values"></svg><div class="legend"><span class="k2">Cash flow</span><span class="k1">Worth today</span></div>'+slider("pr","Discount rate:",0,30,1,8,"%");
+    root.innerHTML='<div class="trio" id="pt2"></div><svg class="chart" viewBox="0 0 320 180" id="pn" role="img" aria-label="Cash flows and their present values"></svg><div class="legend"><span class="k2">Cash flow (outline)</span><span class="k1">Worth today</span></div>'+slider("pr","Discount rate:",0,30,1,8,"%");
     var svg=root.querySelector("#pn"),x0=30,y0=100,H=80,bw=40;
     bind(root,["pr"],function(){
       var r=val(root,"pr")/100,pv=0,h='<line x1="20" x2="310" y1="'+y0+'" y2="'+y0+'" class="axis"/>';
@@ -436,7 +436,7 @@ var WIDGETS={
           +'<text x="'+(x+(bw-8)/2)+'" y="'+(y0+12)+'" class="lbl" text-anchor="middle">yr '+(t+1)+'</text>'});
       svg.innerHTML=h+'<text x="'+(x0+17)+'" y="'+(y0-4)+'" class="lbl" text-anchor="middle">now</text>';
       var npv=pv-cost;
-      root.querySelector("#pt2").innerHTML='<span><b>'+U.money(Math.round(pv))+'</b>inflows today</span><span><b class="'+(npv>=0?"pos":"neg")+'">'+(npv<0?"−$":"+$")+U.fmt(Math.abs(Math.round(npv)),0)+'</b>NPV</span><span><b>'+(Math.abs(npv)<150?"≈ 0":npv>0?"Do it":"Skip it")+'</b>'+(Math.abs(npv)<150?"IRR is here":"decision")+'</span>';
+      root.querySelector("#pt2").innerHTML='<span><b>'+U.money(Math.round(pv))+'</b>inflows today</span><span><b class="'+(npv>=0?"pos":"neg")+'">'+(npv<0?"−$":"+$")+U.fmt(Math.abs(Math.round(npv)),0)+'</b>NPV</span><span><b>'+(Math.abs(npv)<150?"≈ "+Math.round(r*100)+"%":npv>0?"Do it":"Skip it")+'</b>'+(Math.abs(npv)<150?"is the IRR":"decision")+'</span>';
     });
   },
   bell:function(root){
