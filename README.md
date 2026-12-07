@@ -5,6 +5,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 1, Percentages:** percent ↔ decimal ↔ fraction · a percent of a number · percent change · ups and downs don't cancel · percentage points and fees
 **Unit 2, Compound growth:** growth factors · interest on interest · the compound growth formula · the Rule of 72 · inflation and real returns
 **Unit 3, Algebra: undoing a function:** formulas are functions · undoing a function · break-even · rearranging formulas · when two plans cost the same
+**Unit 4, Logarithms:** logs count multiplications · halving and binary search · logs undo exponents · how long until…? · log scales
 
 The **</>** button shows the JavaScript version of each idea.
 

@@ -400,6 +400,131 @@ var SKILLS={
       hints:[[r2((d-b)/(a+c)),"Subtract "+(c===1?"":c)+"x from both sides: "+(a-c)+"x + "+b+" = "+d+"."],[r2((d+b)/(a-c)),"Subtract "+b+" from both sides, don't add it."]],
       why:(a-c)+"x = "+d+" − "+b+" = "+(d-b)+", so x = "+x};
   }
+]},
+"log-count":{name:"What a log counts",gens:[
+  function(){
+    var k=ri(2,10),N=Math.pow(2,k);
+    return{t:"num",q:"log<sub>2</sub> "+fmt(N)+" = ? <span class='muted'>(How many 2s multiply to make "+fmt(N)+"?)</span>",a:k,
+      hints:[[N/2,"A log counts how many times you multiply by 2, not half of "+fmt(N)+"."],[k+1,"Count again: 2 multiplied by itself "+k+" times is "+fmt(N)+"."]],
+      why:"2<sup>"+k+"</sup> = "+fmt(N)};
+  },
+  function(){
+    var k=ri(1,7),N=Math.pow(10,k);
+    return{t:"num",q:"log<sub>10</sub> "+fmt(N)+" = ?",a:k,
+      hints:[[k+1,"Count the zeros, not the digits."],[N/10,"A log counts how many 10s multiply to make it."]],
+      why:"10<sup>"+k+"</sup> = "+fmt(N)};
+  },
+  function(){
+    var b=pick([3,5]),k=ri(2,b===3?5:4),N=Math.pow(b,k);
+    return{t:"num",q:"log<sub>"+b+"</sub> "+fmt(N)+" = ? <span class='muted'>(How many "+b+"s multiply to make "+fmt(N)+"?)</span>",a:k,
+      hints:[[r2(N/b),"The log is a count of "+b+"s, not "+fmt(N)+" ÷ "+b+"."]],
+      why:b+"<sup>"+k+"</sup> = "+fmt(N)};
+  },
+  function(){
+    var P=pick([1000,2000,5000]),k=ri(2,6),m=Math.pow(2,k);
+    return{t:"num",q:"Money grows from "+money(P)+" to "+money(P*m)+". How many times did it double?",a:k,post:" doublings",
+      hints:[[m,"That's how many times bigger it got. Doublings count the 2s: "+m+" = 2<sup>"+k+"</sup>."],[m/2,"Count them: each doubling multiplies by 2. "+m+" = 2<sup>"+k+"</sup>."]],
+      why:"×"+m+" = 2<sup>"+k+"</sup>, so log<sub>2</sub> "+m+" = "+k+" doublings"};
+  }
+]},
+
+"log-halve":{name:"Halving and binary search",gens:[
+  function(){
+    var k=pick([8,10,12,16,20]),N=Math.pow(2,k);
+    return{t:"num",q:"A sorted list has "+fmt(N)+" items. Binary search halves it every guess. How many halvings to get down to 1 item?",a:k,post:" guesses",
+      hints:[[N/2,"Count the halvings, not the items. "+fmt(N)+" = 2<sup>"+k+"</sup>."],[k+1,"Check: 2<sup>"+k+"</sup> = "+fmt(N)+"."]],
+      why:"log<sub>2</sub> "+fmt(N)+" = "+k};
+  },
+  function(){
+    var c=pick([[1000,10,3],[1000000,20,6],[1000000000,30,9],[1000000000000,40,12]]);
+    return{t:"num",q:"About how many halvings does it take to get from "+fmt(c[0])+" down to 1? (2<sup>10</sup> = 1,024 ≈ 1,000)",a:c[1],post:" halvings",
+      hints:[[c[2],"That counts factors of 10. Each factor of about 1,000 is 10 halvings."],[c[0]/2,"Count the halvings, not the items."]],
+      why:fmt(c[0])+" ≈ (2<sup>10</sup>)<sup>"+c[1]/10+"</sup> = 2<sup>"+c[1]+"</sup>"};
+  },
+  function(){
+    var d=ri(2,7),N=ri(Math.pow(10,d-1)+1,Math.pow(10,d)-1);
+    return choice("log<sub>10</sub> "+fmt(N)+" is between which two whole numbers?",(d-1)+" and "+d,
+      [[d+" and "+(d+1),fmt(N)+" has "+d+" digits, so it's between 10<sup>"+(d-1)+"</sup> and 10<sup>"+d+"</sup>."],[(d-2)+" and "+(d-1),"Too small: 10<sup>"+(d-1)+"</sup> = "+fmt(Math.pow(10,d-1))+", which is less than "+fmt(N)+"."],[(d*2)+" and "+(d*2+1),"log<sub>10</sub> is about the number of digits."]],
+      fmt(N)+" has "+d+" digits: 10<sup>"+(d-1)+"</sup> ≤ "+fmt(N)+" < 10<sup>"+d+"</sup>.");
+  }
+]},
+
+"log-solve":{name:"Logs undo exponents",gens:[
+  function(){
+    var b=pick([2,3,5,10,10]),k,N;
+    if(b===10&&Math.random()<0.4){k=-ri(1,3);N=Math.pow(10,k);return{t:"num",q:"Solve: <b>10<sup>x</sup> = "+N.toFixed(-k)+"</b>",a:k,
+      hints:[[-k,"Check the sign: "+N.toFixed(-k)+" = 1/"+fmt(1/N)+" = 10<sup>"+k+"</sup>. Numbers below 1 have negative logs."]],why:"10<sup>"+k+"</sup> = 1/"+fmt(Math.round(1/N))+" = "+N.toFixed(-k)}}
+    k=ri(2,{2:8,3:5,5:4,10:6}[b]);N=Math.pow(b,k);
+    return{t:"num",q:"Solve: <b>"+b+"<sup>x</sup> = "+fmt(N)+"</b>",a:k,
+      hints:[[r2(N/b),"x is the exponent: how many "+b+"s multiply to make "+fmt(N)+"."]],why:"x = log<sub>"+b+"</sub> "+fmt(N)+" = "+k};
+  },
+  function(){
+    var p=ri(1,5),q=ri(1,5);
+    return{t:"num",q:"log<sub>10</sub>("+fmt(Math.pow(10,p))+" × "+fmt(Math.pow(10,q))+") = ?",a:p+q,
+      hints:[[p*q,"Logs turn multiplication into addition: "+p+" + "+q+"."]],why:p+" + "+q+" = "+(p+q)};
+  },
+  function(){
+    var c=pick([
+      ["log(a × b)","log a + log b",[["log a × log b","Multiplying inside the log becomes adding outside."],["log(a + b)"],["log a − log b"]]],
+      ["log(a ÷ b)","log a − log b",[["log a ÷ log b","Dividing inside the log becomes subtracting outside."],["log(a − b)"],["log a + log b"]]],
+      ["log(a<sup>n</sup>)","n × log a",[["(log a)<sup>n</sup>","The exponent comes down in front as a multiplier."],["log a + n"],["log(n × a)"]]],
+      ["log 1","0",[["1","Any base to the power 0 is 1, so log 1 = 0."],["10"],["It has no value"]]]
+    ]);
+    return choice(c[0]+" equals:",c[1],c[2],"Logs turn × into +, ÷ into −, and powers into multipliers.");
+  },
+  function(){
+    var p=ri(2,4),n=ri(2,5);
+    return{t:"num",q:"log<sub>10</sub>("+fmt(Math.pow(10,p))+"<sup>"+n+"</sup>) = ?",a:p*n,
+      hints:[[p+n,"The exponent comes down as a multiplier: "+n+" × "+p+"."]],why:n+" × log "+fmt(Math.pow(10,p))+" = "+n+" × "+p+" = "+p*n};
+  }
+]},
+
+"log-time":{name:"Solving for time",gens:[
+  function(){
+    var R={3:0.0296,4:0.0392,5:0.0488,6:0.0583,7:0.0677,8:0.0770,10:0.0953,12:0.1133},M={2:0.6931,3:1.0986,4:1.3863,5:1.6094,10:2.3026};
+    var r=pick([3,4,5,6,7,8,10,12]),m=pick([2,3,4,5,10]),P=pick([1000,2000,5000,10000]),a=r2(M[m]/R[r]);
+    return{t:"num",q:money(P)+" grows at "+r+"% a year. How many years until it's "+money(P*m)+"?<br><span class='muted'>(ln "+m+" ≈ "+M[m]+", ln "+(1+r/100)+" ≈ "+R[r]+")</span>",a:a,post:" years",tol:0.15,
+      hints:[[r2((m-1)*100/r),"That's simple interest. With compounding: ln "+m+" ÷ ln "+(1+r/100)+"."],[r4(R[r]/M[m]),"Flip it: ln(target ÷ start) goes on top."],[r2(M[m]*R[r]),"Divide the logs, don't multiply them."]],
+      why:"n = ln "+m+" ÷ ln "+(1+r/100)+" = "+M[m]+" ÷ "+R[r]+" ≈ "+fmt(a,1)+" years"};
+  },
+  function(){
+    var c=pick([[18,0.1655],[20,0.1823],[24,0.2151]]),a=r2(0.6931/c[1]);
+    return{t:"num",q:"Credit card debt grows at "+c[0]+"% a year if you don't pay it. How many years until it doubles?<br><span class='muted'>(ln 2 ≈ 0.6931, ln "+(1+c[0]/100)+" ≈ "+c[1]+")</span>",a:a,post:" years",tol:0.15,
+      hints:[[r2(100/c[0]),"That's simple interest. Use the logs: 0.6931 ÷ "+c[1]+"."],[r4(c[1]/0.6931),"Flip it: ln 2 goes on top."]],
+      why:"0.6931 ÷ "+c[1]+" ≈ "+fmt(a,1)+" years (the Rule of 72 says "+fmt(72/c[0],1)+")"};
+  },
+  function(){
+    return choice("Which code gives the years for <b>start</b> to grow to <b>target</b> at yearly rate <b>r</b> (as a decimal)?",
+      "Math.log(target / start) / Math.log(1 + r)",
+      [["Math.log(1 + r) / Math.log(target / start)","Flipped: the growth you need goes on top."],
+       ["Math.log(target - start) / Math.log(1 + r)","Growth is about the ratio target ÷ start, not the difference."],
+       ["(target / start) / Math.log(1 + r)","Take the log of the ratio too."]],
+      "start × (1 + r)<sup>n</sup> = target → n × ln(1 + r) = ln(target ÷ start).");
+  }
+]},
+
+"log-scale":{name:"Log scales",gens:[
+  function(){
+    var a=pick([2,5,10,20]),m=pick([2,3,5,10]),b=pick([40,50,100,200,300]),ans=b*m;
+    return{t:"num",q:"On a log-scale chart, a move from "+money(a)+" to "+money(a*m)+" looks the same size as a move from "+money(b)+" to what?",a:ans,pre:"$",
+      hints:[[b+a*m-a,"That's the same dollar move. A log scale shows ratios: multiply "+money(b)+" by "+m+"."]],
+      why:"Both are ×"+m+": "+b+" × "+m+" = "+money(ans)};
+  },
+  function(){
+    var a=pick([10,20,25,50]),m=pick([2,3,4]),b=pick([100,150,200,300]);
+    return choice("On a log-scale chart, which move looks the same size as "+money(a)+" → "+money(a*m)+"?",
+      money(b)+" → "+money(b*m),
+      [[money(b)+" → "+money(b+a*m-a),"That's the same dollar move. On a log scale it looks much smaller."],
+       [money(b)+" → "+money(b*(m+1)),"That's ×"+(m+1)+", not ×"+m+"."],
+       [money(b)+" → "+money(b+a),"Compare ratios: "+money(a*m)+" ÷ "+money(a)+" = "+m+"."]],
+      "Both are ×"+m+". On a log scale, equal ratios look equal.");
+  },
+  function(){
+    var g=pick([2,10]),n=ri(2,g===2?5:3),start=pick([1,5,10]),a=start*Math.pow(g,n);
+    return{t:"num",q:"A log chart's gridlines each mean ×"+g+". A stock at "+money(start)+" climbs "+n+" gridlines. What's it worth now?",a:a,pre:"$",
+      hints:[[start+g*n,"Each gridline multiplies by "+g+", it doesn't add."],[start*g*n,"Multiply by "+g+" once per gridline: "+start+" × "+g+"<sup>"+n+"</sup>."]],
+      why:start+" × "+g+"<sup>"+n+"</sup> = "+money(a)};
+  }
 ]}
 
 };
@@ -600,6 +725,70 @@ var UNITS=[
   {t:"num",q:"Solve: <b>3x + 10 = x + 40</b>",a:15,hints:[[12.5,"Subtract x from both sides: 2x + 10 = 40."],[25,"Subtract 10 from both sides, don't add it."],[7.5,"Subtract x from both sides, giving 2x, not 4x."]],why:"2x = 30, so x = 15"},
   {t:"num",q:"Broker A charges nothing a year but $10 a trade. Broker B charges $120 a year and $4 a trade. At how many trades a year do they cost the same?",a:20,post:" trades",
     hints:[[12,"Compare what you save per trade: $10 − $4 = $6."],[8.57,"Subtract the per-trade fees: $10 − $4 = $6."]],why:"0 + 10x = 120 + 4x → 6x = 120 → x = 20 trades"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"log",title:"Logarithms",blurb:"How many doublings? How many years? Logs count multiplications.",lessons:[
+
+{id:"log-1",title:"Logs count multiplications",skill:"log-count",steps:[
+  {t:"read",html:"<p>A <b>logarithm</b> answers one question: how many times do I multiply by the base to get this number?</p><p class='ex'>2 × 2 × 2 = 8, so log<sub>2</sub> 8 = 3</p>",
+    code:"function log2(n) {\n  let count = 0;\n  while (n > 1) { n /= 2; count++; }\n  return count;\n}\nlog2(8); // 3"},
+  {t:"read",html:"<p><b>Base 10</b> counts zeros: log<sub>10</sub> 1,000 = 3.</p><p><b>Base 2</b> counts doublings, which is the one for money: if your balance grew ×8, it doubled log<sub>2</sub> 8 = 3 times.</p>"},
+  {t:"num",q:"log<sub>2</sub> 32 = ?",a:5,hints:[[16,"Count the 2s: 2 × 2 × 2 × 2 × 2 = 32."],[6,"Count again: 2<sup>5</sup> = 32."]],why:"2<sup>5</sup> = 32"},
+  {t:"num",q:"log<sub>10</sub> 1,000,000 = ?",a:6,hints:[[7,"Count the zeros, not the digits."]],why:"10<sup>6</sup> = 1,000,000"},
+  {t:"num",q:"An investment grew from $1,000 to $16,000. How many times did it double?",a:4,post:" doublings",
+    hints:[[16,"That's how many times bigger it got. Doublings count the 2s: 16 = 2<sup>4</sup>."],[8,"Count them: $1k → $2k → $4k → $8k → $16k."]],why:"×16 = 2<sup>4</sup>: four doublings"},
+  {t:"gen",n:3}
+]},
+
+{id:"log-2",title:"Halving: why binary search is fast",skill:"log-halve",steps:[
+  {t:"read",html:"<p>Binary search checks the middle of a sorted list and throws away half every guess.</p><p>From 1,024 items to 1 takes log<sub>2</sub> 1,024 = <b>10</b> guesses. Checking one by one could take 1,024.</p>",
+    code:"function search(arr, x) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {           // runs ~log2(n) times\n    const mid = (lo + hi) >> 1;\n    if (arr[mid] === x) return mid;\n    arr[mid] < x ? lo = mid + 1 : hi = mid - 1;\n  }\n  return -1;\n}"},
+  {t:"read",html:"<p>Drag the list size. Logs grow very slowly.</p>",widget:"halving"},
+  {t:"read",html:"<p>A handy anchor: <b>2<sup>10</sup> = 1,024 ≈ 1,000</b>.</p><p>So every ×1,000 is about 10 more halvings: a thousand ≈ 10, a million ≈ 20, a billion ≈ 30.</p>"},
+  {t:"num",q:"About how many guesses does binary search need for a sorted list of 1,000,000 items?",a:20,post:" guesses",
+    hints:[[6,"That counts factors of 10. Each factor of 1,000 is about 10 halvings."],[500000,"Count the halvings, not the items."],[10,"That's for 1,000 items. A million is 1,000 × 1,000."]],why:"1,000,000 ≈ 2<sup>20</sup>"},
+  {t:"choice",q:"A sorted list grows from 1,000 to 1,000,000 items, 1,000 times bigger. How does binary search's number of steps change?",
+    opts:["About 10 more steps","About 1,000 times as many","About 999,000 more","No change"],a:0,
+    fb:{1:"That's how one-by-one search grows. Binary search grows with the log.",2:"Binary search grows with the log: ×1,000 adds about 10 halvings.",3:"It does change, just slowly: ×1,000 adds about 10 halvings."},
+    why:"About 10 → about 20. That's why sorted data and indexes matter."},
+  {t:"read",html:"<p>log<sub>10</sub> also tells you the size of a number: it's about the number of digits.</p><p class='ex'>A balance of $10,000–$99,999 (5 digits) has a log<sub>10</sub> between 4 and 5.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"log-3",title:"Logs undo exponents",skill:"log-solve",steps:[
+  {t:"read",html:"<p>Exponents and logs are <b>inverse functions</b>, like × and ÷.</p><p class='ex'>2<sup>x</sup> = 32 → x = log<sub>2</sub> 32 = 5</p>",
+    code:"Math.log2(32);    // 5\nMath.log10(1000); // 3\nMath.log(x);      // natural log, base e ≈ 2.718"},
+  {t:"num",q:"Solve: <b>3<sup>x</sup> = 81</b>",a:4,hints:[[27,"x is the exponent: how many 3s multiply to make 81?"]],why:"3 × 3 × 3 × 3 = 81"},
+  {t:"num",q:"Solve: <b>10<sup>x</sup> = 0.01</b>",a:-2,hints:[[2,"0.01 = 1/100 = 10<sup>−2</sup>. Numbers below 1 have negative logs."]],why:"10<sup>−2</sup> = 1/100 = 0.01"},
+  {t:"read",html:"<p>The superpower: logs turn <b>multiplication into addition</b>.</p><p><span class='f'>log(a × b) = log a + log b</span></p><p class='ex'>log<sub>10</sub>(100 × 1,000) = 2 + 3 = 5</p><p>And they bring exponents down: <span class='f'>log(a<sup>n</sup>) = n × log a</span>. That's how you solve for an exponent.</p>"},
+  {t:"num",q:"log<sub>10</sub>(100 × 10,000) = ?",a:6,hints:[[8,"Add the logs, don't multiply them: 2 + 4."]],why:"2 + 4 = 6"},
+  {t:"choice",q:"log(a<sup>n</sup>) equals:",opts:["n × log a","(log a)<sup>n</sup>","log a + n","log(n × a)"],a:0,
+    fb:{1:"The exponent comes down in front as a multiplier.",2:"The exponent multiplies, it doesn't add."},why:"Example: log<sub>10</sub>(100<sup>3</sup>) = 3 × 2 = 6, and 100<sup>3</sup> = 1,000,000 ✓"},
+  {t:"gen",n:4}
+]},
+
+{id:"log-4",title:"How long until…?",skill:"log-time",steps:[
+  {t:"read",html:"<p>The Rule of 72 is an estimate. To solve <span class='f'>start × (1 + r)<sup>n</sup> = target</span> for n exactly:</p><p class='ex'>÷ start: (1 + r)<sup>n</sup> = target ÷ start<br>take logs: n × ln(1 + r) = ln(target ÷ start)</p><p><span class='f'>n = ln(target ÷ start) ÷ ln(1 + r)</span></p>",
+    code:"const years = Math.log(target / start) / Math.log(1 + r);"},
+  {t:"read",html:"<p><b>ln</b> is the natural log (base e ≈ 2.718), the one calculators and <code>Math.log</code> use. Any base works if you use the same one on top and bottom. The questions here give you the log values.</p>"},
+  {t:"num",q:"$1,000 grows at 7% a year. How many years until it's $2,000?<br><span class='muted'>(ln 2 ≈ 0.6931, ln 1.07 ≈ 0.0677)</span>",a:10.24,post:" years",tol:0.15,
+    hints:[[14.29,"That's simple interest. Use the logs: 0.6931 ÷ 0.0677."],[0.1,"Flip it: ln 2 goes on top."]],why:"0.6931 ÷ 0.0677 ≈ 10.2 years. The Rule of 72 said 10.3: close."},
+  {t:"num",q:"$5,000 grows at 5% a year. How many years until it's $15,000?<br><span class='muted'>(ln 3 ≈ 1.0986, ln 1.05 ≈ 0.0488)</span>",a:22.51,post:" years",tol:0.15,
+    hints:[[40,"That's simple interest. Use the logs: ln 3 ÷ ln 1.05."],[0.04,"Flip it: ln 3 goes on top."],[14.2,"$15,000 is 3 times $5,000, so use ln 3, not ln 2."]],why:"$15,000 ÷ $5,000 = 3, and 1.0986 ÷ 0.0488 ≈ 22.5 years"},
+  {t:"choice",q:"Debt at 20% a year: how long until it doubles? (ln 2 ≈ 0.6931, ln 1.2 ≈ 0.1823)",opts:["About 3.8 years","About 5 years","About 7.2 years","About 0.26 years"],a:0,
+    fb:{1:"That's simple interest. Compounding is faster: 0.6931 ÷ 0.1823.",3:"Flipped: ln 2 goes on top."},why:"0.6931 ÷ 0.1823 ≈ 3.8 years. Unpaid card debt snowballs fast."},
+  {t:"gen",n:3}
+]},
+
+{id:"log-5",title:"Log scales",skill:"log-scale",steps:[
+  {t:"read",html:"<p>On a normal chart, $10 → $20 looks tiny next to $100 → $200. But both are <b>+100%</b>.</p><p>A <b>log scale</b> spaces gridlines by multiplying (×10 or ×2), so equal percent moves look equal and steady compound growth becomes a straight line.</p>",widget:"logscale"},
+  {t:"read",html:"<p>That's why long-term stock charts use log scales. On a normal chart the early decades look flat and every recent wiggle looks like a crash.</p>"},
+  {t:"choice",q:"On a log-scale chart, which move looks the same size as $20 → $40?",opts:["$150 → $300","$150 → $170","$40 → $60","$300 → $400"],a:0,
+    fb:{1:"That's the same dollar move. On a log scale it looks much smaller.",2:"Compare ratios: $60 ÷ $40 = 1.5, but $40 ÷ $20 = 2.",3:"That's ×1.33. $20 → $40 is ×2."},why:"Both are ×2."},
+  {t:"num",q:"A log chart has gridlines at $1, $10, $100, $1,000. A stock at $5 climbs 2 gridlines. What's it worth now?",a:500,pre:"$",
+    hints:[[25,"Each gridline multiplies by 10: 5 × 10 × 10."],[7,"Each gridline multiplies by 10, it doesn't add."],[100,"5 × 10 × 10."]],why:"5 × 10 × 10 = $500"},
   {t:"gen",n:3}
 ]}
 

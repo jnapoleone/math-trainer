@@ -415,6 +415,36 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  halving:function(root){
+    root.innerHTML='<div class="trio" id="ht"></div><div class="chips" id="hc"></div>'+slider("he","List size:",1,9,1,6,"");
+    bind(root,["he"],function(){
+      var e=val(root,"he"),N=Math.pow(10,e),k=Math.ceil(Math.log2(N)),chips=[],n=N;
+      root.querySelector("#hev").innerHTML="10<sup>"+e+"</sup> = "+U.fmt(N);
+      while(n>1&&chips.length<40){chips.push(U.fmt(n));n=Math.ceil(n/2)}chips.push("1");
+      function short(x){return x>=1e9?U.fmt(x/1e9,0)+"B":x>=1e6?U.fmt(x/1e6,0)+"M":x>=1e3?U.fmt(x/1e3,0)+"k":U.fmt(x,0)}
+      root.querySelector("#ht").innerHTML='<span><b>'+short(N)+'</b>checks one by one</span><span><b>'+k+'</b>with binary search</span><span><b>'+short(Math.round(N/k))+'×</b>fewer</span>';
+      root.querySelector("#hc").innerHTML=chips.map(function(c){return"<i>"+c+"</i>"}).join("");
+    });
+  },
+  logscale:function(root){
+    var mode="log";
+    root.innerHTML='<div class="seg two" role="radiogroup"><button role="radio" data-m="lin">Normal scale</button><button role="radio" data-m="log">Log scale</button></div>'
+      +'<svg class="chart" viewBox="0 0 320 190" id="lc" role="img" aria-label="Compound growth on a normal or log scale"></svg><p class="wtxt" id="lt"></p>'+slider("lr","Growth:",2,12,1,8,"% a year");
+    var svg=root.querySelector("#lc"),W=270,H=160,x0=44,y0=176,Y=50,P=1000;
+    function draw(){
+      var r=val(root,"lr")/100,top=P*Math.pow(1+r,Y),pts=[],h="";
+      Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.setAttribute("aria-checked",String(b.dataset.m===mode))});
+      function py(v){return mode==="log"?y0-H*(Math.log10(v)-3)/(Math.log10(top)-3):y0-H*v/top}
+      var grid=mode==="log"?[1e3,1e4,1e5,1e6,1e7].filter(function(g){return g<=top}):[0,top/2,top];
+      grid.forEach(function(g){h+='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+py(Math.max(g,1e3))+'" y2="'+py(Math.max(g,1e3))+'" class="base"/><text x="'+(x0-4)+'" y="'+(py(Math.max(g,1e3))+4)+'" class="lbl" text-anchor="end">'+(g>=1e6?"$"+U.fmt(g/1e6,1)+"M":g>=1e3?"$"+U.fmt(g/1e3,0)+"k":"$0")+'</text>'});
+      for(var i=0;i<=Y;i++)pts.push([x0+W*i/Y,py(P*Math.pow(1+r,i))]);
+      h+='<polyline class="l1" points="'+poly(pts)+'"/><text x="'+x0+'" y="188" class="lbl">0</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">50 yrs</text>';
+      svg.innerHTML=h;
+      root.querySelector("#lt").innerHTML="$1,000 at "+Math.round(r*100)+"% for 50 years → <b>"+U.money(Math.round(top))+"</b>. "+(mode==="log"?"On a log scale, steady growth is a straight line.":"On a normal scale, the first decades look flat.");
+    }
+    Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.addEventListener("click",function(){mode=b.dataset.m;draw()})});
+    bind(root,["lr"],draw);
+  },
   /* Two cost lines and where they cross: a and b are {fee, per, cls, name}. */
   breakeven:function(root){
     root.innerHTML='<div class="trio" id="bt"></div><svg class="chart" viewBox="0 0 320 190" id="bc" role="img" aria-label="Revenue and cost lines"></svg><div class="legend"><span class="k1">Revenue</span><span class="k2">Costs</span></div>'
