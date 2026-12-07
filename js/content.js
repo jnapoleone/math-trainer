@@ -861,6 +861,112 @@ var SKILLS={
       [["Both are equally reliable","Small samples swing a lot. Averages settle down as runs increase."],["The 10-run average is more accurate, since there's less noise","Fewer runs means more noise, not less."],["10,000 runs gives exactly the true value","Close, but there's still a little randomness."]],
       "The law of large numbers: the more runs, the closer the average gets to the expected value.");
   }
+]},
+"stat-center":{name:"Mean and median",gens:[
+  function(){
+    var n=pick([4,5]),v=[],s=0;for(var i=0;i<n;i++){var x=ri(-10,25);v.push(x);s+=x}
+    var a=r2(s/n);
+    return{t:"num",q:"A fund's yearly returns were "+v.map(function(x){return signed(x)}).join(", ")+". What's the mean (average) return? (Use − if negative.)",a:a,post:"%",tol:0.05,
+      hints:[[s,"That's the total. Divide by the "+n+" years."],[r2(s/(n-1)),"Divide by the number of years: "+n+"."]],why:"("+v.join(" + ").replace(/\+ -/g,"− ")+") ÷ "+n+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var n=pick([5,7,6]),v=[];for(var i=0;i<n;i++)v.push(5*ri(4,30));
+    var s=v.slice().sort(function(a,b){return a-b}),med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;
+    return{t:"num",q:"Monthly spending (in $): "+v.join(", ")+". What's the median?",a:med,pre:"$",
+      hints:[[v[Math.floor(n/2)],"Sort the numbers first, then take the middle."],[r2(v.reduce(function(a,b){return a+b},0)/n),"That's the mean. The median is the middle value once sorted."]],
+      why:"Sorted: "+s.join(", ")+". "+(n%2?"The middle one is "+med:"The middle two average to "+med)+"."};
+  },
+  function(){
+    var c=pick([["Household incomes in a town with a few billionaires","The median",["The mean","A few huge values drag the mean up. The median ignores how big the extremes are."]],
+      ["House prices in a city with some mansions","The median",["The mean","A few mansions pull the mean far above a typical home."]],
+      ["The total return of a portfolio over 10 years, per year","The mean",["The median","For totals that add up, the mean keeps every value's size."]]]);
+    return choice(c[0]+": which better describes the typical value?",c[1],[c[2]],"The median resists outliers; the mean uses every value's size.");
+  }
+]},
+
+"stat-spread":{name:"Standard deviation",gens:[
+  function(){
+    var v=[];for(var i=0;i<5;i++)v.push(ri(-20,30));
+    var a=Math.max.apply(null,v)-Math.min.apply(null,v);
+    return{t:"num",q:"Yearly returns: "+v.map(function(x){return signed(x)}).join(", ")+". What's the range (highest − lowest)?",a:a,post:" pts",
+      hints:[[Math.max.apply(null,v)+Math.min.apply(null,v),"Subtract the lowest. Subtracting a negative adds."],[Math.max.apply(null,v),"That's just the highest. Subtract the lowest."]],
+      why:Math.max.apply(null,v)+" − ("+Math.min.apply(null,v)+") = "+a};
+  },
+  function(){
+    var c=pick([[[-3,3,-3,3],3],[[-4,-4,4,4],4],[[-5,5,-5,5],5],[[-1,7,-7,1],5],[[-2,-2,-2,-2,8],4],[[-3,-1,1,3,0],2],[[-6,-2,0,2,6],4],[[-10,10,-10,10],10]]);
+    var m=pick([4,6,8,10]),v=c[0].map(function(d){return m+d}),sq=c[0].map(function(d){return d*d}),varc=sq.reduce(function(a,b){return a+b},0)/v.length;
+    return{t:"num",q:"Returns: "+v.map(function(x){return signed(x)}).join(", ")+" (mean "+m+"%). What's the standard deviation? (Average the squared distances from the mean, then take the square root.)",a:c[1],post:" pts",
+      hints:[[varc,"That's the variance. Take its square root."],[r2(c[0].reduce(function(a,b){return a+Math.abs(b)},0)/v.length),"That's the average distance. Square the distances first, average, then take the root."]],
+      why:"Distances: "+c[0].join(", ")+". Squares: "+sq.join(", ")+". Average: "+varc+". √"+varc+" = "+c[1]};
+  },
+  function(){
+    var m=pick([6,7,8]),a=pick([2,3,4]),b=pick([12,15,20]),A=[m-a,m+a,m-a,m+a],B=[m-b,m+b,m+b,m-b];
+    return choice("Two funds, four years each. Fund A: "+A.map(signed).join(", ")+". Fund B: "+B.map(signed).join(", ")+". Which is riskier?","Fund B",
+      [["Fund A","Both average "+m+"%, but B swings much further from it."],["Same risk: same average","The average is the same, but risk is about the spread."]],
+      "Same mean ("+m+"%), but B's standard deviation is "+b+" points vs A's "+a+". In finance, that spread is called volatility.");
+  }
+]},
+
+"stat-normal":{name:"The bell curve",gens:[
+  function(){
+    var m=pick([5,6,7,8,10]),s=pick([5,10,12,15,20]),k=pick([1,2]);
+    return choice("A fund's yearly returns average "+m+"% with a standard deviation of "+s+" points. In about "+(k===1?"68%":"95%")+" of years, the return is between:",
+      signed(m-k*s)+" and "+signed(m+k*s),
+      [[signed(m-s*(3-k))+" and "+signed(m+s*(3-k)),(k===1?"68% is within 1":"95% is within 2")+" standard deviations."],[signed(-k*s)+" and "+signed(k*s),"Center the range on the mean, "+m+"%."],[signed(m-k*s/2)+" and "+signed(m+k*s/2),"Go "+k+" full standard deviation"+(k>1?"s":"")+" each way."]],
+      "68% within 1 SD, 95% within 2: "+m+" ± "+k*s+".");
+  },
+  function(){
+    var c=pick([[1,"below",16],[1,"above",16],[2,"below",2.5],[2,"above",2.5],[0,"below",50]]),m=pick([6,8,10]),s=pick([10,15,20]),x=c[1]==="below"?m-c[0]*s:m+c[0]*s;
+    return{t:"num",q:"Returns follow a bell curve with mean "+m+"% and standard deviation "+s+" points. Roughly what percent of years come in "+c[1]+" "+signed(x)+"?",a:c[2],post:"%",tol:0.5,
+      hints:[[c[0]===1?32:c[0]===2?5:50,"That counts both tails. Only one side is "+c[1]+"."],[c[0]===1?68:95,"That's the middle part. The question asks about one tail."]],
+      why:c[0]===0?"Half the curve is below the mean.":"Outside ±"+c[0]+" SD is "+(c[0]===1?"32%":"5%")+", split evenly: "+c[2]+"% each side."};
+  },
+  function(){
+    var m=pick([7,8]),s=pick([15,18,20]);
+    return choice("Stocks average "+m+"% a year with a standard deviation of "+s+". A year of "+signed(m-2*s)+" happens:","About 1 year in 40",
+      [["Never: it's too far from the average","2 SD below happens about 2.5% of the time: rare, not impossible."],["About 1 year in 3","That's 1 SD below. 2 SD below is about 2.5%."],["About half the time","Half the years are below the mean, but very few are that far below."]],
+      "2 SD below the mean ≈ 2.5% of years ≈ 1 in 40. Real markets have even fatter tails than the bell curve.");
+  }
+]},
+
+"stat-corr":{name:"Correlation",gens:[
+  function(){
+    var c=pick([["Two big Canadian bank stocks","Strongly positive",[["Close to zero","Same industry, same economy: they tend to move together."],["Negative","They're hit by the same news, so they rise and fall together."]]],
+      ["Umbrella sales and sunscreen sales","Negative",[["Strongly positive","Rainy days sell umbrellas; sunny days sell sunscreen."],["Close to zero","Weather pushes them in opposite directions."]]],
+      ["A stock's price and the day of the month","Close to zero",[["Strongly positive","There's no reason the date would move the price."],["Negative","There's no link at all, so close to zero."]]],
+      ["Oil prices and airline stocks","Negative",[["Strongly positive","Fuel is a big airline cost: oil up, airlines down."],["Close to zero","Fuel costs link them."]]],
+      ["Oil prices and oil company stocks","Strongly positive",[["Negative","Higher oil prices mean more profit for producers."],["Close to zero","Their revenue depends on the oil price."]]]]);
+    return choice(c[0]+": what's their correlation likely to be?",c[1],c[2],"Correlation runs from −1 (opposite) through 0 (unrelated) to +1 (move together).");
+  },
+  function(){
+    var c=pick([["+1","Every time one goes up, the other goes up by a matching amount"],["0","Knowing one tells you nothing about the other"],["−1","Every time one goes up, the other goes down by a matching amount"],["+0.5","They tend to move together, but not always"]]);
+    var all=["+1","0","−1","+0.5"];
+    return choice("Which correlation fits: “"+c[1]+"”?",c[0],all.filter(function(x){return x!==c[0]}).map(function(x){return[x]}),"+1 perfect together, 0 none, −1 perfect opposite. In between is a tendency.");
+  },
+  function(){
+    var c=pick([["Cities with more ice cream sales have more drownings.","Hot weather drives both"],["Countries that drink more coffee win more Nobel prizes.","Wealth drives both"],["Funds that spend more on ads have more money invested.","Bigger funds can afford more ads"]]);
+    return choice(c[0]+" What's the most likely explanation?",c[1],[["The first causes the second","Correlation alone doesn't show cause. Look for a third factor driving both."],["It's a coincidence: correlation means nothing","The link is real, but a third factor explains it."]],
+      "Correlation isn't causation. Something else often drives both.");
+  }
+]},
+
+"stat-div":{name:"Diversification",gens:[
+  function(){
+    var w=pick([20,25,40,50,60,75,80]),ra=pick([4,6,8,10,12]),rb=pick([2,3,4,5]),a=r2(w/100*ra+(1-w/100)*rb);
+    return{t:"num",q:"You put "+w+"% in stocks returning "+ra+"% and the rest in bonds returning "+rb+"%. What's the portfolio's return?",a:a,post:"%",tol:0.01,
+      hints:[[r2((ra+rb)/2),"That's a plain average. Weight each by how much you hold: "+w/100+" × "+ra+" + "+r2(1-w/100)+" × "+rb+"."],[ra+rb,"Weight each return by its share; don't add them."]],
+      why:w/100+" × "+ra+" + "+r2(1-w/100)+" × "+rb+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var s=pick([20,30,40]),n=pick([4,16,25,100]),a=r2(s/Math.sqrt(n));
+    return{t:"num",q:"Each of "+n+" stocks has a standard deviation of "+s+"%, and they're unrelated (correlation 0). Split your money evenly. What's the portfolio's standard deviation? (It's "+s+" ÷ √"+n+".)",a:a,post:"%",tol:0.05,
+      hints:[[s,"With no correlation, risks partly cancel: divide by √"+n+" = "+Math.sqrt(n)+"."],[r2(s/n),"Divide by the square root of "+n+", which is "+Math.sqrt(n)+"."]],why:s+" ÷ "+Math.sqrt(n)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    return choice("You split money evenly between two stocks with correlation +1. How much does it lower your risk compared with holding one?","Not at all",
+      [["By half","They move in lockstep, so nothing cancels."],["To zero","That needs correlation −1."],["By about 30%","That's roughly what correlation 0 gives. At +1 nothing cancels."]],
+      "Diversification works because bad days in one are offset by others. At correlation +1 there's no offsetting; the lower the correlation, the bigger the benefit.");
+  }
 ]}
 
 };
@@ -1306,6 +1412,55 @@ var UNITS=[
   {t:"choice",q:"Which simulates one year of a portfolio that gains 20% with 60% chance and loses 10% otherwise?",
     code:"let v = 1000;",opts:["v *= Math.random() < 0.6 ? 1.2 : 0.9;","v *= Math.random() < 0.6 ? 0.9 : 1.2;","v += Math.random() < 0.6 ? 0.2 : -0.1;","v *= 0.6 * 1.2 + 0.4 * 0.9;"],a:0,
     fb:{1:"Swapped: the 60% branch should be the gain.",2:"That adds 0.2 dollars. Multiply by 1.2 for +20%.",3:"That's the expected factor every year, with no randomness: it's not a simulation."},why:"60% of the time ×1.2, otherwise ×0.9. Run it 10,000 times to see the spread of outcomes."},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"stat",title:"Statistics for risk",blurb:"Averages, volatility, correlation, and why diversifying works.",lessons:[
+
+{id:"stat-1",title:"Mean and median",skill:"stat-center",steps:[
+  {t:"read",html:"<p>The <b>mean</b> is the sum ÷ the count. The <b>median</b> is the middle value once sorted (the average of the middle two if there's an even number).</p><p class='ex'>Salaries: 40k, 45k, 50k, 55k, 2,000k<br>Mean: 438k · Median: 50k</p><p>One huge value drags the mean; the median shrugs it off.</p>",
+    code:"const mean = xs.reduce((a, b) => a + b, 0) / xs.length;\nconst s = [...xs].sort((a, b) => a - b);\nconst median = s.length % 2 ? s[(s.length - 1) >> 1]\n  : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;"},
+  {t:"num",q:"A fund returned +12%, −4%, +8%, +20% over four years. What's the mean yearly return?",a:9,post:"%",hints:[[36,"That's the total. Divide by 4."],[11,"Check the −4: it subtracts."]],why:"(12 − 4 + 8 + 20) ÷ 4 = 36 ÷ 4 = 9%"},
+  {t:"num",q:"Home prices on a street (in $1,000s): 450, 520, 480, 2,900, 510. What's the median, in $1,000s?",a:510,hints:[[480,"Sort first: 450, 480, 510, 520, 2,900. The middle is the 3rd."],[972,"That's the mean, dragged up by the mansion."]],why:"Sorted: 450, 480, 510, 520, 2,900 → 510"},
+  {t:"read",html:"<p>For investment returns there's a catch: the plain mean overstates growth. +50% then −50% has a mean of 0%, but $100 → $150 → $75 is a loss. That's the multiply-don't-add lesson again.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"stat-2",title:"Volatility: standard deviation",skill:"stat-spread",steps:[
+  {t:"read",html:"<p>Two funds can both average 7% a year: one steady, one wild. <b>Standard deviation</b> (SD) measures that spread: roughly the typical distance from the mean.</p><p>In finance, the SD of returns is called <b>volatility</b>, and it's the usual measure of risk.</p>"},
+  {t:"read",html:"<p>To compute it:</p><p class='ex'>1. Find the mean.<br>2. Find each value's distance from it.<br>3. Square them and average: the <b>variance</b>.<br>4. Take the square root: the <b>SD</b>.</p>",
+    code:"const m = mean(xs);\nconst variance = xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length;\nconst sd = Math.sqrt(variance);"},
+  {t:"num",q:"Returns: +2%, +12%, +2%, +12%. The mean is 7%. What's the standard deviation?",a:5,post:" pts",
+    hints:[[25,"That's the variance. Take the square root."],[10,"That's the range. Each value is 5 away from the mean."]],why:"Distances: 5 each. Squares: 25. Average: 25. √25 = 5"},
+  {t:"choice",q:"Fund A returned 6%, 8%, 6%, 8%. Fund B returned −10%, 24%, 24%, −10%. Which is riskier?",opts:["Fund B","Fund A","Same risk: both average 7%"],a:0,
+    fb:{1:"A barely moves. B swings 17 points either side.",2:"Same average, very different spread. Risk is the spread."},why:"Both average 7%. A's SD is 1 point; B's is 17."},
+  {t:"gen",n:3}
+]},
+
+{id:"stat-3",title:"The bell curve",skill:"stat-normal",steps:[
+  {t:"read",html:"<p>Many things, roughly including yearly returns, follow a <b>bell curve</b> (normal distribution): most results near the mean, fewer the further out.</p><p>The <b>68–95–99.7 rule</b>: about 68% of results fall within 1 SD of the mean, 95% within 2, 99.7% within 3.</p>",widget:"bell"},
+  {t:"choice",q:"Stocks average 8% a year with an SD of 15 points. In about 2 of every 3 years (68%), the return is between:",opts:["−7% and +23%","−22% and +38%","−15% and +15%","+0.5% and +15.5%"],a:0,
+    fb:{1:"That's ±2 SD: about 95% of years.",2:"Center the range on the mean, 8%.",3:"Go a full 15 points each way."},why:"8 ± 15"},
+  {t:"num",q:"Same stocks. Roughly what percent of years lose more than 7% (below −7%)?",a:16,post:"%",tol:0.5,hints:[[32,"That counts both tails. Only the bottom one is a loss."],[68,"That's the middle. The question asks about the bottom tail."]],why:"Outside ±1 SD is 32%, half on each side: 16%. About 1 year in 6."},
+  {t:"read",html:"<p>Real markets have <b>fat tails</b>: crashes happen more often than the bell curve says. Use it as a rough guide, not a guarantee.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"stat-4",title:"Correlation",skill:"stat-corr",steps:[
+  {t:"read",html:"<p><b>Correlation</b> measures how two things move together, from <b>−1</b> (always opposite) through <b>0</b> (unrelated) to <b>+1</b> (always together).</p><p>Drag it and watch the dots.</p>",widget:"scatter"},
+  {t:"choice",q:"Oil prices and airline stocks: what's their correlation likely to be?",opts:["Negative","Strongly positive","Close to zero"],a:0,fb:{1:"Fuel is a big airline cost: oil up, airlines down.",2:"Fuel costs link them."},why:"When oil rises, airline costs rise and their stocks tend to fall."},
+  {t:"read",html:"<p>Correlation isn't causation. Ice cream sales and drownings rise together, because hot weather drives both, not because ice cream causes drowning.</p>"},
+  {t:"choice",q:"Which correlation fits: “Knowing one tells you nothing about the other”?",opts:["0","+1","−1","+0.5"],a:0,why:"0 means no relationship."},
+  {t:"gen",n:3}
+]},
+
+{id:"stat-5",title:"Diversification",skill:"stat-div",steps:[
+  {t:"read",html:"<p>A portfolio's <b>return</b> is the weighted average of its parts.</p><p class='ex'>60% stocks at 8% + 40% bonds at 3% = 0.6 × 8 + 0.4 × 3 = 6%</p><p>But its <b>risk</b> is usually <b>less</b> than the weighted average, as long as the parts don't move in lockstep. Their bad days partly cancel out.</p>",
+    code:"const ret = w * rA + (1 - w) * rB;\nconst risk = Math.sqrt((w*sA)**2 + ((1-w)*sB)**2\n  + 2 * w * (1-w) * sA * sB * corr);"},
+  {t:"read",html:"<p>Drag the mix and the correlation. Lower correlation, lower risk, same return.</p>",widget:"mix"},
+  {t:"num",q:"You hold 70% stocks returning 9% and 30% bonds returning 4%. What's the portfolio return?",a:7.5,post:"%",tol:0.01,hints:[[6.5,"That's a plain average. Weight them: 0.7 × 9 + 0.3 × 4."],[13,"Weight the returns; don't add them."]],why:"0.7 × 9 + 0.3 × 4 = 6.3 + 1.2 = 7.5%"},
+  {t:"num",q:"25 unrelated stocks, each with SD 30%, equally weighted. Portfolio SD? (30 ÷ √25)",a:6,post:"%",hints:[[30,"Unrelated risks partly cancel: divide by √25 = 5."],[1.2,"Divide by the square root of 25, which is 5."]],why:"30 ÷ 5 = 6%. That's why index funds hold hundreds of stocks."},
   {t:"gen",n:3}
 ]}
 

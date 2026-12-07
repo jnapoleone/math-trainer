@@ -9,6 +9,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 5, Sums and series:** Σ is a for loop · adding a steady pattern · geometric series · saving every year · loan payments
 **Unit 6, Functions and graphs:** reading a graph · slope is a rate · lines: y = mx + b · linear vs exponential · reading financial charts
 **Unit 7, Probability and expected value:** probability is a fraction · and, or, at least one · expected value · insurance and warranties · simulate it
+**Unit 8, Statistics for risk:** mean and median · volatility: standard deviation · the bell curve · correlation · diversification
 
 The **</>** button shows the JavaScript version of each idea.
 

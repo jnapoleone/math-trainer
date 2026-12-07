@@ -20,7 +20,7 @@ Preview with `python3 -m http.server` from the repo root.
 - Lessons are short: an explainer, something interactive or a "guess first" question, then questions. Each lesson ends with `{t:"gen"}` steps.
 - Each wrong-answer hint (`hints` / `fb`) names the specific mistake (divided by the new price, added percents, used simple interest…). Add one for every common slip.
 - Phone first: answers are tapped (choices, keypad, sliders), never typed as text. Questions that need hard arithmetic give the factor (for example "1.07¹⁰ ≈ 1.967").
-- Planned order after Unit 7 (probability): statistics for risk, time value of money (NPV/IRR).
+- Planned order after Unit 8 (statistics): time value of money (NPV/IRR) as the capstone.
 
 ## Ids are saved: don't break them
 

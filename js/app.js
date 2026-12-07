@@ -415,6 +415,43 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  bell:function(root){
+    root.innerHTML='<svg class="chart" viewBox="0 0 320 170" id="nb" role="img" aria-label="A bell curve with shaded standard deviations"></svg><p class="wtxt" id="nt"></p>'+slider("nm","Average return:",0,12,1,8,"%")+slider("ns","Standard deviation:",5,25,1,15," pts");
+    var svg=root.querySelector("#nb"),W=290,x0=15,y0=145,lo=-60,hi=80;
+    function px(x){return x0+W*(x-lo)/(hi-lo)}
+    bind(root,["nm","ns"],function(){
+      var m=val(root,"nm"),s=val(root,"ns"),peak=1/(s*Math.sqrt(2*Math.PI)),h="";
+      function py(x){var z=(x-m)/s;return y0-120*Math.exp(-z*z/2)/(peak*Math.sqrt(2*Math.PI)*s)}
+      function area(a,b,cls){var pts=[[px(a),y0]];for(var x=a;x<=b;x+=0.5)pts.push([px(x),py(x)]);pts.push([px(b),y0]);return'<polygon class="'+cls+'" points="'+poly(pts)+'"/>'}
+      h+=area(Math.max(lo,m-2*s),Math.min(hi,m+2*s),"band2")+area(Math.max(lo,m-s),Math.min(hi,m+s),"band1");
+      var c=[];for(var x=lo;x<=hi;x+=0.5)c.push([px(x),py(x)]);
+      h+='<polyline class="l1" points="'+poly(c)+'"/><line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>';
+      [-40,-20,0,20,40,60].forEach(function(t){h+='<text x="'+px(t)+'" y="162" class="lbl" text-anchor="middle">'+(t>0?"+":"")+t+'%</text>'});
+      svg.innerHTML=h;
+      root.querySelector("#nt").innerHTML='<span class="sw1"></span>68% of years: <b>'+U.signed(m-s)+'</b> to <b>'+U.signed(m+s)+'</b><br><span class="sw2"></span>95% of years: <b>'+U.signed(m-2*s)+'</b> to <b>'+U.signed(m+2*s)+'</b>';
+    });
+  },
+  scatter:function(root){
+    var P=[];for(var i=0;i<70;i++){var u=Math.random()||1e-9,v=Math.random(),r=Math.sqrt(-2*Math.log(u));P.push([r*Math.cos(2*Math.PI*v),r*Math.sin(2*Math.PI*v)])}
+    root.innerHTML='<svg class="chart" viewBox="0 0 320 220" id="sp" role="img" aria-label="Scatter plot of two correlated returns"></svg><p class="wtxt" id="st2"></p>'+slider("sr2","Correlation:",-1,1,0.1,0.6,"");
+    var svg=root.querySelector("#sp"),cx=160,cy=105,k=30;
+    bind(root,["sr2"],function(){
+      var r=val(root,"sr2"),q=Math.sqrt(Math.max(0,1-r*r)),h='<line x1="20" x2="300" y1="'+cy+'" y2="'+cy+'" class="base"/><line x1="'+cx+'" x2="'+cx+'" y1="5" y2="205" class="base"/>';
+      P.forEach(function(p){var x=p[0],y=r*p[0]+q*p[1];h+='<circle cx="'+Math.max(10,Math.min(310,cx+k*x)).toFixed(1)+'" cy="'+Math.max(5,Math.min(205,cy-k*y)).toFixed(1)+'" r="4" class="dot"/>'});
+      h+='<text x="300" y="'+(cy-4)+'" class="lbl" text-anchor="end">stock A →</text><text x="'+(cx+4)+'" y="14" class="lbl">stock B ↑</text>';
+      svg.innerHTML=h;
+      root.querySelector("#st2").innerHTML=Math.abs(r)<0.15?"<b>About 0</b>: no pattern. A's day tells you nothing about B's.":r>0?"<b>Positive</b>: when A is up, B tends to be up"+(r>0.85?", almost always.":"."):"<b>Negative</b>: when A is up, B tends to be down"+(r<-0.85?", almost always.":".");
+    });
+  },
+  mix:function(root){
+    var rA=8,sA=18,rB=3,sB=6;
+    root.innerHTML='<div class="trio" id="xt"></div><div class="bars" id="xb"></div><p class="muted small">Stocks: '+rA+'% return, SD '+sA+'. Bonds: '+rB+'% return, SD '+sB+'.</p>'+slider("xw","In stocks:",0,100,10,60,"%")+slider("xc","Correlation:",-1,1,0.1,0.2,"");
+    bind(root,["xw","xc"],function(){
+      var w=val(root,"xw")/100,c=val(root,"xc"),ret=w*rA+(1-w)*rB,lin=w*sA+(1-w)*sB,risk=Math.sqrt(Math.pow(w*sA,2)+Math.pow((1-w)*sB,2)+2*w*(1-w)*sA*sB*c);
+      root.querySelector("#xt").innerHTML='<span><b>'+U.fmt(ret,1)+'%</b>return</span><span><b>'+U.fmt(risk,1)+'</b>SD (risk)</span><span><b>'+U.fmt(lin-risk,1)+'</b>risk cancelled</span>';
+      root.querySelector("#xb").innerHTML='<div class="barrow"><span>If nothing cancelled</span><i style="width:'+(100*lin/sA)+'%"></i><b>'+U.fmt(lin,1)+'</b></div><div class="barrow gain"><span>Actual risk</span><i style="width:'+(100*risk/sA)+'%"></i><b>'+U.fmt(risk,1)+'</b></div>';
+    });
+  },
   ev:function(root){
     root.innerHTML='<div class="trio" id="et"></div><svg class="chart" viewBox="0 0 320 170" id="ec" role="img" aria-label="Running total of a repeated bet"></svg><div class="legend"><span class="k1">Running total</span><span class="k2">Expected</span></div>'
       +slider("ep","Chance to win:",5,95,5,50,"%")+slider("ew","Win pays:",1,10,0.5,3,"")+'<p class="muted small">Each play costs $1.</p><button class="btn" id="eagain">Play 200 again</button>';
