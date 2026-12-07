@@ -7,6 +7,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 3, Algebra: undoing a function:** formulas are functions · undoing a function · break-even · rearranging formulas · when two plans cost the same
 **Unit 4, Logarithms:** logs count multiplications · halving and binary search · logs undo exponents · how long until…? · log scales
 **Unit 5, Sums and series:** Σ is a for loop · adding a steady pattern · geometric series · saving every year · loan payments
+**Unit 6, Functions and graphs:** reading a graph · slope is a rate · lines: y = mx + b · linear vs exponential · reading financial charts
 
 The **</>** button shows the JavaScript version of each idea.
 

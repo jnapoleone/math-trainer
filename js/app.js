@@ -459,13 +459,13 @@ var WIDGETS={
     bind(root,["dd"],function(){
       var k=val(root,"dd")-1,peak=0,pk=[];
       S.forEach(function(v){peak=Math.max(peak,v);pk.push(peak)});
-      var dd=(pk[k]-S[k])/pk[k]*100,avg=(S[k]-S[0])/(k||1),cagr=k?(Math.pow(S[k]/S[0],12/k)-1)*100:0;
+      var dd=(pk[k]-S[k])/pk[k]*100,avg=(S[k]-S[0])/(k||1);
       svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>'
         +'<polyline class="l2" points="'+poly(pk.map(function(v,i){return[px(i),py(v)]}))+'"/><polyline class="l1" points="'+poly(S.map(function(v,i){return[px(i),py(v)]}))+'"/>'
         +(dd>0?'<line x1="'+px(k)+'" x2="'+px(k)+'" y1="'+py(pk[k])+'" y2="'+py(S[k])+'" class="ddl"/>':"")
         +'<circle cx="'+px(k)+'" cy="'+py(S[k])+'" r="5" class="pt"/>'
         +'<text x="'+x0+'" y="188" class="lbl">month 1</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">month '+S.length+'</text>';
-      root.querySelector("#dt2").innerHTML='<span><b>$'+S[k]+'</b>price</span><span><b>'+(dd>0?"−"+U.fmt(dd,1)+"%":"0%")+'</b>drawdown</span><span><b>'+(k?(avg<0?"−$":"+$")+U.fmt(Math.abs(avg),1):"—")+'</b>avg per month</span>';
+      root.querySelector("#dt2").innerHTML='<span><b>$'+S[k]+'</b>price</span><span><b>'+(dd>0?"−"+U.fmt(dd,1)+"%":"0%")+'</b>drawdown</span><span><b>'+(k?(avg<0?"−$":"+$")+Math.abs(avg).toFixed(2):"—")+'</b>avg per month</span>';
     });
   },
   savings:function(root){
