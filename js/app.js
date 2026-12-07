@@ -415,6 +415,42 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  /* Two cost lines and where they cross: a and b are {fee, per, cls, name}. */
+  breakeven:function(root){
+    root.innerHTML='<div class="trio" id="bt"></div><svg class="chart" viewBox="0 0 320 190" id="bc" role="img" aria-label="Revenue and cost lines"></svg><div class="legend"><span class="k1">Revenue</span><span class="k2">Costs</span></div>'
+      +slider("bp","Price:",10,50,1,25,"")+slider("bu","Cost to make each:",0,30,1,10,"")+slider("bf","Fixed costs:",500,6000,500,3000,"");
+    var svg=root.querySelector("#bc");
+    bind(root,["bp","bu","bf"],function(){
+      var p=val(root,"bp"),c=val(root,"bu"),F=val(root,"bf"),m=p-c,be=m>0?F/m:Infinity;
+      root.querySelector("#bpv").textContent=U.money(p);root.querySelector("#buv").textContent=U.money(c);root.querySelector("#bfv").textContent=U.money(F);
+      var X=m>0?Math.max(50,Math.min(1000,Math.ceil(be*2/50)*50)):400,top=Math.max(p*X,F+c*X),W=290,H=160,x0=24,y0=176;
+      function px(x){return x0+W*x/X}function py(y){return y0-H*y/top}
+      var h='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>'
+        +'<polyline class="l2" points="'+poly([[px(0),py(F)],[px(X),py(F+c*X)]])+'"/><polyline class="l1" points="'+poly([[px(0),py(0)],[px(X),py(p*X)]])+'"/>';
+      if(m>0)h+='<line x1="'+px(be)+'" y1="'+py(p*be)+'" x2="'+px(be)+'" y2="'+y0+'" class="base"/><circle cx="'+px(be)+'" cy="'+py(p*be)+'" r="5" class="pt"/>';
+      h+='<text x="'+x0+'" y="188" class="lbl">0</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">'+X+' sold</text>';
+      svg.innerHTML=h;
+      root.querySelector("#bt").innerHTML='<span><b>'+U.money(m)+'</b>per sale</span><span><b>'+(m>0?U.fmt(Math.ceil(be),0):"never")+'</b>to break even</span><span><b>'+(m>0?U.money(Math.round(p*be)):"—")+'</b>in sales</span>';
+    });
+  },
+  plans:function(root){
+    var A={fee:50,per:10},B={fee:200,per:5},X=60;
+    root.innerHTML='<div class="trio" id="pt"></div><svg class="chart" viewBox="0 0 320 190" id="pc" role="img" aria-label="Cost of two gyms by number of visits"></svg><div class="legend"><span class="k1">Gym A</span><span class="k2">Gym B</span></div>'+slider("pv","Visits a year:",0,X,1,10,"");
+    var svg=root.querySelector("#pc"),W=290,H=160,x0=24,y0=176,top=A.fee+A.per*X;
+    function px(x){return x0+W*x/X}function py(y){return y0-H*y/top}
+    var cross=(B.fee-A.fee)/(A.per-B.per);
+    bind(root,["pv"],function(){
+      var n=val(root,"pv"),a=A.fee+A.per*n,b=B.fee+B.per*n;
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>'
+        +'<polyline class="l2" points="'+poly([[px(0),py(B.fee)],[px(X),py(B.fee+B.per*X)]])+'"/><polyline class="l1" points="'+poly([[px(0),py(A.fee)],[px(X),py(A.fee+A.per*X)]])+'"/>'
+        +'<line x1="'+px(cross)+'" y1="'+py(A.fee+A.per*cross)+'" x2="'+px(cross)+'" y2="'+y0+'" class="base"/>'
+        +'<line x1="'+px(n)+'" y1="'+py(Math.max(a,b))+'" x2="'+px(n)+'" y2="'+py(Math.min(a,b))+'" class="axis"/>'
+        +'<circle cx="'+px(n)+'" cy="'+py(a)+'" r="5" class="pt"/><circle cx="'+px(n)+'" cy="'+py(b)+'" r="5" class="pt2"/>'
+        +'<text x="'+(px(cross)+4)+'" y="'+(y0-4)+'" class="lbl">'+cross+' visits</text>'
+        +'<text x="'+x0+'" y="188" class="lbl">0</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">'+X+' visits</text>';
+      root.querySelector("#pt").innerHTML='<span><b>'+U.money(a)+'</b>Gym A</span><span><b>'+U.money(b)+'</b>Gym B</span><span><b>'+(a===b?"Same":a<b?"A":"B")+'</b>'+(a===b?"cost":"is cheaper")+'</span>';
+    });
+  },
   grid:function(root){
     var cells="";for(var i=0;i<100;i++)cells+="<i></i>";
     root.innerHTML='<div class="grid100">'+cells+'</div><div class="trio" id="trio"></div>'+slider("gv","Shaded:",0,100,1,25);

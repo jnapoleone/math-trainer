@@ -273,6 +273,133 @@ var SKILLS={
       hints:[[r2(100/i),"Use the Rule of 72: 72 ÷ "+i+"."]],
       why:"72 ÷ "+i+" = "+a+" years"};
   }
+]},
+"alg-eval":{name:"Using formulas",gens:[
+  function(){
+    var p=pick([5,8,12,20,25]),c=pick([1,2,3,4]),q=pick([40,100,150,200,250]),F=pick([200,500,1000]);
+    var a=p*q-(F+c*q);
+    return{t:"num",q:"profit = price × units − (fixed + unit cost × units)<br><br>You sell "+q+" units at "+money(p)+". Each costs "+money(c)+" to make and fixed costs are "+money(F)+". What's the profit? (Use − for a loss.)",a:a,pre:"$",
+      hints:[[p*q-F,"You left out the cost of making each unit: "+c+" × "+q+"."],[p*q-c*q,"You left out the fixed costs."],[p*q-F+c*q,"The minus applies to everything in the brackets, so subtract both costs."]],
+      why:p+" × "+q+" − ("+F+" + "+c+" × "+q+") = "+fmt(p*q)+" − "+fmt(F+c*q)+" = "+money(a)};
+  },
+  function(){
+    var A=ri(2,9),B=ri(2,12),x=ri(2,9),right=String(A*x+B);
+    return choice("What does <b>f("+x+")</b> return?",right,
+      [[String(A*(x+B)),"That's "+A+" × ("+x+" + "+B+"). Multiplication happens before addition."],[String(A*x-B),"Check the sign: it's + "+B+"."],[String(A+B*x),"Check which number multiplies x."],[String(A+x+B),"The * multiplies: "+A+" × "+x+" first."]],
+      A+" × "+x+" + "+B+" = "+right,
+      "function f(x) {\n  return "+A+" * x + "+B+";\n}");
+  },
+  function(){
+    var P=pick([1000,2000,5000,10000]),r=pick([2,3,4,5,6]),t=pick([2,3,4,5]),a=P*r*t/100;
+    return{t:"num",q:"Simple interest: <span class='f'>I = P × r × t</span><br><br>P = "+money(P)+", r = "+r+"% a year, t = "+t+" years. How much interest?",a:a,pre:"$",
+      hints:[[P*r*t,"Turn the percent into a decimal first: "+r+"% = "+r/100+"."],[P*r/100,"That's one year. Multiply by the "+t+" years."],[P+a,"That's the balance. The question asks for the interest alone."]],
+      why:P+" × "+r/100+" × "+t+" = "+money(a)};
+  }
+]},
+
+"alg-solve":{name:"Solving equations",gens:[
+  function(){
+    var x=ri(3,40),a=ri(2,12),k=ri(0,2),q,h;
+    if(k===0){q="x + "+a*3+" = "+(x+a*3);h=[[x+a*6,"Undo + "+a*3+" by subtracting "+a*3+"."]]}
+    else if(k===1){q=a+"x = "+a*x;h=[[a*a*x,"Undo × "+a+" by dividing by "+a+"."],[a*x-a,"x is multiplied by "+a+", so divide, don't subtract."]]}
+    else{q="x ÷ "+a+" = "+x;h=[[r2(x/a),"Undo ÷ "+a+" by multiplying by "+a+"."]];return{t:"num",q:"Solve: <b>"+q+"</b>",a:a*x,hints:h,why:"x = "+x+" × "+a+" = "+a*x}}
+    return{t:"num",q:"Solve: <b>"+q+"</b>",a:x,hints:h,why:"x = "+x};
+  },
+  function(){
+    var x=ri(2,20),a=ri(2,9),b=ri(5,60),c=a*x+b;
+    return{t:"num",q:"Solve: <b>"+a+"x + "+b+" = "+c+"</b>",a:x,
+      hints:[[r2((c+b)/a),"Undo + "+b+" by subtracting "+b+", not adding."],[r2(c/a-b),"Undo in reverse order: take away "+b+" first, then divide by "+a+"."],[c-b,"Nearly. Now undo × "+a+": divide by "+a+"."]],
+      why:"("+c+" − "+b+") ÷ "+a+" = "+(c-b)+" ÷ "+a+" = "+x};
+  },
+  function(){
+    var F=pick([20,30,50,100]),m=pick([10,15,20,25,40]),n=ri(3,12),T=F+m*n;
+    return{t:"num",q:"A gym costs "+money(F)+" to join plus "+money(m)+" a month. You've paid "+money(T)+" in total. How many months is that?",a:n,post:" months",
+      hints:[[r2(T/m),"Take the joining fee off first: "+T+" − "+F+"."],[r2((T+F)/m),"Subtract the joining fee, don't add it."],[T-F,"That's what went on monthly fees. Now divide by "+money(m)+" a month."]],
+      why:"("+T+" − "+F+") ÷ "+m+" = "+n+" months"};
+  },
+  function(){
+    var A=ri(2,9),B=ri(2,20);
+    return choice("Which function undoes <b>f</b>, so that g(f(x)) gives back x?","y => (y - "+B+") / "+A,
+      [["y => y / "+A+" - "+B,"That undoes × "+A+" first. Undo the last step (+ "+B+") first."],["y => (y + "+B+") / "+A,"Undo + "+B+" by subtracting it."],["y => "+A+" * y - "+B,"Undo × "+A+" by dividing."]],
+      "f multiplies, then adds. Undo in reverse order: subtract "+B+", then divide by "+A+".",
+      "const f = x => "+A+" * x + "+B+";");
+  }
+]},
+
+"alg-breakeven":{name:"Break-even",gens:[
+  function(){
+    var c=pick([5,8,10,12,20]),m=pick([10,15,20,25,30,40,50]),F=m*pick([20,40,50,60,80,100,120,150,200]),p=c+m,a=F/m;
+    return{t:"num",q:"Fixed costs are "+money(F)+" a month. Each item sells for "+money(p)+" and costs "+money(c)+" to make. How many items to break even?",a:a,post:" items",
+      hints:[[r2(F/p),"You used the price. Each sale only contributes "+money(p)+" − "+money(c)+" = "+money(m)+"."],[r2(F/c),"Divide by what each sale contributes: price − cost = "+money(m)+"."]],
+      why:F+" ÷ ("+p+" − "+c+") = "+F+" ÷ "+m+" = "+fmt(a)};
+  },
+  function(){
+    var c=pick([5,10,15]),m=pick([10,20,25,50]),F=m*pick([40,60,100]),T=m*pick([20,40,50,80]),p=c+m,a=(F+T)/m;
+    return{t:"num",q:"Fixed costs are "+money(F)+" a month. Items sell for "+money(p)+" and cost "+money(c)+" each. How many must you sell to make "+money(T)+" profit?",a:a,post:" items",
+      hints:[[F/m,"That's just break-even. Each sale also has to cover the "+money(T)+" profit."],[T/m,"That covers the profit but not the fixed costs. Add them: "+F+" + "+T+"."],[r2((F+T)/p),"Divide by what each sale contributes: "+money(p)+" − "+money(c)+"."]],
+      why:"("+F+" + "+T+") ÷ "+m+" = "+fmt(a)};
+  },
+  function(){
+    var c=pick([2,4,5,8,10]),q=pick([100,200,250,400,500]),F=q*pick([2,3,4,5,6,10]),a=c+F/q;
+    return{t:"num",q:"You expect to sell "+q+" items. Fixed costs are "+money(F)+" and each item costs "+money(c)+" to make. What price breaks even?",a:a,pre:"$",
+      hints:[[F/q,"That covers the fixed costs. Each item also has to cover its own "+money(c)+"."],[r2((F+c)/q),"Spread only the fixed costs over the "+q+" items, then add "+money(c)+"."]],
+      why:F+" ÷ "+q+" + "+c+" = "+money(a)};
+  }
+]},
+
+"alg-rearrange":{name:"Rearranging formulas",gens:[
+  function(){
+    var f=pick([
+      ["revenue = price × units","units","units = revenue ÷ price",[["units = price ÷ revenue"],["units = revenue × price"],["units = revenue − price"]],"Divide both sides by price."],
+      ["I = P × r × t","r","r = I ÷ (P × t)",[["r = I × P × t"],["r = I ÷ P × t","That divides by P, then multiplies by t. Both P and t need dividing out."],["r = (P × t) ÷ I"]],"Divide both sides by P × t."],
+      ["P/E = price ÷ earnings","price","price = P/E × earnings",[["price = P/E ÷ earnings"],["price = earnings ÷ P/E"],["price = P/E − earnings"]],"Multiply both sides by earnings."],
+      ["profit = revenue − cost","cost","cost = revenue − profit",[["cost = revenue + profit"],["cost = profit − revenue"],["cost = revenue ÷ profit"]],"Add cost to both sides, then subtract profit from both sides."],
+      ["FV = PV × (1 + r)<sup>n</sup>","PV","PV = FV ÷ (1 + r)<sup>n</sup>",[["PV = FV × (1 + r)<sup>n</sup>"],["PV = FV − (1 + r)<sup>n</sup>"],["PV = (1 + r)<sup>n</sup> ÷ FV"]],"Divide both sides by (1 + r)<sup>n</sup>."],
+      ["yield = dividend ÷ price","price","price = dividend ÷ yield",[["price = dividend × yield"],["price = yield ÷ dividend"],["price = dividend − yield"]],"Multiply both sides by price, then divide both sides by yield."]
+    ]);
+    return choice("<span class='f'>"+f[0]+"</span><br><br>Solve for <b>"+f[1]+"</b>.",f[2],f[3],f[4]);
+  },
+  function(){
+    var pe=pick([10,12,15,20,25,30]),e=pick([2,3,4,5,6]),price=pe*e;
+    if(Math.random()<0.5)return{t:"num",q:"A stock's P/E ratio is "+pe+" and it earns "+money(e)+" a share. What's the share price? (P/E = price ÷ earnings)",a:price,pre:"$",
+      hints:[[r2(pe/e),"price = P/E × earnings: multiply."],[r2(e/pe),"price = P/E × earnings: multiply."]],why:pe+" × "+e+" = "+money(price)};
+    return{t:"num",q:"A stock trades at "+money(price)+" with a P/E of "+pe+". What does it earn per share? (P/E = price ÷ earnings)",a:e,pre:"$",
+      hints:[[price*pe,"earnings = price ÷ P/E: divide."],[r2(pe/price),"earnings = price ÷ P/E."]],why:price+" ÷ "+pe+" = "+money(e)};
+  },
+  function(){
+    var P=pick([1000,2000,5000]),r=pick([2,3,4,5,6]),t=pick([2,3,4,5]),I=P*r*t/100;
+    return{t:"num",q:"You earned "+money(I)+" simple interest on "+money(P)+" over "+t+" years. What yearly rate is that?",a:r,post:"%",
+      hints:[[r2(I/P*100),"That's the rate over all "+t+" years. Divide by the years too."],[r4(I/(P*t)),"That's the decimal. Multiply by 100 for the percent."]],
+      why:"r = "+I+" ÷ ("+P+" × "+t+") = "+r/100+" = "+r+"%"};
+  },
+  function(){
+    var c=pick([[3,4,75],[2,4,50],[2,5,40],[3,6,50],[4,5,80],[1.5,3,50],[6,4,150],[2,2.5,80]]);
+    return{t:"num",q:"A stock pays a "+money(c[0])+" yearly dividend. At what share price is its dividend yield "+c[1]+"%? (yield = dividend ÷ price)",a:c[2],pre:"$",
+      hints:[[r2(c[0]*c[1]/100),"price = dividend ÷ yield: divide by "+c[1]/100+"."],[r2(c[0]/c[1]),"Turn the yield into a decimal first: "+c[1]+"% = "+c[1]/100+"."]],
+      why:c[0]+" ÷ "+c[1]/100+" = "+money(c[2])};
+  }
+]},
+
+"alg-plans":{name:"Comparing plans",gens:[
+  function(){
+    var x=pick([10,20,25,40,50]),pa=pick([8,10,12,15]),d=pick([2,3,5]),pb=pa-d,fa=pick([0,20,50]),fb=fa+d*x;
+    return{t:"num",q:"Gym A: "+money(fa)+" to join and "+money(pa)+" a visit. Gym B: "+money(fb)+" to join and "+money(pb)+" a visit. After how many visits do they cost the same?",a:x,post:" visits",
+      hints:[[r2(fb/pa),"Set the costs equal: "+fa+" + "+pa+"x = "+fb+" + "+pb+"x. Collect the x terms on one side."],[r2((fb+fa)/d),"Subtract the joining fees: "+fb+" − "+fa+"."],[r2((fb-fa)/(pa+pb)),"Subtract the per-visit prices: "+pa+" − "+pb+" = "+d+"."]],
+      why:"("+fb+" − "+fa+") ÷ ("+pa+" − "+pb+") = "+(fb-fa)+" ÷ "+d+" = "+x+" visits"};
+  },
+  function(){
+    var x=pick([10,20,25,40]),pa=pick([8,10,12]),d=pick([2,4,5]),pb=pa-d,fa=pick([0,25,50]),fb=fa+d*x;
+    var n=Math.random()<0.5?Math.round(x/2):x*2,ca=fa+pa*n,cb=fb+pb*n;
+    return choice("Plan A: "+money(fa)+" up front and "+money(pa)+" per visit. Plan B: "+money(fb)+" up front and "+money(pb)+" per visit. If you'll make <b>"+n+" visits</b>, which is cheaper?",
+      ca<cb?"Plan A":"Plan B",[[ca<cb?"Plan B":"Plan A","Work out both: A = "+fa+" + "+pa+" × "+n+" = "+money(ca)+", B = "+fb+" + "+pb+" × "+n+" = "+money(cb)+"."],["They cost the same","They only match at "+x+" visits."]],
+      "A = "+money(ca)+", B = "+money(cb)+". They cost the same at "+x+" visits; "+(n<x?"below that the lower up-front fee wins.":"above that the lower per-visit price wins."));
+  },
+  function(){
+    var x=ri(2,15),a=ri(3,9),c=ri(1,a-1),b=ri(2,40),d=a*x+b-c*x;
+    return{t:"num",q:"Solve: <b>"+a+"x + "+b+" = "+(c===1?"":c)+"x + "+d+"</b>",a:x,
+      hints:[[r2((d-b)/(a+c)),"Subtract "+(c===1?"":c)+"x from both sides: "+(a-c)+"x + "+b+" = "+d+"."],[r2((d+b)/(a-c)),"Subtract "+b+" from both sides, don't add it."]],
+      why:(a-c)+"x = "+d+" − "+b+" = "+(d-b)+", so x = "+x};
+  }
 ]}
 
 };
@@ -406,6 +533,73 @@ var UNITS=[
   {t:"num",q:"An investment returns 7% and inflation is 2.5%. Roughly what's the real return?",a:4.5,post:"%",hints:[[9.5,"Inflation takes away from your return, so subtract it."]],why:"7 − 2.5 = 4.5%"},
   {t:"num",q:"A savings account pays 1% and inflation is 3%. Real return? (Use − if negative.)",a:-2,post:"%",hints:[[2,"Your money grows slower than prices, so the real return is negative."],[4,"Subtract inflation: 1 − 3."]],why:"1 − 3 = −2%: you're losing buying power."},
   {t:"choice",q:"Prices rise 3% a year. Using the Rule of 72, about how long until they double?",opts:["24 years","33 years","3 years","72 years"],a:0,fb:{1:"Use 72, not 100.",2:"That's not dividing: 72 ÷ 3."},why:"72 ÷ 3 = 24 years"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"alg",title:"Algebra: undoing a function",blurb:"Solve for the number you don't know: break-even, rates, prices.",lessons:[
+
+{id:"alg-1",title:"Formulas are functions",skill:"alg-eval",steps:[
+  {t:"read",html:"<p>A formula is a function: numbers go in, a number comes out.</p><p><span class='f'>profit = revenue − costs</span></p><p>The letters are just parameter names.</p>",
+    code:"function profit(price, units, fixed, unitCost) {\n  return price * units - (fixed + unitCost * units);\n}"},
+  {t:"read",html:"<p>The order of operations is the same as in code: brackets first, then × and ÷, then + and −.</p><p class='ex'>3 + 4 × 5 = 3 + 20 = 23 (not 35)</p>",code:"3 + 4 * 5;   // 23\n(3 + 4) * 5; // 35"},
+  {t:"num",q:"What's <b>10 − 2 × 3</b>?",a:4,hints:[[24,"Multiply first: 2 × 3 = 6, then 10 − 6."]],why:"10 − 6 = 4"},
+  {t:"num",q:"A lemonade stand sells 150 cups at $2. Fixed costs are $60, and each cup costs $0.50 to make.<br><br>profit = 2 × 150 − (60 + 0.5 × 150)<br><br>What's the profit?",a:165,pre:"$",
+    hints:[[240,"You left out the cost of each cup: 0.5 × 150 = 75."],[225,"You left out the $60 fixed costs."],[315,"The minus applies to everything in the brackets: subtract 60 + 75 = 135."]],why:"300 − (60 + 75) = 300 − 135 = $165"},
+  {t:"choice",q:"What does <b>f(5)</b> return?",code:"function f(x) {\n  return 3 * x + 4;\n}",opts:["19","27","35","12"],a:0,
+    fb:{1:"That's 3 × (5 + 4). Multiplication happens first: 3 × 5 = 15.",2:"That's 3 + 4 = 7, then × 5. Multiplication happens first.",3:"That adds 3 + 5 + 4. The * multiplies."},why:"3 × 5 + 4 = 19"},
+  {t:"gen",n:3}
+]},
+
+{id:"alg-2",title:"Undoing a function",skill:"alg-solve",steps:[
+  {t:"read",html:"<p>Solving an equation means running a function <b>backwards</b>.</p><p>f(x) = 3x + 20 does two things: <b>× 3</b>, then <b>+ 20</b>.</p><p>If f(x) = 110, undo them in reverse order: <b>− 20</b>, then <b>÷ 3</b>.</p><p class='ex'>110 − 20 = 90 → 90 ÷ 3 = 30, so x = 30</p>",
+    code:"const f = x => 3 * x + 20;        // forward\nconst undo = y => (y - 20) / 3;   // backward: last step first\nundo(110); // 30\nf(30);     // 110 ✓"},
+  {t:"read",html:"<p>It's like getting dressed: socks go on before shoes, but shoes come off first. The last thing done is the first thing undone.</p><p>Each undo is the opposite operation: + ↔ −, × ↔ ÷.</p>"},
+  {t:"num",q:"Solve: <b>x + 45 = 120</b>",a:75,hints:[[165,"Undo + 45 by subtracting 45."]],why:"120 − 45 = 75"},
+  {t:"num",q:"Solve: <b>4x = 96</b>",a:24,hints:[[384,"4x means 4 × x. Undo × 4 by dividing."],[92,"x is multiplied by 4, so divide, don't subtract."]],why:"96 ÷ 4 = 24"},
+  {t:"num",q:"Solve: <b>5x + 15 = 90</b>",a:15,hints:[[21,"Undo + 15 by subtracting 15, not adding."],[3,"Undo in reverse order: take away 15 first, then divide by 5."],[75,"Nearly. Now undo × 5: divide by 5."]],why:"(90 − 15) ÷ 5 = 75 ÷ 5 = 15"},
+  {t:"num",q:"A phone plan costs $20 a month plus $5 per GB of data. Your bill was $45. How many GB did you use?",a:5,post:" GB",
+    hints:[[9,"Take off the fixed $20 first, then divide by $5."],[13,"Subtract the $20, don't add it."],[25,"That's the data part of the bill. Divide by $5 per GB."]],why:"(45 − 20) ÷ 5 = 5 GB"},
+  {t:"choice",q:"Which function undoes <b>f</b>?",code:"const f = x => 4 * x + 7;",opts:["y => (y - 7) / 4","y => y / 4 - 7","y => (y + 7) / 4","y => 4 * y - 7"],a:0,
+    fb:{1:"That undoes × 4 first. Undo the last step (+ 7) first.",2:"Undo + 7 by subtracting 7.",3:"Undo × 4 by dividing by 4."},why:"Subtract 7, then divide by 4. Check: f(2) = 15, and (15 − 7) ÷ 4 = 2."},
+  {t:"gen",n:4}
+]},
+
+{id:"alg-3",title:"Break-even",skill:"alg-breakeven",steps:[
+  {t:"read",html:"<p>A business has <b>fixed costs</b> (rent, software) that it pays no matter what, and <b>unit costs</b> for each thing it makes.</p><p>Each sale's price minus its unit cost is what it <b>contributes</b> toward the fixed costs.</p><p class='ex'>T-shirt sells for $25, costs $10 to make → each sale contributes $15</p>"},
+  {t:"read",html:"<p>You <b>break even</b> once enough sales have covered the fixed costs:</p><p><span class='f'>units = fixed ÷ (price − unit cost)</span></p><p>That's just solving fixed + unit cost × x = price × x for x.</p>",
+    code:"const breakEven = fixed / (price - unitCost);\n// 3000 / (25 - 10) = 200 shirts"},
+  {t:"read",html:"<p>Drag the sliders. Where the lines cross, you stop losing money.</p>",widget:"breakeven"},
+  {t:"num",q:"Fixed costs are $3,000 a month. T-shirts sell for $25 and cost $10 to make. How many shirts to break even?",a:200,post:" shirts",
+    hints:[[120,"You used the price. Each sale only contributes $25 − $10 = $15."],[300,"Divide by what each sale contributes: $25 − $10 = $15."]],why:"3,000 ÷ 15 = 200 shirts"},
+  {t:"num",q:"Same shop. How many shirts a month to make <b>$1,500 profit</b>?",a:300,post:" shirts",
+    hints:[[100,"That covers the profit but not the fixed costs. Add them: 3,000 + 1,500."],[200,"That's just break-even. Sales also need to cover the $1,500."]],why:"(3,000 + 1,500) ÷ 15 = 300 shirts"},
+  {t:"choice",q:"The shop's rent goes up. What happens to its break-even point?",opts:["It rises: it needs more sales","It falls: it needs fewer sales","It stays the same"],a:0,
+    fb:{1:"Rent is a fixed cost. Bigger fixed costs take more sales to cover.",2:"Rent is a fixed cost, and the fixed costs are on top of the fraction."},why:"Fixed costs go up while each sale still contributes $15, so it takes more sales."},
+  {t:"gen",n:3}
+]},
+
+{id:"alg-4",title:"Rearranging formulas",skill:"alg-rearrange",steps:[
+  {t:"read",html:"<p>One formula can be solved for <b>any</b> of its letters. Do the same thing to both sides until the letter you want is alone.</p><p class='ex'>revenue = price × units<br>÷ price on both sides:<br>units = revenue ÷ price</p>",
+    code:"// one relationship, three functions\nconst revenue = (price, units) => price * units;\nconst units   = (revenue, price) => revenue / price;\nconst price   = (revenue, units) => revenue / units;"},
+  {t:"choice",q:"<span class='f'>P/E = price ÷ earnings</span><br><br>Solve for <b>price</b>.",opts:["price = P/E × earnings","price = P/E ÷ earnings","price = earnings ÷ P/E","price = P/E − earnings"],a:0,
+    fb:{1:"Price is divided by earnings, so undo it by multiplying.",2:"Price is divided by earnings, so undo it by multiplying."},why:"Multiply both sides by earnings."},
+  {t:"num",q:"A stock's P/E is 20 and it earns $3 a share. What's the share price?",a:60,pre:"$",hints:[[6.67,"price = P/E × earnings: multiply."]],why:"20 × 3 = $60"},
+  {t:"read",html:"<p>Simple interest: <span class='f'>I = P × r × t</span></p><p>To find the rate, divide both sides by P × t:</p><p><span class='f'>r = I ÷ (P × t)</span></p>",code:"const rate = interest / (principal * years);"},
+  {t:"num",q:"You earned $300 of simple interest on $2,000 over 3 years. What yearly rate is that?",a:5,post:"%",
+    hints:[[15,"That's the rate over all 3 years. Divide by the years too."],[0.05,"That's the decimal. Multiply by 100 for the percent."]],why:"300 ÷ (2,000 × 3) = 300 ÷ 6,000 = 0.05 = 5%"},
+  {t:"gen",n:4}
+]},
+
+{id:"alg-5",title:"When two plans cost the same",skill:"alg-plans",steps:[
+  {t:"read",html:"<p>Gym A: <b>$50</b> to join, <b>$10</b> a visit. Gym B: <b>$200</b> to join, <b>$5</b> a visit.</p><p>Which is cheaper depends on how often you go. Drag the slider.</p>",widget:"plans"},
+  {t:"read",html:"<p>Find where they cost the same by setting the two costs equal, then collecting the x terms on one side:</p><p class='ex'>50 + 10x = 200 + 5x<br>− 5x from both sides: 50 + 5x = 200<br>− 50 from both sides: 5x = 150<br>÷ 5: x = 30 visits</p>",
+    code:"// where two lines cross\nconst visits = (feeB - feeA) / (perVisitA - perVisitB);\n// (200 - 50) / (10 - 5) = 30"},
+  {t:"choice",q:"You'll go to the gym <b>50 times</b> this year. Which gym is cheaper?",opts:["Gym B","Gym A","They cost the same"],a:0,
+    fb:{1:"Work out both: A = 50 + 10 × 50 = $550, B = 200 + 5 × 50 = $450.",2:"They only match at 30 visits."},why:"A = $550, B = $450. Past 30 visits, the cheaper visits win."},
+  {t:"num",q:"Solve: <b>3x + 10 = x + 40</b>",a:15,hints:[[12.5,"Subtract x from both sides: 2x + 10 = 40."],[25,"Subtract 10 from both sides, don't add it."],[7.5,"Subtract x from both sides, giving 2x, not 4x."]],why:"2x = 30, so x = 15"},
+  {t:"num",q:"Broker A charges nothing a year but $10 a trade. Broker B charges $120 a year and $4 a trade. At how many trades a year do they cost the same?",a:20,post:" trades",
+    hints:[[12,"Compare what you save per trade: $10 − $4 = $6."],[8.57,"Subtract the per-trade fees: $10 − $4 = $6."]],why:"0 + 10x = 120 + 4x → 6x = 120 → x = 20 trades"},
   {t:"gen",n:3}
 ]}
 
