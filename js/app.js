@@ -415,6 +415,30 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  discount:function(root){
+    root.innerHTML='<div class="trio" id="vt"></div><div class="bars" id="vb"></div>'+slider("vr","Discount rate:",1,15,1,7,"%")+slider("vy","Years away:",0,40,1,10);
+    bind(root,["vr","vy"],function(){
+      var r=val(root,"vr")/100,n=val(root,"vy"),pv=1000/Math.pow(1+r,n);
+      root.querySelector("#vt").innerHTML='<span><b>$1,000</b>in '+n+' years</span><span><b>'+U.money(Math.round(pv*100)/100)+'</b>worth today</span><span><b>'+U.fmt(100-pv/10,1)+'%</b>less</span>';
+      root.querySelector("#vb").innerHTML='<div class="barrow"><span>Future</span><i style="width:100%"></i><b>$1,000</b></div><div class="barrow loss"><span>Today</span><i style="width:'+(pv/10)+'%"></i><b>$'+U.fmt(pv,0)+'</b></div>';
+    });
+  },
+  npv:function(root){
+    var cost=10000,C=[3000,3000,3000,3000,3000];
+    root.innerHTML='<div class="trio" id="pt2"></div><svg class="chart" viewBox="0 0 320 180" id="pn" role="img" aria-label="Cash flows and their present values"></svg><div class="legend"><span class="k2">Cash flow</span><span class="k1">Worth today</span></div>'+slider("pr","Discount rate:",0,30,1,8,"%");
+    var svg=root.querySelector("#pn"),x0=30,y0=100,H=80,bw=40;
+    bind(root,["pr"],function(){
+      var r=val(root,"pr")/100,pv=0,h='<line x1="20" x2="310" y1="'+y0+'" y2="'+y0+'" class="axis"/>';
+      function bh(v){return H*Math.abs(v)/cost}
+      h+='<rect x="'+x0+'" y="'+y0+'" width="'+(bw-6)+'" height="'+bh(cost)+'" class="barneg"/><text x="'+(x0+17)+'" y="'+(y0+bh(cost)+12)+'" class="lbl" text-anchor="middle">−$10k</text>';
+      C.forEach(function(c,t){var d=c/Math.pow(1+r,t+1),x=x0+bw*(t+1)+8;pv+=d;
+        h+='<rect x="'+x+'" y="'+(y0-bh(c))+'" width="'+(bw-8)+'" height="'+bh(c)+'" class="barghost"/><rect x="'+(x+4)+'" y="'+(y0-bh(d))+'" width="'+(bw-16)+'" height="'+bh(d)+'" class="bar1"/>'
+          +'<text x="'+(x+(bw-8)/2)+'" y="'+(y0+12)+'" class="lbl" text-anchor="middle">yr '+(t+1)+'</text>'});
+      svg.innerHTML=h+'<text x="'+(x0+17)+'" y="'+(y0-4)+'" class="lbl" text-anchor="middle">now</text>';
+      var npv=pv-cost;
+      root.querySelector("#pt2").innerHTML='<span><b>'+U.money(Math.round(pv))+'</b>inflows today</span><span><b class="'+(npv>=0?"pos":"neg")+'">'+(npv<0?"−$":"+$")+U.fmt(Math.abs(Math.round(npv)),0)+'</b>NPV</span><span><b>'+(Math.abs(npv)<150?"≈ 0":npv>0?"Do it":"Skip it")+'</b>'+(Math.abs(npv)<150?"IRR is here":"decision")+'</span>';
+    });
+  },
   bell:function(root){
     root.innerHTML='<svg class="chart" viewBox="0 0 320 170" id="nb" role="img" aria-label="A bell curve with shaded standard deviations"></svg><p class="wtxt" id="nt"></p>'+slider("nm","Average return:",0,12,1,8,"%")+slider("ns","Standard deviation:",5,25,1,15," pts");
     var svg=root.querySelector("#nb"),W=290,x0=15,y0=145,lo=-60,hi=80;
