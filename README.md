@@ -1,0 +1,23 @@
+# Math Trainer
+
+Bite-size, interactive math lessons for money and investing, built phone-first. Each lesson is a few short screens: an idea, something to play with, then quick questions with hints that explain the specific mistake. Lessons you finish come back as spaced review, after 1, 3, 7, 16 and 35 days, with fresh numbers each time.
+
+**Unit 1, Percentages:** percent ↔ decimal ↔ fraction · a percent of a number · percent change · ups and downs don't cancel · percentage points and fees
+**Unit 2, Compound growth:** growth factors · interest on interest · the compound growth formula · the Rule of 72 · inflation and real returns
+
+The **</>** button shows the JavaScript version of each idea.
+
+## Use it
+
+- Open the GitHub Pages URL on your phone, then **Share → Add to Home Screen** (iPhone) or **⋮ → Add to Home screen** (Android). It opens full screen and works offline.
+- To sync progress between devices, follow [`sync/SETUP.md`](sync/SETUP.md).
+
+## Run it locally
+
+```sh
+python3 -m http.server
+# open http://localhost:8000
+node test/content-check.js   # sanity-checks every lesson and problem generator
+```
+
+No build step, no dependencies.

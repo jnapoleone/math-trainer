@@ -1,0 +1,33 @@
+/* Sanity checks for lessons and problem generators: node test/content-check.js */
+require("../js/content.js");
+const {UNITS,SKILLS}=globalThis.MT;
+let errors=0;const fail=(w,m)=>{errors++;console.log("FAIL",w,m)};
+function checkStep(s,where){
+  const text=JSON.stringify(s);
+  if(/undefined|NaN|Infinity/.test(text))fail(where,"bad text: "+text.slice(0,200));
+  if(s.t==="num"){
+    if(!isFinite(s.a))fail(where,"answer not finite");
+    const tol=s.tol!=null?s.tol:Math.max(0.01,Math.abs(s.a)*0.0005);
+    (s.hints||[]).forEach(h=>{if(!isFinite(h[0]))fail(where,"hint value")});
+  }else if(s.t==="choice"){
+    if(!(s.a>=0&&s.a<s.opts.length))fail(where,"answer index");
+    if(new Set(s.opts).size!==s.opts.length)fail(where,"duplicate options "+s.opts.join(" | "));
+    if(s.opts.length<2)fail(where,"too few options");
+  }else if(s.t!=="read"&&s.t!=="gen")fail(where,"unknown type "+s.t);
+}
+const ids=new Set();
+UNITS.forEach(u=>{
+  if(ids.has(u.id))fail(u.id,"duplicate id");ids.add(u.id);
+  u.lessons.forEach(l=>{
+    if(ids.has(l.id))fail(l.id,"duplicate id");ids.add(l.id);
+    if(!SKILLS[l.skill])fail(l.id,"no skill "+l.skill);
+    l.steps.forEach((s,i)=>checkStep(s,l.id+"."+i));
+  });
+});
+let n=0;
+Object.keys(SKILLS).forEach(id=>{
+  if(!/^[a-z0-9][a-z0-9-]{0,40}$/.test(id))fail(id,"skill id must be lowercase letters, digits, dashes");
+  SKILLS[id].gens.forEach((g,gi)=>{for(let k=0;k<400;k++){checkStep(g(),id+".g"+gi);n++}});
+});
+console.log(errors?errors+" problems":"OK: "+ids.size+" units/lessons, "+n+" generated problems checked");
+process.exit(errors?1:0);

@@ -1,0 +1,497 @@
+/* Math Trainer: home screen, lesson player, spaced review, settings.
+   Content is in content.js, sync in sync.js. Progress lives in localStorage under "mt.v1"
+   (renaming that key resets everyone's progress) and is merged with the Sheet by Sync. */
+(function(){
+"use strict";
+var UNITS=MT.UNITS,SKILLS=MT.SKILLS,U=MT.util;
+var K_STATE="mt.v1",K_PREFS="mt.prefs";
+var INTERVALS=[0,1,3,7,16,35,60,90,120,180]; /* days until the next review, by box */
+var app=document.getElementById("app");
+
+/* ---------- storage ---------- */
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function json(k){try{return JSON.parse(get(k))}catch(e){return null}}
+var state=Sync.merge(json(K_STATE),null);
+var prefs=Object.assign({goal:10,code:true},json(K_PREFS)||{});
+function save(){put(K_STATE,JSON.stringify(state))}
+function savePrefs(){put(K_PREFS,JSON.stringify(prefs))}
+
+/* ---------- dates (local days) ---------- */
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dayNum(k){var p=k.split("-");return Math.round(Date.UTC(+p[0],p[1]-1,+p[2])/864e5)}
+function today(){return dayNum(dayKey())}
+function dayStats(k){return state.days[k||dayKey()]||{n:0,x:0}}
+function streak(){
+  var n=0,d=new Date();
+  if(dayStats(dayKey(d)).n<prefs.goal)d.setDate(d.getDate()-1); /* today isn't over yet */
+  while(dayStats(dayKey(d)).n>=prefs.goal){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function totalXp(){return Object.keys(state.days).reduce(function(s,k){return s+(state.days[k].x||0)},0)}
+
+/* ---------- lessons and skills ---------- */
+var ALL=[];UNITS.forEach(function(u){u.lessons.forEach(function(l){l.unit=u;ALL.push(l)})});
+var BY_ID={};ALL.forEach(function(l,i){l.index=i;BY_ID[l.id]=l});
+function isDone(l){var r=state.lessons[l.id];return !!(r&&r.done)}
+function nextLesson(){for(var i=0;i<ALL.length;i++)if(!isDone(ALL[i]))return ALL[i];return null}
+function skill(id){return state.skills[id]||{b:0,due:0,r:0,w:0,t:0}}
+function dueSkills(){
+  var t=today();
+  return Object.keys(state.skills).filter(function(id){var s=state.skills[id];return SKILLS[id]&&s.b>0&&s.due<=t})
+    .sort(function(a,b){return state.skills[a].due-state.skills[b].due});
+}
+var lastGen={};
+function generate(id){
+  var g=SKILLS[id].gens,i;
+  do{i=Math.floor(Math.random()*g.length)}while(g.length>1&&i===lastGen[id]);
+  lastGen[id]=i;
+  var s=g[i]();s.skill=id;s.item=id+".g"+i;return s;
+}
+/* Review result for one skill. Right on time moves it up a box; any miss sends it back to box 1. */
+function grade(id,ok){
+  var s=Object.assign({},skill(id)),t=today();
+  if(ok){s.r++;if(s.b===0){s.b=1;s.due=t+1}else if(s.due<=t){s.b=Math.min(s.b+1,INTERVALS.length-1);s.due=t+INTERVALS[s.b]}}
+  else{s.w++;s.b=1;s.due=t+1}
+  s.t=Date.now();state.skills[id]=s;
+}
+
+/* ---------- small helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function on(sel,ev,fn,root){Array.prototype.forEach.call((root||app).querySelectorAll(sel),function(n){n.addEventListener(ev,fn)})}
+function codeBlock(code){return code?'<pre class="code"><code>'+esc(code)+'</code></pre>':""}
+function ago(iso){
+  if(!iso)return"";var s=(Date.now()-new Date(iso).getTime())/1000;
+  if(s<60)return"just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" days ago";
+}
+var ICON={
+  gear:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>',
+  close:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
+  back:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bs:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 5h11v14H9l-6-7z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9l5 6M17 9l-5 6"/></svg>'
+};
+function ring(n,goal){
+  var p=Math.min(1,n/goal),r=26,c=2*Math.PI*r;
+  return '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'" class="ring-bg"/><circle cx="32" cy="32" r="'+r+'" class="ring-fg'+(p>=1?" full":"")+'" stroke-dasharray="'+(c*p)+" "+c+'" transform="rotate(-90 32 32)"/></svg>';
+}
+function dots(b){var s="";for(var i=1;i<=5;i++)s+='<i class="'+(b>=i?"on":"")+'"></i>';return'<span class="dots" title="Mastery '+Math.min(b,5)+' of 5">'+s+'</span>'}
+
+/* ---------- home ---------- */
+var view="home";
+function home(){
+  view="home";
+  var d=dayStats(),due=dueSkills(),nx=nextLesson(),st=Sync.status();
+  var h='<header class="bar"><h1>Math Trainer</h1><button class="icon" data-act="settings" aria-label="Settings">'+ICON.gear+'</button></header>';
+  h+='<div class="stats">'
+    +'<div class="stat"><b>'+streak()+'</b><span>day streak</span></div>'
+    +'<div class="stat ringbox">'+ring(d.n,prefs.goal)+'<span class="ringtxt"><b>'+d.n+'</b>/'+prefs.goal+'</span><span>today</span></div>'
+    +'<div class="stat"><b>'+totalXp()+'</b><span>XP</span></div></div>';
+  if(due.length)h+='<button class="hero review" data-act="review"><span class="kicker">Review</span><span class="title">'+due.length+' skill'+(due.length>1?"s":"")+' due</span><span class="sub">'+due.map(function(id){return SKILLS[id].name}).slice(0,3).join(" · ")+'</span></button>';
+  if(nx)h+='<button class="hero" data-act="lesson" data-id="'+nx.id+'"><span class="kicker">'+(Object.keys(state.lessons).length?"Next lesson":"Start here")+'</span><span class="title">'+esc(nx.title)+'</span><span class="sub">'+esc(nx.unit.title)+' · lesson '+(nx.unit.lessons.indexOf(nx)+1)+'</span></button>';
+  else if(!due.length)h+='<div class="hero done"><span class="title">All lessons done</span><span class="sub">Practise any skill below. New units are on the way.</span></div>';
+  UNITS.forEach(function(u,ui){
+    h+='<section class="unit"><h2><span>Unit '+(ui+1)+'</span>'+esc(u.title)+'</h2><p>'+esc(u.blurb)+'</p><ol>';
+    u.lessons.forEach(function(l,li){
+      var done=isDone(l),next=nx&&nx.id===l.id,locked=!done&&!next;
+      h+='<li><button class="lesson'+(done?" done":"")+(next?" next":"")+(locked?" locked":"")+'" data-act="lesson" data-id="'+l.id+'">'
+        +'<span class="num">'+(done?ICON.check:li+1)+'</span><span class="lt">'+esc(l.title)+'</span>'+(done?dots(skill(l.skill).b):"")+'</button></li>';
+    });
+    h+='</ol></section>';
+  });
+  h+='<footer class="foot">'+(st.on?(st.error?'<span class="warn">Sync problem: '+esc(st.error)+'</span>':st.lastOk?"Synced "+ago(st.lastOk):"Sync set up · not synced yet"):'Progress is saved on this device only. <button class="link" data-act="settings">Set up sync</button>')+'</footer>';
+  app.innerHTML=h;app.className="home";
+  on('[data-act="settings"]',"click",settings);
+  on('[data-act="review"]',"click",startReview);
+  on('[data-act="lesson"]',"click",function(){openLesson(BY_ID[this.dataset.id])});
+}
+
+function openLesson(l){
+  if(isDone(l)){
+    sheet('<h3>'+esc(l.title)+'</h3><p class="muted">'+esc(SKILLS[l.skill].name)+' · mastery '+Math.min(skill(l.skill).b,5)+' of 5</p>'
+      +'<button class="btn primary" data-s="practice">Practise 5 problems</button><button class="btn" data-s="replay">Replay the lesson</button>',
+      {practice:function(){startPractice(l.skill)},replay:function(){startLesson(l)}});
+    return;
+  }
+  var nx=nextLesson();
+  if(nx&&nx.id!==l.id){
+    sheet('<h3>Skip ahead?</h3><p class="muted">This builds on “'+esc(nx.title)+'”. You can start it anyway.</p>'
+      +'<button class="btn primary" data-s="go">Start “'+esc(l.title)+'”</button><button class="btn" data-s="next">Do “'+esc(nx.title)+'” first</button>',
+      {go:function(){startLesson(l)},next:function(){startLesson(nx)}});
+    return;
+  }
+  startLesson(l);
+}
+function sheet(html,acts){
+  var bg=document.createElement("div");bg.className="sheet-bg";
+  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+html+'<button class="btn ghost" data-s="cancel">Cancel</button></div>';
+  document.body.appendChild(bg);
+  function close(){bg.remove()}
+  bg.addEventListener("click",function(e){if(e.target===bg)close()});
+  on("[data-s]","click",function(){var a=this.dataset.s;close();if(acts[a])acts[a]()},bg);
+  var b=bg.querySelector(".btn");if(b)b.focus();
+}
+
+/* ---------- sessions ---------- */
+var sess=null;
+function startLesson(l){
+  var steps=[];
+  l.steps.forEach(function(s,i){
+    if(s.t==="gen"){for(var k=0;k<(s.n||3);k++)steps.push(generate(l.skill))}
+    else{var c=Object.assign({},s);c.skill=l.skill;c.item=l.id+"."+i;steps.push(c)}
+  });
+  begin({type:"lesson",lesson:l,title:l.title,steps:steps});
+}
+function startPractice(id){
+  var steps=[];for(var k=0;k<5;k++)steps.push(generate(id));
+  begin({type:"practice",title:SKILLS[id].name,steps:steps});
+}
+function startReview(){
+  var due=dueSkills().slice(0,5);if(!due.length)return;
+  var per=Math.max(2,Math.ceil(6/due.length)),steps=[];
+  due.forEach(function(id){for(var k=0;k<per;k++)steps.push(generate(id))});
+  steps=U.shuffle(steps);
+  begin({type:"review",title:"Review",steps:steps});
+}
+function begin(s){
+  sess=Object.assign(s,{i:0,asked:0,right:0,xp:0,results:{}});
+  Sync.log("start",s.lesson?s.lesson.id:s.type);
+  step();
+}
+function quit(){
+  if(sess&&sess.asked>0&&!confirm("Leave now? Your answers so far still count, but this "+(sess.type==="lesson"?"lesson won't be marked done.":"session won't update your review schedule.")))return;
+  sess=null;home();Sync.soon();
+}
+
+/* ---------- the player ---------- */
+var cur=null; /* {s, phase:"ask"|"right"|"wrong"|"shown", tries, input, sel, wrongSel:{}} */
+function step(){
+  view="player";
+  var s=sess.steps[sess.i];
+  cur={s:s,phase:"ask",tries:0,input:"",sel:-1,wrongSel:{}};
+  var h='<header class="pbar"><button class="icon" data-act="quit" aria-label="Leave">'+ICON.close+'</button>'
+    +'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+sess.steps.length+'" aria-valuenow="'+sess.i+'"><i style="width:'+(100*sess.i/sess.steps.length)+'%"></i></div>'
+    +'<button class="icon codebtn" data-act="code" aria-pressed="'+(prefs.code?"true":"false")+'" aria-label="Show code">&lt;/&gt;</button></header>';
+  h+='<main class="stage">';
+  if(s.t==="read"){
+    h+='<div class="read">'+s.html+'</div>'+(s.widget?'<div class="widget" id="widget"></div>':"")+codeBlock(s.code);
+  }else{
+    h+='<div class="q">'+s.q+'</div>'+codeBlock(s.code);
+    if(s.t==="choice"){
+      h+='<div class="opts" role="radiogroup">';
+      s.opts.forEach(function(o,i){h+='<button class="opt" role="radio" aria-checked="false" data-i="'+i+'">'+o+'</button>'});
+      h+='</div>';
+    }else{
+      h+='<div class="answer" aria-live="polite"><span class="pre">'+esc(s.pre||"")+'</span><span class="val" id="val"></span><span class="caret"></span><span class="post">'+esc(s.post||"")+'</span></div>';
+    }
+  }
+  h+='</main><div class="dock" id="dock"></div>';
+  app.innerHTML=h;app.className="player"+(prefs.code?"":" nocode");
+  on('[data-act="quit"]',"click",quit);
+  on('[data-act="code"]',"click",function(){prefs.code=!prefs.code;savePrefs();app.classList.toggle("nocode",!prefs.code);this.setAttribute("aria-pressed",String(prefs.code))});
+  if(s.t==="read"&&s.widget&&WIDGETS[s.widget])WIDGETS[s.widget](document.getElementById("widget"));
+  if(s.t==="choice")on(".opt","click",function(){
+    if(cur.phase!=="ask"||cur.wrongSel[this.dataset.i])return;
+    cur.sel=+this.dataset.i;
+    Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.setAttribute("aria-checked",String(+b.dataset.i===cur.sel))});
+    dock();
+  });
+  dock();
+  window.scrollTo(0,0);
+}
+
+function dock(){
+  var s=cur.s,d=document.getElementById("dock"),h="";
+  if(cur.phase==="ask"){
+    if(s.t==="read")h='<button class="btn primary big" data-d="next">Continue</button>';
+    else if(s.t==="choice")h='<button class="btn primary big" data-d="check"'+(cur.sel<0?" disabled":"")+'>Check</button>';
+    else h=keypad();
+  }else{
+    var ok=cur.phase==="right",shown=cur.phase==="shown";
+    var msg=ok?(cur.tries>1?"Got it":pick(["Correct","Nice","That's it","Right"])):shown?"The answer":"Not quite";
+    var body="";
+    if(cur.phase==="wrong")body=cur.hint||"Have another go.";
+    else if(shown)body='<b>'+answerText(s)+'</b>'+(s.why?"<br>"+s.why:"");
+    else body=s.why||"";
+    h='<div class="fb '+(ok?"good":shown?"info":"bad")+'" role="status"><div class="fbt">'+msg+'</div>'+(body?'<div class="fbb">'+body+'</div>':"")+'</div>'
+      +(cur.phase==="wrong"?'<div class="row"><button class="btn" data-d="show">Show answer</button><button class="btn primary" data-d="retry">Try again</button></div>'
+       :'<button class="btn primary big" data-d="next">Continue</button>');
+  }
+  d.innerHTML=h;
+  on("[data-d]","click",function(){act(this.dataset.d)},d);
+  on("[data-k]","click",function(){key(this.dataset.k)},d);
+  var f=d.querySelector('[data-d="next"],[data-d="retry"]');if(f&&cur.phase!=="ask")f.focus({preventScroll:true});
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function keypad(){
+  var k=["7","8","9","bs","4","5","6","-","1","2","3","/",".","0"],h='<div class="keys">';
+  k.forEach(function(x){
+    var label=x==="bs"?ICON.bs:x==="-"?"−":x;
+    h+='<button class="key'+(x==="bs"||x==="-"||x==="/"?" alt":"")+'" data-k="'+x+'" aria-label="'+(x==="bs"?"Delete":x==="-"?"Minus":x==="/"?"Fraction":x==="."?"Point":x)+'">'+label+'</button>';
+  });
+  h+='<button class="key go" data-d="check"'+(parse(cur.input)!==parse(cur.input)?" disabled":"")+'>Check</button></div>';
+  return h;
+}
+function key(k){
+  if(cur.phase!=="ask"||cur.s.t!=="num")return;
+  var v=cur.input;
+  if(k==="bs")v=v.slice(0,-1);
+  else if(k==="-")v=v.charAt(0)==="-"?v.slice(1):"-"+v;
+  else if(k==="/"){if(v.indexOf("/")<0&&/\d$/.test(v))v+="/"}
+  else if(k==="."){var part=v.split("/").pop();if(part.indexOf(".")<0)v+=(/\d$/.test(v)?"":"0")+"."}
+  else if(v.replace(/[^0-9]/g,"").length<10)v+=k;
+  cur.input=v;
+  document.getElementById("val").textContent=v.replace("-","−");
+  var go=document.querySelector('[data-d="check"]');if(go)go.disabled=!(parse(v)===parse(v));
+}
+function parse(v){
+  v=String(v||"");
+  var m=v.match(/^(-?)(\d*\.?\d+)\/(\d*\.?\d+)$/);
+  if(m){var den=Number(m[3]);return den?(m[1]?-1:1)*Number(m[2])/den:NaN}
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(v)?Number(v):NaN;
+}
+function tolOf(s){return s.tol!=null?s.tol:Math.max(0.01,Math.abs(s.a)*0.0005)}
+function answerText(s){
+  if(s.t==="choice")return s.opts[s.a];
+  var a=s.a,neg=a<0;
+  return (neg?"−":"")+(s.pre||"")+U.fmt(Math.abs(a),4)+(s.post||"");
+}
+
+function act(a){
+  var s=cur.s;
+  if(a==="next"){next();return}
+  if(a==="retry"){cur.phase="ask";cur.input="";cur.sel=-1;if(s.t==="num"){document.getElementById("val").textContent="";app.querySelector(".answer").classList.remove("bad","good")}
+    Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.setAttribute("aria-checked","false")});dock();return}
+  if(a==="show"){reveal();return}
+  if(a!=="check")return;
+  var ok,hint=null;
+  if(s.t==="choice"){
+    if(cur.sel<0)return;
+    ok=cur.sel===s.a;
+    if(!ok){hint=s.fb&&s.fb[cur.sel];cur.wrongSel[cur.sel]=1;var b=app.querySelector('.opt[data-i="'+cur.sel+'"]');if(b)b.classList.add("wrong")}
+    else{var g=app.querySelector('.opt[data-i="'+s.a+'"]');if(g)g.classList.add("right")}
+  }else{
+    var v=parse(cur.input);if(v!==v)return;
+    var tol=tolOf(s);
+    ok=Math.abs(v-s.a)<=tol+1e-9;
+    if(!ok&&s.hints)s.hints.some(function(x){
+      if(Math.abs(x[0]-s.a)<=tol)return false;
+      if(Math.abs(v-x[0])<=Math.max(tol,Math.abs(x[0])*0.002)+1e-9){hint=x[1];return true}
+      return false;
+    });
+    app.querySelector(".answer").classList.toggle("bad",!ok);
+    app.querySelector(".answer").classList.toggle("good",ok);
+  }
+  cur.tries++;
+  if(cur.tries===1)record(ok);
+  if(ok){cur.phase="right";dock();return}
+  cur.hint=hint;
+  if(cur.tries>=2){reveal();return}
+  cur.phase="wrong";dock();
+}
+function reveal(){
+  var s=cur.s;cur.phase="shown";
+  if(s.t==="choice"){var g=app.querySelector('.opt[data-i="'+s.a+'"]');if(g)g.classList.add("right")}
+  if(cur.tries===0){cur.tries=1;record(false)}
+  dock();
+}
+/* First try at a question: counts toward today's goal, XP, the skill's review grade and the Sheet's log. */
+function record(ok){
+  var k=dayKey(),d=state.days[k]||(state.days[k]={n:0,x:0});
+  d.n++;if(ok){d.x+=10;sess.xp+=10;sess.right++}
+  sess.asked++;
+  var sk=cur.s.skill;if(sk)sess.results[sk]=(sess.results[sk]!==false)&&ok;
+  save();
+  Sync.log("answer",cur.s.item,ok?"right":"wrong","first");
+}
+function next(){
+  sess.i++;
+  if(sess.i<sess.steps.length){step();return}
+  finish();
+}
+function finish(){
+  var s=sess,score=s.asked?Math.round(100*s.right/s.asked):100,firstTime=false;
+  if(s.type==="lesson"){
+    var l=s.lesson,rec=state.lessons[l.id]||{done:0,best:0};
+    firstTime=!rec.done;
+    state.lessons[l.id]={done:rec.done||Date.now(),best:Math.max(rec.best,score)};
+    var sk=skill(l.skill);
+    if(sk.b===0){state.skills[l.skill]={b:1,due:today()+1,r:sk.r,w:sk.w,t:Date.now()}}
+    else if(s.results[l.skill]===false)grade(l.skill,false);
+  }else{
+    Object.keys(s.results).forEach(function(id){grade(id,s.results[id])});
+  }
+  save();
+  Sync.log("finish",s.lesson?s.lesson.id:s.type,"",s.right+"of"+s.asked);
+  Sync.now();
+  view="done";
+  var d=dayStats(),met=d.n>=prefs.goal;
+  var h='<main class="donebox"><div class="ringbig">'+ring(d.n,prefs.goal)+'<span><b>'+d.n+'</b>/'+prefs.goal+'</span></div><p class="muted small">answers today</p>'
+    +'<h2>'+(s.type==="lesson"?(firstTime?"Lesson complete":"Lesson replayed"):s.type==="review"?"Review done":"Practice done")+'</h2>'
+    +'<p class="muted">'+esc(s.title)+'</p>'
+    +'<div class="stats"><div class="stat"><b>'+s.right+'/'+s.asked+'</b><span>right first try</span></div><div class="stat"><b>+'+s.xp+'</b><span>XP</span></div><div class="stat"><b>'+streak()+'</b><span>day streak</span></div></div>'
+    +'<p class="note">'+(met?"Daily goal reached.":(prefs.goal-d.n)+" more answers to reach today's goal.")
+    +(s.type==="lesson"&&firstTime?" This skill comes back for review tomorrow.":"")+'</p>'
+    +'<button class="btn primary big" data-act="home">Continue</button></main>';
+  app.innerHTML=h;app.className="done";
+  on('[data-act="home"]',"click",function(){sess=null;home()});
+  app.querySelector(".btn").focus();
+}
+
+/* ---------- desktop keyboard ---------- */
+document.addEventListener("keydown",function(e){
+  if(view!=="player"||!cur||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  var k=e.key;
+  if(cur.phase==="ask"&&cur.s.t==="num"){
+    if(/^[0-9]$/.test(k)||k==="."||k==="/"){key(k);e.preventDefault()}
+    else if(k==="-"){key("-");e.preventDefault()}
+    else if(k==="Backspace"){key("bs");e.preventDefault()}
+    else if(k==="Enter"){act("check");e.preventDefault()}
+  }else if(cur.phase==="ask"&&cur.s.t==="choice"&&/^[1-9]$/.test(k)){
+    var b=app.querySelector('.opt[data-i="'+(+k-1)+'"]');if(b){b.click();e.preventDefault()}
+  }else if(k==="Enter"&&document.activeElement===document.body){
+    var btn=document.querySelector('#dock [data-d="next"],#dock [data-d="check"]:not([disabled]),#dock [data-d="retry"]');
+    if(btn){btn.click();e.preventDefault()}
+  }
+});
+
+/* ---------- settings ---------- */
+function settings(){
+  view="settings";
+  var st=Sync.status();
+  var h='<header class="bar"><button class="icon" data-act="back" aria-label="Back">'+ICON.back+'</button><h1>Settings</h1><span class="icon"></span></header><main class="settings">';
+  h+='<section><h2>Daily goal</h2><p class="muted">Answers a day to keep your streak.</p><div class="seg" role="radiogroup">';
+  [5,10,20,30].forEach(function(g){h+='<button role="radio" aria-checked="'+(prefs.goal===g)+'" data-goal="'+g+'">'+g+'</button>'});
+  h+='</div></section>';
+  h+='<section><h2>Code</h2><label class="switch"><input type="checkbox" id="code"'+(prefs.code?" checked":"")+'><span>Show the code version of each idea</span></label></section>';
+  h+='<section><h2>Sync between devices</h2>';
+  if(st.on){
+    h+='<p class="muted">'+(st.error?'<span class="warn">'+esc(st.error)+' ('+ago(st.errorAt)+')</span>':st.lastOk?"Last synced "+ago(st.lastOk)+".":"Not synced yet.")
+      +(st.waiting?" "+st.waiting+" answers waiting to send.":"")+'</p>'
+      +'<button class="btn primary" data-act="syncnow">Sync now</button>'
+      +'<button class="btn" data-act="link">Copy setup link for another device</button>'
+      +'<p class="muted small">The link includes your sync key. Send it only to yourself, then open it on the other device.</p>'
+      +'<button class="btn ghost" data-act="disconnect">Turn off sync on this device</button>';
+  }else{
+    h+='<p class="muted">Follow <b>sync/SETUP.md</b> in the repo to make your private Sheet, then paste its web app URL and your sync key here. Or open a setup link from a device that already syncs.</p>'
+      +'<label class="field"><span>Web app URL</span><input id="surl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>'
+      +'<label class="field"><span>Sync key</span><input id="skey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="16+ characters"></label>'
+      +'<p class="warn" id="serr" hidden></p><button class="btn primary" data-act="connect">Connect</button>';
+  }
+  h+='</section>';
+  h+='<section><h2>Progress</h2><p class="muted">'+Object.keys(state.lessons).length+' of '+ALL.length+' lessons done · '+totalXp()+' XP · device '+esc(st.device)+'</p>'
+    +'<button class="btn ghost danger" data-act="reset">Reset progress on this device</button>'
+    +(st.on?'<p class="muted small">With sync on, a reset device gets your progress back from the Sheet on the next sync.</p>':"")+'</section>';
+  h+='</main>';
+  app.innerHTML=h;app.className="settings";
+  on('[data-act="back"]',"click",home);
+  on("[data-goal]","click",function(){prefs.goal=+this.dataset.goal;savePrefs();settings()});
+  on("#code","change",function(){prefs.code=this.checked;savePrefs()});
+  on('[data-act="syncnow"]',"click",function(){this.disabled=true;this.textContent="Syncing…";Sync.now().then(settings)});
+  on('[data-act="disconnect"]',"click",function(){if(confirm("Turn off sync on this device? Progress stays here and in the Sheet.")){Sync.configure("","");settings()}});
+  on('[data-act="link"]',"click",function(){
+    var link=Sync.setupLink(),btn=this;
+    (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){btn.textContent="Copied"},function(){prompt("Copy this link:",link)});
+  });
+  on('[data-act="connect"]',"click",function(){
+    var ok=Sync.configure(document.getElementById("surl").value,document.getElementById("skey").value),err=document.getElementById("serr");
+    if(!ok){err.hidden=false;err.textContent="Check both: the URL starts with https://script.google.com/ and the key is at least 16 characters.";return}
+    var btn=this;btn.disabled=true;btn.textContent="Connecting…";
+    Sync.now().then(settings);
+  });
+  on('[data-act="reset"]',"click",function(){
+    if(!confirm("Reset all progress on this device?"))return;
+    state=Sync.merge(null,null);save();home();
+  });
+}
+
+/* ---------- widgets (interactive explainers) ---------- */
+function slider(id,label,min,max,stepv,val,unit){
+  return '<label class="sl"><span class="sll">'+label+' <b id="'+id+'v"></b>'+(unit||"")+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+stepv+'" value="'+val+'"></label>';
+}
+function bind(root,ids,draw){ids.forEach(function(id){root.querySelector("#"+id).addEventListener("input",draw)});draw()}
+function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector("#"+id+"v").textContent=U.fmt(v,1);return v}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
+var WIDGETS={
+  grid:function(root){
+    var cells="";for(var i=0;i<100;i++)cells+="<i></i>";
+    root.innerHTML='<div class="grid100">'+cells+'</div><div class="trio" id="trio"></div>'+slider("gv","Shaded:",0,100,1,25);
+    var cs=root.querySelectorAll(".grid100 i");
+    bind(root,["gv"],function(){
+      var v=val(root,"gv"),g=gcd(v,100)||1;
+      Array.prototype.forEach.call(cs,function(c,i){c.className=i<v?"on":""});
+      root.querySelector("#trio").innerHTML='<span><b>'+(v/g)+"/"+(100/g)+'</b>fraction</span><span><b>'+U.fmt(v/100,2)+'</b>decimal</span><span><b>'+v+'%</b>percent</span>';
+    });
+  },
+  recover:function(root){
+    root.innerHTML='<div class="bars" id="bars"></div><p class="wtxt" id="rt"></p>'+slider("lv","Loss:",5,90,5,50,"%");
+    bind(root,["lv"],function(){
+      var l=val(root,"lv"),left=100-l,need=l/left*100;
+      root.querySelector("#bars").innerHTML='<div class="barrow"><span>Start</span><i style="width:100%"></i><b>$100</b></div>'
+        +'<div class="barrow loss"><span>After −'+l+'%</span><i style="width:'+left+'%"></i><b>$'+left+'</b></div>'
+        +'<div class="barrow gain"><span>Needed</span><i style="width:100%"></i><b>+'+U.fmt(need,1)+'%</b></div>';
+      root.querySelector("#rt").innerHTML="Lose <b>"+l+"%</b> and you need <b>+"+U.fmt(need,1)+"%</b> just to get back to even.";
+    });
+  },
+  compound:function(root){
+    root.innerHTML='<svg class="chart" viewBox="0 0 320 190" id="cc" role="img" aria-label="Simple versus compound growth"></svg><div class="legend"><span class="k1">Compound</span> <b id="cvc"></b><span class="k2">Simple</span> <b id="cvs"></b></div>'
+      +slider("cr","Rate:",1,15,1,10,"%")+slider("cy","Years:",1,40,1,20);
+    var svg=root.querySelector("#cc");
+    bind(root,["cr","cy"],function(){
+      var r=val(root,"cr")/100,n=val(root,"cy"),P=1000,maxV=P*Math.pow(1+r,n),W=300,H=160,x0=14,y0=176;
+      var top=Math.max(maxV,P*2),cp=[],sp=[];
+      for(var i=0;i<=n;i++){var x=x0+W*i/n;cp.push([x,y0-H*P*Math.pow(1+r,i)/top]);sp.push([x,y0-H*P*(1+r*i)/top])}
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>'
+        +'<line x1="'+x0+'" y1="'+(y0-H*P/top)+'" x2="'+(x0+W)+'" y2="'+(y0-H*P/top)+'" class="base"/>'
+        +'<polygon class="gap" points="'+poly(cp)+" "+poly(sp.slice().reverse())+'"/>'
+        +'<polyline class="l2" points="'+poly(sp)+'"/><polyline class="l1" points="'+poly(cp)+'"/>'
+        +'<text x="'+(x0+W)+'" y="'+(y0-H*P/top+14)+'" class="lbl" text-anchor="end">$1,000 start</text>'
+        +'<text x="'+x0+'" y="188" class="lbl">0</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">'+n+' yrs</text>';
+      root.querySelector("#cvc").textContent=U.money(Math.round(maxV));
+      root.querySelector("#cvs").textContent=U.money(Math.round(P*(1+r*n)));
+    });
+  },
+  doubling:function(root){
+    root.innerHTML='<div class="trio" id="dt"></div><svg class="chart" viewBox="0 0 320 170" id="dc" role="img" aria-label="Rule of 72 compared with the exact doubling time"></svg><div class="legend"><span class="k1">Exact</span><span class="k2">Rule of 72</span></div>'+slider("dr","Rate:",1,20,1,8,"%");
+    var svg=root.querySelector("#dc"),W=290,H=140,x0=24,y0=150,maxY=75;
+    function X(r){return x0+W*(r-1)/19}function Y(y){return y0-H*Math.min(y,maxY)/maxY}
+    var ex=[],ru=[];for(var r=1;r<=20;r+=0.5){ex.push([X(r),Y(Math.log(2)/Math.log(1+r/100))]);ru.push([X(r),Y(72/r)])}
+    bind(root,["dr"],function(){
+      var r=val(root,"dr"),e=Math.log(2)/Math.log(1+r/100),q=72/r;
+      root.querySelector("#dt").innerHTML='<span><b>'+U.fmt(q,1)+'</b>Rule of 72</span><span><b>'+U.fmt(e,1)+'</b>exact years</span><span><b>'+U.fmt(Math.abs(q-e),1)+'</b>off by</span>';
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/><polyline class="l2" points="'+poly(ru)+'"/><polyline class="l1" points="'+poly(ex)+'"/>'
+        +'<line x1="'+X(r)+'" y1="'+Y(e)+'" x2="'+X(r)+'" y2="'+y0+'" class="base"/><circle cx="'+X(r)+'" cy="'+Y(e)+'" r="5" class="pt"/>'
+        +'<text x="'+x0+'" y="166" class="lbl">1%</text><text x="'+(x0+W)+'" y="166" class="lbl" text-anchor="end">20%</text><text x="'+(x0+2)+'" y="'+(Y(70)+4)+'" class="lbl">70 yrs</text>';
+    });
+  },
+  inflation:function(root){
+    root.innerHTML='<div class="trio" id="it"></div><div class="bars" id="ib"></div>'+slider("ii","Inflation:",0,10,0.5,3,"% a year")+slider("iy","Years:",0,40,1,10);
+    bind(root,["ii","iy"],function(){
+      var i=val(root,"ii")/100,n=val(root,"iy"),v=100/Math.pow(1+i,n);
+      root.querySelector("#it").innerHTML='<span><b>$100</b>in '+n+' years</span><span><b>'+U.money(Math.round(v*100)/100)+'</b>in today’s money</span><span><b>'+U.fmt(100-v,1)+'%</b>buying power lost</span>';
+      root.querySelector("#ib").innerHTML='<div class="barrow"><span>Today</span><i style="width:100%"></i><b>$100</b></div><div class="barrow loss"><span>Later</span><i style="width:'+v+'%"></i><b>$'+U.fmt(v,0)+'</b></div>';
+    });
+  }
+};
+
+/* ---------- start ---------- */
+Sync.init(function(){return state},function(s){
+  state=s;save();
+  if(view==="home")home();
+});
+function setupFromLink(){
+  var link=Sync.readSetupLink();if(!link)return false;
+  history.replaceState(null,"",location.pathname+location.search);
+  if(!confirm("Connect this device to your progress Sheet?"))return false;
+  Sync.configure(link.url,link.key);
+  return true;
+}
+window.addEventListener("hashchange",function(){if(setupFromLink()){Sync.now().then(function(){if(view==="home"||view==="settings")home()})}});
+setupFromLink();
+Sync.log("open");
+home();
+Sync.now();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+})();

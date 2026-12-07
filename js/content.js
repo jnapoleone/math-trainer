@@ -1,0 +1,418 @@
+/* Lessons and practice problems.
+
+   UNITS -> lessons -> steps. Each lesson practises one skill (SKILLS), and each skill has generators that
+   make fresh problems with random numbers, used in lessons ("gen" steps), practice and spaced review.
+
+   Ids are saved in progress and in the sync Sheet: never rename or reuse a unit, lesson or skill id.
+   Add new lessons at the end of a unit, and new units at the end of UNITS.
+
+   Step types
+     {t:"read", html, code?, widget?}                         explainer; widget is a key of WIDGETS in app.js
+     {t:"choice", q, opts:[...], a, why?, fb?:{index:msg}, code?}
+     {t:"num", q, a, pre?, post?, tol?, why?, hints?:[[value,msg],...], code?}
+     {t:"gen", n?}                                            n generated problems from the lesson's skill
+   In html, <span class="f">...</span> shows a formula. */
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function r2(x){return Math.round(x*100)/100}
+function r4(x){return Math.round(x*10000)/10000}
+function fmt(x,dp){
+  dp=dp==null?2:dp;
+  return Number(x).toLocaleString("en-US",{maximumFractionDigits:dp});
+}
+function money(x){
+  var whole=Math.abs(x-Math.round(x))<1e-9;
+  return (x<0?"−$":"$")+Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:whole?0:2,maximumFractionDigits:2});
+}
+function pct(x){return (x<0?"−":"")+fmt(Math.abs(x))+"%"}
+function signed(x){return (x>0?"+":x<0?"−":"")+fmt(Math.abs(x))+"%"}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+/* Multiple choice with the right answer shuffled in. wrongs: [[text, feedback?], ...] */
+function choice(q,right,wrongs,why,code){
+  var seen={},opts=[{x:right,f:null}];seen[right]=1;
+  wrongs.forEach(function(w){w=Array.isArray(w)?w:[w];if(!seen[w[0]]){seen[w[0]]=1;opts.push({x:w[0],f:w[1]||null})}});
+  opts=shuffle(opts);
+  var fb={};opts.forEach(function(o,i){if(o.f)fb[i]=o.f});
+  return{t:"choice",q:q,opts:opts.map(function(o){return o.x}),a:opts.findIndex(function(o){return o.x===right}),why:why,fb:fb,code:code};
+}
+
+/* ---------- skills and their problem generators ---------- */
+var SKILLS={
+
+"pct-convert":{name:"Percents, decimals, fractions",gens:[
+  function(){
+    var d=pick([0.03,0.05,0.07,0.12,0.25,0.4,0.45,0.6,0.08,0.125,0.9,1.25,1.5,0.015,0.035]);
+    return{t:"num",q:"Write <b>"+d+"</b> as a percent.",a:r4(d*100),post:"%",
+      hints:[[d,"That's the decimal unchanged. Multiply by 100: move the point two places right."],[r4(d*10),"Move the point two places, not one."],[r4(d*1000),"Too far. Move the point two places right."]],
+      why:d+" × 100 = "+fmt(d*100,4)+"%"};
+  },
+  function(){
+    var p=pick([4,8,15,30,45,60,75,2.5,120,250,0.5,12.5]);
+    return{t:"num",q:"Write <b>"+p+"%</b> as a decimal.",a:r4(p/100),
+      hints:[[p,"Percent means out of 100, so divide by 100."],[r4(p/10),"Move the point two places left, not one."],[r4(p/1000),"Too far. Move the point two places left."]],
+      why:p+" ÷ 100 = "+fmt(p/100,4)};
+  },
+  function(){
+    var f=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[7,10],[3,20],[9,20],[7,25],[1,25],[3,2]]);
+    var d=f[0]/f[1];
+    return{t:"num",q:"Write <b>"+f[0]+"/"+f[1]+"</b> as a percent.",a:r4(d*100),post:"%",
+      hints:[[r4(d),"That's the decimal. Multiply by 100 to get the percent."]],
+      why:f[0]+" ÷ "+f[1]+" = "+fmt(d,4)+", and × 100 = "+fmt(d*100,4)+"%"};
+  }
+]},
+
+"pct-of":{name:"Percent of a number",gens:[
+  function(){
+    var p=pick([5,10,15,20,25,30,40,50,60,75]),y=20*ri(1,20),a=p*y/100;
+    return{t:"num",q:"What is <b>"+p+"% of "+y+"</b>?",a:a,
+      hints:[[p*y,"Turn the percent into a decimal first: "+p+"% = "+p/100+"."],[y-a,"That's what's left after taking "+p+"% away. The question asks for the "+p+"% itself."]],
+      why:p/100+" × "+y+" = "+fmt(a)};
+  },
+  function(){
+    var bill=pick([40,48,60,80,120,36,90,150]),tip=pick([15,18,20]),a=r2(bill*tip/100);
+    return{t:"num",q:"A "+money(bill)+" restaurant bill. You tip "+tip+"%. How much is the tip?",a:a,pre:"$",
+      hints:[[r2(bill+a),"That's the bill plus the tip. The question asks for the tip alone."]],
+      why:tip/100+" × "+bill+" = "+money(a)};
+  },
+  function(){
+    var price=pick([20,50,80,100,150,200,250,40]),tax=pick([5,8,13,15]),a=r2(price*(1+tax/100));
+    return{t:"num",q:"A "+money(price)+" item plus "+tax+"% sales tax. What's the total?",a:a,pre:"$",
+      hints:[[r2(price*tax/100),"That's just the tax. The total is the price plus the tax."]],
+      why:price+" × "+(1+tax/100)+" = "+money(a)};
+  },
+  function(){
+    var price=pick([40,60,80,120,250,500,90]),off=pick([10,15,20,25,30,40]),a=r2(price*(1-off/100));
+    return{t:"num",q:"A "+money(price)+" jacket is "+off+"% off. What's the sale price?",a:a,pre:"$",
+      hints:[[r2(price*off/100),"That's the discount. Subtract it from the price."],[r2(price*(1+off/100)),"A discount lowers the price. Multiply by (1 − "+off/100+")."]],
+      why:price+" × "+r2(1-off/100)+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[8,50],[4,75],[16,25],[12,50],[6,50],[18,50],[36,25],[44,25],[3,200]]),a=c[0]*c[1]/100;
+    return{t:"num",q:"What is <b>"+c[0]+"% of "+c[1]+"</b>? Try the swap trick.",a:a,
+      hints:[[c[0]*c[1],"Divide by 100: percent means out of 100."]],
+      why:c[0]+"% of "+c[1]+" = "+c[1]+"% of "+c[0]+" = "+fmt(a)};
+  }
+]},
+
+"pct-change":{name:"Percent change",gens:[
+  function(){
+    var o,p,n,tries=0;
+    do{o=pick([20,25,40,50,80,100,120,200,250,400,500,800]);p=pick([-50,-40,-25,-20,-10,-5,5,10,15,20,25,30,40,50,60,75,100,150]);n=r2(o*(1+p/100));tries++}
+    while(Math.abs(n*100-Math.round(n*100))>1e-6&&tries<20);
+    return{t:"num",q:"A price goes from <b>"+money(o)+"</b> to <b>"+money(n)+"</b>. What's the percent change? (Use − for a drop.)",a:p,post:"%",
+      hints:[[r2((n-o)/n*100),"You divided by the new price. Divide by where it started: "+money(o)+"."],[r2(n-o),"That's the change in dollars. Divide it by the starting price."],[-p,"Check the sign: the price went "+(p>0?"up":"down")+"."]],
+      why:"("+fmt(n)+" − "+fmt(o)+") ÷ "+fmt(o)+" = "+signed(p)};
+  },
+  function(){
+    var o=pick([40,60,80,120,200,250,400]),p=pick([-25,-20,-10,10,15,20,25,50]),a=r2(o*(1+p/100));
+    return{t:"num",q:"A "+money(o)+" stock "+(p>0?"rises ":"falls ")+Math.abs(p)+"%. What's it worth now?",a:a,pre:"$",
+      hints:[[r2(Math.abs(o*p/100)),"That's the size of the change. Apply it to the starting price."],[r2(o*(1-p/100)),"Check the direction: it "+(p>0?"rose":"fell")+"."]],
+      why:o+" × "+r2(1+p/100)+" = "+money(a)};
+  },
+  function(){
+    var o=pick([40000,48000,50000,60000,80000]),p=pick([5,10,20,25,50]),n=o*(1+p/100);
+    return{t:"num",q:"After a "+p+"% raise, a salary is <b>"+money(n)+"</b>. What was it before the raise?",a:o,pre:"$",
+      hints:[[r2(n*(1-p/100)),"Taking "+p+"% off the new salary doesn't undo the raise: the "+p+"% was of the old salary. Divide by "+(1+p/100)+"."]],
+      why:fmt(n)+" ÷ "+(1+p/100)+" = "+money(o)};
+  }
+]},
+
+"pct-chain":{name:"Back-to-back changes",gens:[
+  function(){
+    var c=pick([[10,-10],[-10,10],[20,-20],[50,-50],[-50,50],[20,30],[10,10],[50,50],[-20,-25],[25,-20],[-40,50],[100,-50],[-30,30]]);
+    var a=r2(((1+c[0]/100)*(1+c[1]/100)-1)*100);
+    return{t:"num",q:"A price changes <b>"+signed(c[0])+"</b>, then <b>"+signed(c[1])+"</b>. What's the overall percent change? (Use − for a drop.)",a:a,post:"%",
+      hints:[[c[0]+c[1],"Percents don't add when they happen one after another. Multiply the factors: "+r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+"."]],
+      why:r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+" = "+r4((1+c[0]/100)*(1+c[1]/100))+", so "+signed(a)};
+  },
+  function(){
+    var l=pick([10,20,25,40,50,60,75,80,90]),a=r2(l/(100-l)*100);
+    return{t:"num",q:"An investment loses <b>"+l+"%</b>. What percent gain gets it back to where it started?",a:a,post:"%",tol:0.1,
+      hints:[[l,"The gain happens on a smaller amount, so it has to be bigger than "+l+"%."]],
+      why:"After the loss you have "+r2(1-l/100)+" of the start. To get back you need × 1/"+r2(1-l/100)+" = × "+r2(1/(1-l/100))+", a gain of "+fmt(a,1)+"%."};
+  }
+]},
+
+"pct-points":{name:"Percentage points and fees",gens:[
+  function(){
+    var c=pick([[2,3],[4,5],[1.5,4.5],[5,4],[3,6],[0.5,1],[6,4.5],[2.5,5],[8,6]]),a=r2(c[1]-c[0]);
+    return{t:"num",q:"An interest rate goes from "+c[0]+"% to "+c[1]+"%. How many <b>percentage points</b> did it change? (Use − for a drop.)",a:a,post:" pts",
+      hints:[[r2((c[1]-c[0])/c[0]*100),"That's the percent change. Percentage points are a plain subtraction: "+c[1]+" − "+c[0]+"."]],
+      why:c[1]+" − "+c[0]+" = "+fmt(a)+" percentage points"};
+  },
+  function(){
+    var c=pick([[2,3],[4,5],[1.5,4.5],[5,4],[3,6],[0.5,1],[6,4.5],[2.5,5],[8,6]]),a=r2((c[1]-c[0])/c[0]*100);
+    return{t:"num",q:"An interest rate goes from "+c[0]+"% to "+c[1]+"%. What's the <b>percent change</b> in the rate? (Use − for a drop.)",a:a,post:"%",
+      hints:[[r2(c[1]-c[0]),"That's the change in percentage points. For percent change, divide by the starting rate."],[r2(c[1]/c[0]*100),"That's the new rate as a percent of the old one. Subtract 100 for the change."]],
+      why:"("+c[1]+" − "+c[0]+") ÷ "+c[0]+" = "+signed(a)};
+  },
+  function(){
+    var c=pick([[8,2],[6,1.5],[10,1],[5,1],[7,2],[4,1],[8,1],[6,2]]),a=r2(c[1]/c[0]*100);
+    return{t:"num",q:"A fund earns "+c[0]+"% a year before fees, and the fee is "+c[1]+"% a year. What percent of the return do the fees take?",a:a,post:"%",tol:0.1,
+      hints:[[c[1],"That's the fee rate. Compare the fee with the return: "+c[1]+" ÷ "+c[0]+"."],[r2(c[0]-c[1]),"That's what you keep. The question asks what share the fee takes."]],
+      why:c[1]+" ÷ "+c[0]+" = "+fmt(a,1)+"% of the return"};
+  }
+]},
+
+"grow-factor":{name:"Growth factors",gens:[
+  function(){
+    var p=pick([3,4,5,6,7,8,9,12,15,2.5,25,-5,-10,-12,-20,-3]),a=r4(1+p/100);
+    var words=p>0?"a <b>"+p+"% increase</b>":"a <b>"+(-p)+"% drop</b>";
+    return{t:"num",q:"What's the growth factor for "+words+"?",a:a,
+      hints:[[r4(p/100),"That's just the rate. Add the 100% you keep: 1 + ("+r4(p/100)+")."],[r4(1-p/100),"That's the factor for the opposite direction."],[r4(1+p/10),"Check the decimal: "+Math.abs(p)+"% = "+r4(Math.abs(p)/100)+"."]],
+      why:"1 "+(p>0?"+ ":"− ")+r4(Math.abs(p)/100)+" = "+a};
+  },
+  function(){
+    var f=pick([1.04,1.09,1.15,1.025,0.92,0.85,0.97,1.5,2]),a=r2((f-1)*100);
+    return{t:"num",q:"A growth factor of <b>"+f+"</b> means what percent change? (Use − for a drop.)",a:a,post:"%",
+      hints:[[r2(f*100),"Subtract 1 first (the part you keep), then multiply by 100."],[r4(f-1),"That's the decimal. Multiply by 100 for the percent."]],
+      why:"("+f+" − 1) × 100 = "+signed(a)};
+  },
+  function(){
+    var b=pick([1000,2000,2500,4000,5000,800]),p=pick([3,4,5,6,8,10]),a=r2(b*(1+p/100));
+    return{t:"num",q:"A "+money(b)+" balance grows "+p+"% this year. What's the new balance?",a:a,pre:"$",
+      hints:[[r2(b*p/100),"That's the interest alone. The new balance includes what you started with."]],
+      why:b+" × "+(1+p/100)+" = "+money(a),code:"let balance = "+b+";\nbalance *= "+(1+p/100)+"; // +"+p+"%"};
+  }
+]},
+
+"grow-simple":{name:"Simple vs. compound",gens:[
+  function(){
+    var P=pick([1000,2000,5000,10000,500]),r=pick([10,5,20]),n=pick([2,3]),a=r2(P*Math.pow(1+r/100,n));
+    return{t:"num",q:money(P)+" earns "+r+"% a year, <b>compounded</b>. What's the balance after "+n+" years?",a:a,pre:"$",
+      hints:[[r2(P*(1+r*n/100)),"That's simple interest. With compounding, each year's "+r+"% is on the bigger balance."]],
+      why:P+" × "+(1+r/100)+(n===2?"²":"³")+" = "+money(a)};
+  },
+  function(){
+    var P=pick([1000,2000,5000]),r=pick([4,5,6,10]),n=pick([5,10,20]),a=r2(P*(1+r*n/100));
+    return{t:"num",q:money(P)+" earns <b>simple interest</b> of "+r+"% a year: "+money(P*r/100)+" every year. What's the balance after "+n+" years?",a:a,pre:"$",
+      hints:[[r2(P*Math.pow(1+r/100,n)),"That's compound interest. Simple interest pays the same dollars every year."],[r2(P*r*n/100),"That's the interest alone. Add the "+money(P)+" you started with."]],
+      why:P+" + "+n+" × "+P*r/100+" = "+money(a)};
+  },
+  function(){
+    var P=pick([100,1000,200]),f=pick([1.1,1.5,2]),n=3,r=Math.round((f-1)*100);
+    var right=money(r2(P*Math.pow(f,n)));
+    return choice("What is <b>b</b> after this loop runs?",right,
+      [[money(r2(P*(1+(f-1)*n))),"That's simple growth: it adds the same "+money(P*(f-1))+" each time. Here each pass multiplies the new b."],
+       [money(r2(P*f*n)),"That multiplies by "+f+" once and then by 3. The loop multiplies by "+f+" three times."],
+       [money(r2(P*f)),"The loop body runs 3 times, not once."]],
+      P+" × "+f+" × "+f+" × "+f+" = "+right,
+      "let b = "+P+";\nfor (let y = 0; y < 3; y++) {\n  b *= "+f+"; // +"+r+"%\n}");
+  }
+]},
+
+"grow-fv":{name:"Future and present value",gens:[
+  function(){
+    var c=pick([[5,10,1.629],[7,10,1.967],[6,12,2.012],[8,9,1.999],[4,20,2.191],[10,10,2.594],[6,20,3.207],[7,30,7.612],[5,30,4.322],[3,15,1.558],[8,25,6.848]]);
+    var P=pick([1000,2000,5000,10000,25000]),a=r2(P*c[2]);
+    return{t:"num",q:"(1."+(c[0]<10?"0":"")+c[0]+")<sup>"+c[1]+"</sup> ≈ "+c[2]+". What does "+money(P)+" grow to in "+c[1]+" years at "+c[0]+"% a year?",a:a,pre:"$",tol:P*0.001+1,
+      hints:[[r2(P*(1+c[0]*c[1]/100)),"That's simple interest. Use the factor: "+money(P)+" × "+c[2]+"."],[r2(P/c[2]),"That divides by the factor, which goes back in time. Growing forward multiplies."]],
+      why:P+" × "+c[2]+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[5,10,1.629],[7,10,1.967],[6,12,2.012],[4,20,2.191],[10,10,2.594],[6,20,3.207]]);
+    var T=pick([10000,20000,50000,100000]),a=r2(T/c[2]);
+    return{t:"num",q:"(1."+(c[0]<10?"0":"")+c[0]+")<sup>"+c[1]+"</sup> ≈ "+c[2]+". How much do you need to invest today to have "+money(T)+" in "+c[1]+" years at "+c[0]+"%?",a:a,pre:"$",tol:T*0.001+1,
+      hints:[[r2(T*c[2]),"That grows "+money(T)+" forward. To go back in time, divide by the factor."]],
+      why:T+" ÷ "+c[2]+" = "+money(a)};
+  },
+  function(){
+    var P=pick([1000,2000,5000]),r=pick([4,5,6,8]),n=pick([10,15,20]),g="1.0"+r;
+    return choice("Which works out "+money(P)+" invested at "+r+"% a year for "+n+" years?",
+      P+" × "+g+"<sup>"+n+"</sup>",
+      [[P+" × 0.0"+r+"<sup>"+n+"</sup>","0.0"+r+" is the rate on its own. The factor is 1 + rate."],
+       [P+" × "+g+" × "+n,"That multiplies by "+n+" instead of compounding "+n+" times."],
+       [P+" × (1 + 0.0"+r+" × "+n+")","That's simple interest: no interest on interest."]],
+      "Compounding "+n+" times means multiplying by "+g+", "+n+" times: "+g+"<sup>"+n+"</sup>.",
+      "const fv = "+P+" * Math.pow("+g+", "+n+");");
+  }
+]},
+
+"grow-72":{name:"The Rule of 72",gens:[
+  function(){
+    var r=pick([2,3,4,6,8,9,12,18,24]),a=72/r;
+    return{t:"num",q:"Using the Rule of 72, about how many years does money take to double at <b>"+r+"%</b> a year?",a:a,post:" years",
+      hints:[[r2(r/72),"Flip it: 72 ÷ rate."],[r2(100/r),"Use 72, not 100: 72 ÷ "+r+"."]],
+      why:"72 ÷ "+r+" = "+a+" years"};
+  },
+  function(){
+    var n=pick([4,6,8,9,12,18,24]),a=72/n;
+    return{t:"num",q:"You want your money to double in <b>"+n+" years</b>. About what yearly return do you need?",a:a,post:"%",
+      hints:[[r2(100/n),"Use 72, not 100: 72 ÷ "+n+"."]],
+      why:"72 ÷ "+n+" = "+a+"%"};
+  },
+  function(){
+    var r=pick([6,8,9,12,18]),d=pick([2,3,4]),P=pick([1000,5000,10000]),yrs=72/r*d,a=P*Math.pow(2,d);
+    return{t:"num",q:"About how much does "+money(P)+" grow to in "+yrs+" years at "+r+"%? (How many times does it double?)",a:a,pre:"$",
+      hints:[[P*d,"Doubling "+d+" times is × 2"+(d===2?"²":d===3?"³":"⁴")+" = × "+Math.pow(2,d)+", not × "+d+"."],[P*2,"It doubles every "+72/r+" years, so in "+yrs+" years it doubles "+d+" times."]],
+      why:"72 ÷ "+r+" = "+72/r+" years per doubling. "+yrs+" years = "+d+" doublings: "+P+" × "+Math.pow(2,d)+" = "+money(a)};
+  }
+]},
+
+"grow-real":{name:"Inflation and real returns",gens:[
+  function(){
+    var n=pick([4,5,6,7,8,10]),i=pick([1,2,2.5,3,4,6]),a=r2(n-i);
+    return{t:"num",q:"An investment returns "+n+"% a year and inflation is "+i+"%. Roughly what's the <b>real</b> return? (Use − if negative.)",a:a,post:"%",tol:0.05,
+      hints:[[r2(n+i),"Inflation eats into your return, so subtract it."]],
+      why:n+" − "+i+" ≈ "+pct(a)+" a year in buying power"};
+  },
+  function(){
+    var c=pick([[2,10,1.219],[3,10,1.344],[2,20,1.486],[3,20,1.806],[4,10,1.48],[5,10,1.629],[3,24,2.033]]);
+    var a=r2(1000/c[2]);
+    return{t:"num",q:"Prices rise "+c[0]+"% a year for "+c[1]+" years (1.0"+c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+"). In today's dollars, what will $1,000 then be worth?",a:a,pre:"$",tol:1.5,
+      hints:[[r2(1000*c[2]),"That's how much prices grew. Your money buys less, so divide by the factor."],[r2(1000*(1-c[0]*c[1]/100)),"Close, but inflation compounds. Divide by the factor: 1000 ÷ "+c[2]+"."]],
+      why:"1000 ÷ "+c[2]+" = "+money(a)};
+  },
+  function(){
+    var i=pick([2,3,4,6,8]),a=72/i;
+    return{t:"num",q:"With inflation at "+i+"% a year, about how many years until prices double (and cash buys half as much)?",a:a,post:" years",
+      hints:[[r2(100/i),"Use the Rule of 72: 72 ÷ "+i+"."]],
+      why:"72 ÷ "+i+" = "+a+" years"};
+  }
+]}
+
+};
+
+/* ---------- units and lessons ---------- */
+var UNITS=[
+{id:"pct",title:"Percentages",blurb:"The language of prices, returns and fees.",lessons:[
+
+{id:"pct-1",title:"Percent means out of 100",skill:"pct-convert",steps:[
+  {t:"read",html:"<p><b>Per cent</b> means <b>per hundred</b>. 25% is 25 out of every 100.</p><p>Drag the slider and watch the same amount written three ways.</p>",widget:"grid"},
+  {t:"read",html:"<p>Decimal → percent: <b>× 100</b> (move the point two places right).</p><p>Percent → decimal: <b>÷ 100</b> (two places left).</p><p class='ex'>0.25 → 25% &nbsp;·&nbsp; 7% → 0.07</p>",
+    code:"const pct = 0.25 * 100; // 25\nconst dec = 7 / 100;     // 0.07"},
+  {t:"choice",q:"Which is the same as <b>0.07</b>?",opts:["7%","70%","0.07%","0.7%"],a:0,
+    fb:{1:"0.07 × 100 = 7, not 70. Move the point two places right.",2:"0.07 is already a decimal. Multiply by 100 to get the percent.",3:"Move the point two places right, not one."},
+    why:"0.07 × 100 = 7%"},
+  {t:"num",q:"Write <b>3/4</b> as a percent.",a:75,post:"%",hints:[[0.75,"That's the decimal. Multiply by 100 to get the percent."],[34,"3/4 means 3 divided by 4."]],why:"3 ÷ 4 = 0.75, and × 100 = 75%"},
+  {t:"read",html:"<p>Percents can go past 100. <b>150%</b> of something is 1.5 times it.</p>"},
+  {t:"num",q:"Write <b>150%</b> as a decimal.",a:1.5,hints:[[15,"Divide by 100: move the point two places left."],[0.15,"Too far. 150 ÷ 100 = 1.5"]],why:"150 ÷ 100 = 1.5"},
+  {t:"gen",n:3}
+]},
+
+{id:"pct-2",title:"A percent of a number",skill:"pct-of",steps:[
+  {t:"read",html:"<p>In math, <b>of</b> means <b>multiply</b>.</p><p class='ex'>20% of 50 = 0.20 × 50 = 10</p>",code:"const tip = 0.20 * 50; // 10"},
+  {t:"read",html:"<p>Mental shortcut: find <b>10%</b> first by moving the point one place left. Then scale it.</p><p class='ex'>10% of 80 = 8<br>so 30% = 24, 5% = 4, 15% = 8 + 4 = 12</p>"},
+  {t:"num",q:"What is <b>10% of 240</b>?",a:24,hints:[[2.4,"Move the point one place left, not two."]],why:"240 → 24.0"},
+  {t:"num",q:"A $60 meal. You tip 15%. How much is the tip?",a:9,pre:"$",hints:[[69,"That's the total with tip. The question asks for the tip alone."],[0.9,"10% of 60 is 6, not 0.6."]],why:"10% = $6, 5% = $3, so 15% = $9"},
+  {t:"read",html:"<p>The <b>swap trick</b>: x% of y = y% of x.</p><p class='ex'>8% of 50 is awkward. 50% of 8 = 4. Same answer.</p>"},
+  {t:"num",q:"What is <b>4% of 25</b>?",a:1,hints:[[100,"Divide by 100: 4 × 25 = 100, and ÷ 100 = 1."]],why:"4% of 25 = 25% of 4 = 1"},
+  {t:"read",html:"<p>To <b>add</b> a percent, multiply by 1 + the rate. To <b>take off</b> a percent, multiply by 1 − the rate.</p><p class='ex'>$80 + 13% tax = 80 × 1.13 = $90.40<br>$80 − 25% off = 80 × 0.75 = $60</p>",
+    code:"const withTax = 80 * 1.13; // 90.4\nconst onSale  = 80 * 0.75; // 60"},
+  {t:"num",q:"A $200 item plus 13% tax. What's the total?",a:226,pre:"$",hints:[[26,"That's just the tax. Add it to the price."]],why:"200 × 1.13 = $226"},
+  {t:"gen",n:4}
+]},
+
+{id:"pct-3",title:"Percent change",skill:"pct-change",steps:[
+  {t:"read",html:"<p><span class='f'>percent change = (new − old) ÷ old</span></p><p>Always divide by where you <b>started</b>.</p>",
+    code:"const change = (newPrice - oldPrice) / oldPrice;\n// (50 - 40) / 40 = 0.25 → +25%"},
+  {t:"num",q:"A stock goes from <b>$40</b> to <b>$50</b>. What's the percent change?",a:25,post:"%",
+    hints:[[20,"You divided by the new price (10 ÷ 50). Divide by where it started: 10 ÷ 40."],[10,"That's the change in dollars. Divide it by the starting price."]],why:"(50 − 40) ÷ 40 = 0.25 = +25%"},
+  {t:"num",q:"Then it falls from <b>$50</b> back to <b>$40</b>. Percent change? (Use − for a drop.)",a:-20,post:"%",
+    hints:[[20,"It fell, so the change is negative."],[-25,"You divided by the new price. This time it started at $50."],[-10,"That's the dollar change. Divide by the starting price."]],why:"(40 − 50) ÷ 50 = −0.20 = −20%"},
+  {t:"read",html:"<p>The same $10 move is <b>+25%</b> going up but only <b>−20%</b> going down, because the starting point changed.</p>"},
+  {t:"choice",q:"Rent goes from $1,500 to $1,620. By what percent did it rise?",opts:["8%","7.4%","12%","120%"],a:0,
+    fb:{1:"That's 120 ÷ 1,620: you divided by the new rent.",2:"Check the division: 120 ÷ 1,500 = 0.08.",3:"$120 is the dollar increase. Divide it by $1,500."},why:"120 ÷ 1,500 = 0.08 = 8%"},
+  {t:"read",html:"<p>Going <b>backwards</b> is a classic trap. If a price rose 25% to $150, the old price is <b>not</b> $150 − 25%.</p><p class='ex'>old × 1.25 = 150 → old = 150 ÷ 1.25 = $120</p>",
+    code:"const oldPrice = 150 / 1.25; // 120"},
+  {t:"gen",n:4}
+]},
+
+{id:"pct-4",title:"Ups and downs don't cancel",skill:"pct-chain",steps:[
+  {t:"choice",q:"A stock drops <b>50%</b>, then rises <b>50%</b>. Where does it end up?",opts:["Back where it started","Down 25%","Up 25%","Down 50%"],a:1,
+    fb:{0:"Try it with $100: −50% gives $50. +50% of $50 is $25, so you end at $75.",2:"Try it with $100: −50% gives $50, then +50% gives $75.",3:"The rise does help: $50 + 50% = $75."},
+    why:"$100 → $50 → $75. The 50% gain was on a smaller amount."},
+  {t:"read",html:"<p>Use <b>multipliers</b>: −50% is × 0.5 and +50% is × 1.5.</p><p class='ex'>0.5 × 1.5 = 0.75 → down 25%</p><p>Changes in a row <b>multiply</b>. They don't add.</p>",
+    code:"let p = 100;\np *= 0.5; // -50% → 50\np *= 1.5; // +50% → 75"},
+  {t:"read",html:"<p>That's why losses hurt so much. Drag to see the gain you'd need to get back to even.</p>",widget:"recover"},
+  {t:"num",q:"After a <b>20%</b> loss, what gain gets you back to even?",a:25,post:"%",hints:[[20,"The gain is on a smaller amount, so it has to be bigger than 20%."]],why:"$100 → $80. Getting from 80 back to 100 is +20 on 80 = +25%."},
+  {t:"num",q:"A price rises <b>10%</b>, then falls <b>10%</b>. Overall percent change?",a:-1,post:"%",hints:[[0,"Try $100: +10% → $110, then −10% of $110 is $11."]],why:"1.1 × 0.9 = 0.99, so −1%"},
+  {t:"choice",q:"An investment grows <b>20%</b> one year and <b>30%</b> the next. Total growth?",opts:["56%","50%","60%","25%"],a:0,
+    fb:{1:"Percents in a row don't add. Multiply: 1.2 × 1.3."},why:"1.2 × 1.3 = 1.56, so +56%"},
+  {t:"gen",n:3}
+]},
+
+{id:"pct-5",title:"Percentage points and fees",skill:"pct-points",steps:[
+  {t:"read",html:"<p>A rate going from 2% to 3% is up <b>1 percentage point</b>.</p><p>But it's up <b>50%</b>, because 1 is half of 2.</p><p>News stories and sales pitches mix these up all the time.</p>"},
+  {t:"choice",q:"A mortgage rate goes from 4% to 5%. Which is right?",opts:["Up 1 point, which is a 25% increase","Up 1%, which is 1 point","Up 25 points","Up 5%"],a:0,
+    fb:{1:"\"Up 1%\" would mean 4% × 1.01 = 4.04%. The rate went up 1 point, a 25% increase.",2:"Points are a plain subtraction: 5 − 4 = 1."},
+    why:"5 − 4 = 1 point, and 1 ÷ 4 = 25% higher. On a mortgage that's a lot more interest."},
+  {t:"num",q:"A savings rate goes from 1.5% to 4.5%. How many percentage points is that?",a:3,post:" pts",hints:[[200,"That's the percent change. Points are a plain subtraction."]],why:"4.5 − 1.5 = 3 points"},
+  {t:"num",q:"Same change: 1.5% → 4.5%. What's the percent change in the rate?",a:200,post:"%",
+    hints:[[3,"That's points. For percent change, divide by the starting rate: 3 ÷ 1.5."],[300,"The new rate is 300% <i>of</i> the old one. The <i>increase</i> is 200%."]],why:"3 ÷ 1.5 = 2 = +200%"},
+  {t:"read",html:"<p>Fees work the same way. A fund that earns 7% with a 2% fee leaves you 5%.</p><p class='ex'>The fee takes 2 ÷ 7 ≈ 29% of your return, every year.</p>"},
+  {t:"num",q:"A fund earns 8% a year. The fee is 2%. What percent of the return do the fees take?",a:25,post:"%",hints:[[2,"That's the fee rate. Compare it with the return: 2 ÷ 8."],[6,"That's what you keep."]],why:"2 ÷ 8 = 25%"},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"grow",title:"Compound growth",blurb:"How money (and debt) snowballs.",lessons:[
+
+{id:"grow-1",title:"Growth factors",skill:"grow-factor",steps:[
+  {t:"read",html:"<p>+5% means you keep the 100% you had and add 5%: <b>× 1.05</b>.</p><p>That 1.05 is the <b>growth factor</b>. A 5% drop is × 0.95.</p>",
+    code:"balance *= 1.05; // +5%\nbalance *= 0.95; // -5%"},
+  {t:"choice",q:"What's the growth factor for <b>+8%</b>?",opts:["1.08","0.08","8","1.8"],a:0,
+    fb:{1:"0.08 is the rate. Add the 1 you keep: 1 + 0.08.",2:"8% is 0.08 as a decimal.",3:"8% is 0.08, so 1 + 0.08 = 1.08. 1.8 would be +80%."},why:"1 + 0.08 = 1.08"},
+  {t:"num",q:"What's the growth factor for a <b>12% drop</b>?",a:0.88,hints:[[1.12,"That's for a 12% rise. A drop is 1 − 0.12."],[0.12,"That's the size of the drop. You keep 1 − 0.12."]],why:"1 − 0.12 = 0.88"},
+  {t:"num",q:"A growth factor of <b>1.035</b> means what percent growth?",a:3.5,post:"%",hints:[[35,"Check the decimal: 0.035 is 3.5%."],[0.035,"That's the decimal. Multiply by 100 for the percent."]],why:"1.035 − 1 = 0.035 = 3.5%"},
+  {t:"gen",n:3}
+]},
+
+{id:"grow-2",title:"Interest on interest",skill:"grow-simple",steps:[
+  {t:"choice",q:"Guess first: $1,000 earns 10% a year, compounded, for 20 years. About how much do you end with?",opts:["$6,700","$3,000","$2,000","$20,000"],a:0,
+    fb:{1:"That's simple interest: $100 a year for 20 years. Compounding also earns interest on the interest.",2:"That's just 10% × 10 years. It's more than that.",3:"Too high: that would need about 16% a year."},
+    why:"1,000 × 1.1²⁰ ≈ $6,727. More than double what simple interest gives."},
+  {t:"read",html:"<p><b>Simple interest</b> pays the same $100 every year.</p><p><b>Compound interest</b> pays 10% on whatever the balance is now, so each year's interest is bigger.</p><p class='ex'>$1,000 → $1,100 → $1,210 → $1,331 …</p>",
+    code:"let b = 1000;\nfor (let year = 1; year <= 20; year++) {\n  b *= 1.10;\n}\n// b ≈ 6727.50"},
+  {t:"read",html:"<p>Play with the rate and the years. The gap between the lines is interest earned on interest.</p>",widget:"compound"},
+  {t:"num",q:"$1,000 at 10% compounded. What's the balance after <b>2 years</b>?",a:1210,pre:"$",hints:[[1200,"That's simple interest. Year 2 earns 10% of $1,100, not of $1,000."]],why:"1,000 → 1,100 → 1,100 × 1.1 = $1,210"},
+  {t:"num",q:"And after <b>3 years</b>?",a:1331,pre:"$",hints:[[1300,"That's simple interest. Year 3 earns 10% of $1,210."],[1320,"Year 3 earns 10% of $1,210 = $121."]],why:"1,210 × 1.1 = $1,331"},
+  {t:"choice",q:"Simple interest grows by the same ___ each year. Compound interest grows by the same ___.",opts:["dollar amount; percent","percent; dollar amount","percent; percent","dollar amount; dollar amount"],a:0,
+    why:"That's the difference between a straight line and a curve that keeps getting steeper."},
+  {t:"gen",n:3}
+]},
+
+{id:"grow-3",title:"The compound growth formula",skill:"grow-fv",steps:[
+  {t:"read",html:"<p>Multiplying by 1.10 twenty times is 1.10<sup>20</sup>. In general:</p><p><span class='f'>FV = P × (1 + r)<sup>n</sup></span></p><p>P is what you start with, r the yearly rate, n the number of years, and FV the future value.</p>",
+    code:"const fv = p * Math.pow(1 + r, n);\n// same result as the loop"},
+  {t:"read",html:"<p>You don't need to work out powers in your head. Questions here give you the factor, and a calculator does the rest.</p><p class='ex'>1.07<sup>10</sup> ≈ 1.967: at 7%, money nearly doubles in 10 years.</p>"},
+  {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. What does $5,000 grow to in 10 years at 7%?",a:9835,pre:"$",tol:10,hints:[[8500,"That's simple interest. Use the factor: 5,000 × 1.967."]],why:"5,000 × 1.967 = $9,835"},
+  {t:"read",html:"<p>Run it <b>backwards</b> to find what a future amount is worth today. That's <b>present value</b>:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p>",
+    code:"const pv = fv / Math.pow(1 + r, n);"},
+  {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. How much do you need today to have $10,000 in 10 years at 7%?",a:5083.88,pre:"$",tol:10,hints:[[19670,"That grows $10,000 forward. Divide to go back in time."]],why:"10,000 ÷ 1.967 ≈ $5,084"},
+  {t:"gen",n:3}
+]},
+
+{id:"grow-4",title:"The Rule of 72",skill:"grow-72",steps:[
+  {t:"read",html:"<p>A quick way to estimate doubling time:</p><p><span class='f'>years to double ≈ 72 ÷ rate</span></p><p class='ex'>At 8%, money doubles in about 72 ÷ 8 = 9 years.</p>",code:"const years = 72 / ratePct; // estimate"},
+  {t:"read",html:"<p>Drag the rate. The estimate stays close to the exact answer for everyday rates.</p>",widget:"doubling"},
+  {t:"num",q:"At <b>6%</b>, about how many years until money doubles?",a:12,post:" years",hints:[[16.67,"Use 72, not 100."]],why:"72 ÷ 6 = 12"},
+  {t:"num",q:"You want to double your money in <b>8 years</b>. What return do you need?",a:9,post:"%",hints:[[12.5,"Use 72, not 100: 72 ÷ 8."]],why:"72 ÷ 8 = 9%"},
+  {t:"num",q:"About how much does $10,000 grow to in 24 years at 9%? (How many doublings is that?)",a:80000,pre:"$",
+    hints:[[30000,"Three doublings is × 2 × 2 × 2 = × 8, not × 3."],[20000,"9% doubles every 8 years. 24 years is three doublings."]],why:"72 ÷ 9 = 8 years per doubling. 24 years = 3 doublings: 10,000 × 8 = $80,000"},
+  {t:"read",html:"<p>It works against you too. Credit card debt at 24% doubles in about <b>3 years</b>. Inflation at 3% halves what cash buys in about <b>24 years</b>.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"grow-5",title:"Inflation and real returns",skill:"grow-real",steps:[
+  {t:"read",html:"<p>Inflation means prices rise, so each dollar buys less. At 3% inflation, $100 next year buys what about $97 buys today.</p>",widget:"inflation"},
+  {t:"read",html:"<p>What matters is your <b>real return</b>, the growth in what your money can buy:</p><p><span class='f'>real ≈ return − inflation</span></p><p class='ex'>Savings at 4% with 3% inflation: really about +1%.</p>",
+    code:"// the exact version:\nconst real = (1 + nominal) / (1 + inflation) - 1;\n// (1.04 / 1.03) - 1 ≈ 0.0097"},
+  {t:"num",q:"An investment returns 7% and inflation is 2.5%. Roughly what's the real return?",a:4.5,post:"%",hints:[[9.5,"Inflation takes away from your return, so subtract it."]],why:"7 − 2.5 = 4.5%"},
+  {t:"num",q:"A savings account pays 1% and inflation is 3%. Real return? (Use − if negative.)",a:-2,post:"%",hints:[[2,"Your money grows slower than prices, so the real return is negative."],[4,"Subtract inflation: 1 − 3."]],why:"1 − 3 = −2%: you're losing buying power."},
+  {t:"choice",q:"Prices rise 3% a year. Using the Rule of 72, about how long until they double?",opts:["24 years","33 years","3 years","72 years"],a:0,fb:{1:"Use 72, not 100.",2:"That's not dividing: 72 ÷ 3."},why:"72 ÷ 3 = 24 years"},
+  {t:"gen",n:3}
+]}
+
+]}
+];
+
+var MT=(typeof globalThis!=="undefined"?globalThis:window).MT||{};
+MT.UNITS=UNITS;MT.SKILLS=SKILLS;MT.util={money:money,fmt:fmt,pct:pct,signed:signed,shuffle:shuffle,r2:r2};
+(typeof globalThis!=="undefined"?globalThis:window).MT=MT;
+})();

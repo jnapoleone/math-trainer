@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repo.
+
+## What this is
+
+A personal, Brilliant-style math trainer for an adult learner who is a programmer and likes finance, and who uses it mostly on a phone. It's a static site for GitHub Pages: no build, no package manager, no dependencies. Plain ES5-style JavaScript in `js/`, CSS inline in `index.html`.
+
+- `js/content.js`: `UNITS` → lessons → steps, and `SKILLS` with problem generators. Most changes go here.
+- `js/app.js`: home, lesson player, keypad, spaced review, settings, interactive widgets (`WIDGETS`).
+- `js/sync.js`: optional sync through a private Google Sheet. `sync/Code.gs` is the Apps Script receiver, and `sync/SETUP.md` is the user's setup guide.
+- `sw.js`: network-first offline cache. `manifest.webmanifest` and `icon-*.png` make it installable.
+- `test/content-check.js`: run `node test/content-check.js` after any content change. It runs every generator hundreds of times.
+
+Preview with `python3 -m http.server` from the repo root.
+
+## Teaching approach
+
+- Every idea is tied to money (prices, returns, fees, loans, inflation) and, where it helps, to code (the `code` field, shown by the </> toggle).
+- Lessons are short: an explainer, something interactive or a "guess first" question, then questions. Each lesson ends with `{t:"gen"}` steps.
+- Each wrong-answer hint (`hints` / `fb`) names the specific mistake (divided by the new price, added percents, used simple interest…). Add one for every common slip.
+- Phone first: answers are tapped (choices, keypad, sliders), never typed as text. Questions that need hard arithmetic give the factor (for example "1.07¹⁰ ≈ 1.967").
+- Planned order after Unit 2: algebra as undoing a function, logarithms, sums and series (savings, loans), functions and graphs, probability and expected value, statistics for risk, time value of money (NPV/IRR).
+
+## Ids are saved: don't break them
+
+Unit, lesson and skill ids are stored in progress and in the Sheet. Never rename or reuse them. Add lessons at the end of a unit and units at the end of `UNITS`. Skill ids must match `/^[a-z0-9][a-z0-9-]{0,40}$/`, or the merge drops them. Steps inside a lesson can change freely. Their position only labels log rows.
+
+## Versioning
+
+Scripts load as `js/*.js?v=N`. When you change any of them, bump `N` in `index.html` **and** in `CORE` in `sw.js`, and bump `CACHE` in `sw.js`.
+
+## Sync
+
+- `mergeState()` is identical in `js/sync.js` and `sync/Code.gs`. Change both together. Merging must stay order-independent (per skill the newest `t` wins, lessons keep the earliest `done` and the best score, days take the max).
+- The web app URL and `SYNC_KEY` are entered on each device and kept only in that browser. Never put them in the code: Pages sites are public.
+- Log fields must match `WORD` in `Code.gs` (letters, digits, `_.:-`). Never log anything typed beyond numbers.
+- After changing `Code.gs`, the user pastes it into Apps Script and redeploys as a new version of the same deployment, which keeps the URL.
+- localStorage keys (`mt.v1`, `mt.prefs`, `mt.sync`, `mt.queue`, `mt.device`): renaming them loses progress on devices.
