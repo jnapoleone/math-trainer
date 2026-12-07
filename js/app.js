@@ -415,6 +415,31 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  brackets:function(root){
+    var B=[[50000,0.2],[100000,0.3],[Infinity,0.4]];
+    root.innerHTML='<div class="trio" id="kt"></div><div class="bars" id="kb"></div>'+slider("ki","Income:",10000,200000,5000,75000,"");
+    bind(root,["ki"],function(){
+      var inc=val(root,"ki"),lo=0,t=0,rows="",marg=0;
+      root.querySelector("#kiv").textContent=U.money(inc);
+      B.forEach(function(b){var top=Math.min(inc,b[0]),slice=Math.max(0,top-lo);t+=slice*b[1];if(slice>0)marg=b[1];
+        rows+='<div class="barrow"><span>'+Math.round(b[1]*100)+'% slice</span><i style="width:'+(100*slice/inc)+'%"></i><b>'+U.money(Math.round(slice*b[1]))+'</b></div>';lo=b[0]});
+      root.querySelector("#kb").innerHTML=rows;
+      root.querySelector("#kt").innerHTML='<span><b>'+U.money(Math.round(t))+'</b>tax</span><span><b>'+Math.round(marg*100)+'%</b>marginal</span><span><b>'+U.fmt(100*t/inc,1)+'%</b>average</span>';
+    });
+  },
+  drag:function(root){
+    root.innerHTML='<div class="trio" id="gt"></div><svg class="chart" viewBox="0 0 320 190" id="gc" role="img" aria-label="Sheltered versus taxed growth"></svg><div class="legend"><span class="k1">TFSA (no tax)</span><span class="k2">Taxed yearly</span></div>'
+      +slider("gr","Return:",2,10,0.5,6,"%")+slider("gx","Tax rate on it:",0,50,5,40,"%")+slider("gy","Years:",5,40,1,30);
+    var svg=root.querySelector("#gc"),W=290,H=160,x0=24,y0=176;
+    bind(root,["gr","gx","gy"],function(){
+      var r=val(root,"gr")/100,x=val(root,"gx")/100,n=val(root,"gy"),a=r*(1-x),S=[],T=[];
+      for(var i=0;i<=n;i++){S.push(10000*Math.pow(1+r,i));T.push(10000*Math.pow(1+a,i))}
+      var top=S[n];function px(i){return x0+W*i/n}function py(v){return y0-H*v/top}
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/><polyline class="l2" points="'+poly(T.map(function(v,i){return[px(i),py(v)]}))+'"/><polyline class="l1" points="'+poly(S.map(function(v,i){return[px(i),py(v)]}))+'"/>'
+        +'<text x="'+x0+'" y="188" class="lbl">$10,000</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">'+n+' yrs</text>';
+      root.querySelector("#gt").innerHTML='<span><b>'+U.money(Math.round(S[n]))+'</b>sheltered</span><span><b>'+U.money(Math.round(T[n]))+'</b>taxed yearly</span><span><b>'+U.money(Math.round(S[n]-T[n]))+'</b>lost to drag</span>';
+    });
+  },
   discount:function(root){
     root.innerHTML='<div class="trio" id="vt"></div><div class="bars" id="vb"></div>'+slider("vr","Discount rate:",1,15,1,7,"%")+slider("vy","Years away:",0,40,1,10);
     bind(root,["vr","vy"],function(){

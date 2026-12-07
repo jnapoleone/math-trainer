@@ -3,7 +3,7 @@ require("../js/content.js");
 const {UNITS,SKILLS}=globalThis.MT;
 let errors=0;const fail=(w,m)=>{errors++;console.log("FAIL",w,m)};
 function checkStep(s,where){
-  const text=JSON.stringify(s);
+  const text=JSON.stringify(Object.assign({},s,{code:undefined})); /* code samples may say Infinity or NaN on purpose */
   if(/undefined|NaN|Infinity/.test(text))fail(where,"bad text: "+text.slice(0,200));
   if(s.t==="num"){
     if(!isFinite(s.a))fail(where,"answer not finite");
