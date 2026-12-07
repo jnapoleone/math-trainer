@@ -6,6 +6,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 2, Compound growth:** growth factors · interest on interest · the compound growth formula · the Rule of 72 · inflation and real returns
 **Unit 3, Algebra: undoing a function:** formulas are functions · undoing a function · break-even · rearranging formulas · when two plans cost the same
 **Unit 4, Logarithms:** logs count multiplications · halving and binary search · logs undo exponents · how long until…? · log scales
+**Unit 5, Sums and series:** Σ is a for loop · adding a steady pattern · geometric series · saving every year · loan payments
 
 The **</>** button shows the JavaScript version of each idea.
 

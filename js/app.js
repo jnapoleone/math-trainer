@@ -415,6 +415,32 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  savings:function(root){
+    root.innerHTML='<div class="trio" id="st"></div><svg class="chart" viewBox="0 0 320 190" id="sc" role="img" aria-label="Deposits and growth over time"></svg><div class="legend"><span class="k1">Growth</span><span class="k2">Your deposits</span></div>'
+      +slider("sd","Each year:",500,10000,500,1000,"")+slider("sr","Return:",0,12,1,7,"%")+slider("sy","Years:",1,40,1,30);
+    var svg=root.querySelector("#sc"),W=290,H=160,x0=24,y0=176;
+    bind(root,["sd","sr","sy"],function(){
+      var d=val(root,"sd"),r=val(root,"sr")/100,n=val(root,"sy"),b=0,tot=[],dep=[];
+      root.querySelector("#sdv").textContent=U.money(d);
+      for(var y=0;y<=n;y++){if(y>0)b=b*(1+r)+d;tot.push(b);dep.push(d*y)}
+      var top=Math.max(b,1),bw=W/(n+1);
+      function py(v){return y0-H*v/top}
+      var h='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>';
+      for(y=1;y<=n;y++){var x=x0+bw*y;h+='<rect x="'+x+'" y="'+py(tot[y])+'" width="'+Math.max(1,bw-1)+'" height="'+(py(dep[y])-py(tot[y]))+'" class="bar1"/><rect x="'+x+'" y="'+py(dep[y])+'" width="'+Math.max(1,bw-1)+'" height="'+(y0-py(dep[y]))+'" class="bar2"/>'}
+      h+='<text x="'+x0+'" y="188" class="lbl">0</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">'+n+' yrs</text>';
+      svg.innerHTML=h;
+      root.querySelector("#st").innerHTML='<span><b>'+U.money(Math.round(b))+'</b>at the end</span><span><b>'+U.money(d*n)+'</b>you put in</span><span><b>'+U.fmt(b?100*(b-d*n)/b:0,0)+'%</b>is growth</span>';
+    });
+  },
+  loan:function(root){
+    root.innerHTML='<div class="trio" id="lt2"></div><div class="bars" id="lb"></div>'+slider("la","Borrow:",5000,50000,1000,20000,"")+slider("lr2","Rate:",1,15,0.5,6,"% a year")+slider("ly","Years:",1,10,1,5);
+    bind(root,["la","lr2","ly"],function(){
+      var L=val(root,"la"),i=val(root,"lr2")/1200,n=val(root,"ly")*12,p=L*i/(1-Math.pow(1+i,-n)),tot=p*n,int=tot-L;
+      root.querySelector("#lav").textContent=U.money(L);
+      root.querySelector("#lt2").innerHTML='<span><b>'+U.money(Math.round(p))+'</b>a month</span><span><b>'+U.money(Math.round(tot))+'</b>paid in total</span><span><b>'+U.money(Math.round(int))+'</b>interest</span>';
+      root.querySelector("#lb").innerHTML='<div class="barrow"><span>Borrowed</span><i style="width:'+(100*L/tot)+'%"></i><b>'+U.fmt(100*L/tot,0)+'%</b></div><div class="barrow loss"><span>Interest</span><i style="width:'+(100*int/tot)+'%"></i><b>'+U.fmt(100*int/tot,0)+'%</b></div>';
+    });
+  },
   halving:function(root){
     root.innerHTML='<div class="trio" id="ht"></div><div class="chips" id="hc"></div>'+slider("he","List size:",1,9,1,6,"");
     bind(root,["he"],function(){

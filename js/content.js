@@ -525,6 +525,127 @@ var SKILLS={
       hints:[[start+g*n,"Each gridline multiplies by "+g+", it doesn't add."],[start*g*n,"Multiply by "+g+" once per gridline: "+start+" × "+g+"<sup>"+n+"</sup>."]],
       why:start+" × "+g+"<sup>"+n+"</sup> = "+money(a)};
   }
+]},
+"sum-sigma":{name:"Σ notation",gens:[
+  function(){
+    var k=ri(1,5),n=ri(3,6),a=k*n*(n+1)/2,terms=[];for(var i=1;i<=n;i++)terms.push(k*i);
+    return{t:"num",q:"Work out <span class='f'>Σ<sub>i=1</sub><sup>"+n+"</sup> "+(k===1?"":k)+"i</span>",a:a,
+      hints:[[k*n,"That's only the last term. Σ adds every term from i = 1 to "+n+"."],[k*(n+1),"Add every term: "+terms.join(" + ")+"."]],
+      why:terms.join(" + ")+" = "+a,code:"let total = 0;\nfor (let i = 1; i <= "+n+"; i++) total += "+(k===1?"":k+" * ")+"i;"};
+  },
+  function(){
+    var c=pick([5,10,25,50,100,200]),n=pick([4,6,12,24,36]),a=c*n;
+    return{t:"num",q:"<span class='f'>Σ<sub>i=1</sub><sup>"+n+"</sup> "+c+"</span>: adding "+money(c)+" once for each of "+n+" months. What's the total?",a:a,pre:"$",
+      hints:[[c,"Σ adds the term once for every i: "+n+" times."],[c+n,"Add "+c+" a total of "+n+" times: "+c+" × "+n+"."]],why:n+" × "+c+" = "+money(a)};
+  },
+  function(){
+    var n=ri(3,5),t=[],a=0;for(var i=1;i<=n;i++){t.push(i*i);a+=i*i}
+    return{t:"num",q:"Work out <span class='f'>Σ<sub>i=1</sub><sup>"+n+"</sup> i<sup>2</sup></span>",a:a,
+      hints:[[n*n,"That's only the last term. Add every term: "+t.join(" + ")+"."],[n*(n+1)/2,"That's Σ i. Square each i first: "+t.join(" + ")+"."],[Math.pow(n*(n+1)/2,2),"Square each term, then add. Don't add, then square."]],
+      why:t.join(" + ")+" = "+a};
+  },
+  function(){
+    var n=ri(3,10),k=ri(2,5);
+    return choice("Which Σ matches this loop?","Σ<sub>i=1</sub><sup>"+n+"</sup> "+k+"i",
+      [["Σ<sub>i=0</sub><sup>"+n+"</sup> "+k+"i","Check where i starts: the loop starts at 1."],["Σ<sub>i=1</sub><sup>"+n+"</sup> (i + "+k+")","The loop multiplies i by "+k+", it doesn't add "+k+"."],["Σ<sub>i=1</sub><sup>"+(n-1)+"</sup> "+k+"i","Check the end: i <= "+n+" includes "+n+"."]],
+      "Start value under Σ, end value on top, the loop body after it.",
+      "let total = 0;\nfor (let i = 1; i <= "+n+"; i++) {\n  total += "+k+" * i;\n}");
+  }
+]},
+
+"sum-arith":{name:"Arithmetic series",gens:[
+  function(){
+    var n=pick([10,20,50,100,200,1000]),a=n*(n+1)/2;
+    return{t:"num",q:"What's 1 + 2 + 3 + … + "+fmt(n)+"?",a:a,
+      hints:[[n*(n+1),"Close: pairing gives "+n/2+" pairs of "+(n+1)+", or n(n + 1) ÷ 2. Don't forget the ÷ 2."],[n*n/2,"Each pair adds to "+fmt(n+1)+", not "+fmt(n)+"."]],
+      why:fmt(n)+" × "+fmt(n+1)+" ÷ 2 = "+fmt(a)};
+  },
+  function(){
+    var f=pick([50,100,200]),d=pick([10,20,25,50]),n=pick([6,10,12,20]),last=f+d*(n-1),a=n*(f+last)/2;
+    return{t:"num",q:"You save "+money(f)+" the first month and "+money(d)+" more each month after that, for "+n+" months. How much do you save in total?",a:a,pre:"$",
+      hints:[[f*n,"That ignores the increases. The last month you save "+money(last)+"."],[r2(n*(f+f+d*n)/2),"Check the last month: it's "+money(f)+" + "+(n-1)+" × "+money(d)+" = "+money(last)+", since the first month has no increase."],[f+last,"That's one pair. There are "+n+" months, so "+n/2+" pairs."]],
+      why:"Last month: "+money(last)+". Total = "+n+" × ("+f+" + "+last+") ÷ 2 = "+money(a)};
+  },
+  function(){
+    var s=pick([50000,60000,70000]),d=pick([1000,2000,2500,3000]),n=pick([5,10]),last=s+d*(n-1),a=n*(s+last)/2;
+    return{t:"num",q:"Your salary starts at "+money(s)+" and goes up by "+money(d)+" each year. What's your total pay over "+n+" years?",a:a,pre:"$",
+      hints:[[s*n,"That ignores the raises. The last year pays "+money(last)+"."],[r2(n*(s+s+d*n)/2),"Year 1 has no raise yet, so the last year is "+money(s)+" + "+(n-1)+" × "+money(d)+"."]],
+      why:n+" × ("+fmt(s)+" + "+fmt(last)+") ÷ 2 = "+money(a)};
+  }
+]},
+
+"sum-geo":{name:"Geometric series",gens:[
+  function(){
+    var n=ri(4,11),last=Math.pow(2,n-1),a=Math.pow(2,n)-1;
+    return{t:"num",q:"What's 1 + 2 + 4 + 8 + … + "+fmt(last)+"? (Each term doubles.)",a:a,
+      hints:[[2*last,"Nearly: the sum is always one less than the next doubling, "+fmt(2*last)+" − 1."],[last,"That's just the last term. Add them all."]],
+      why:"Doubling sums are one less than the next term: 2<sup>"+n+"</sup> − 1 = "+fmt(a)};
+  },
+  function(){
+    var c=pick([[1,3,4],[2,3,4],[1,5,3],[5,2,5],[3,2,6],[10,3,3],[100,2,4]]),a=c[0]*(Math.pow(c[1],c[2])-1)/(c[1]-1),t=[];
+    for(var i=0;i<c[2];i++)t.push(c[0]*Math.pow(c[1],i));
+    return{t:"num",q:"Add up "+c[2]+" terms, starting at "+c[0]+" and multiplying by "+c[1]+" each time: "+t.join(" + ")+".",a:a,
+      hints:[[c[0]*Math.pow(c[1],c[2]),"That's the next term, not the sum. Add the terms: "+t.join(" + ")+"."]],
+      why:t.join(" + ")+" = "+fmt(a)+". Formula: "+c[0]+" × ("+c[1]+"<sup>"+c[2]+"</sup> − 1) ÷ ("+c[1]+" − 1)"};
+  },
+  function(){
+    var c=pick([[1,"1/2",2,0.5],[1,"1/3",1.5,1/3],[10,"1/2",20,0.5],[100,"1/2",200,0.5],[1,"1/10",1.11,0.1]]),r=c[3];
+    var t=[c[0],r2(c[0]*r),r4(c[0]*r*r)];
+    return choice("Keep adding forever: "+t.join(" + ")+" + … (each term × "+c[1]+"). What does the total get close to?",fmt(c[2]),
+      [["It grows forever","The terms shrink fast enough that the total levels off at "+c[0]+" ÷ (1 − "+c[1]+")."],[fmt(c[0]*2+c[0]),"Use first ÷ (1 − r): "+c[0]+" ÷ (1 − "+c[1]+")."],[fmt(c[0]),"Each new term still adds a bit. The total is first ÷ (1 − r)."]],
+      "When each term is a fraction of the last, the sum levels off at first ÷ (1 − r) = "+c[0]+" ÷ (1 − "+c[1]+") ≈ "+fmt(c[2])+".");
+  }
+]},
+
+"sum-annuity":{name:"Saving every year",gens:[
+  function(){
+    var c=pick([[5,10,12.578],[7,10,13.816],[6,20,36.786],[7,30,94.461],[8,25,73.106],[4,15,20.024],[10,20,57.275],[5,30,66.439],[6,10,13.181],[8,10,14.487]]);
+    var P=pick([1000,2000,5000,6000,10000]),a=r2(P*c[2]);
+    return{t:"num",q:"You invest "+money(P)+" at the end of every year for "+c[1]+" years, earning "+c[0]+"%. What's it worth at the end?<br><span class='muted'>(savings factor for "+c[0]+"% over "+c[1]+" years ≈ "+c[2]+")</span>",a:a,pre:"$",tol:P*0.002+1,
+      hints:[[P*c[1],"That's just what you put in. Growth makes it worth more: "+fmt(P)+" × "+c[2]+"."],[r2(P*Math.pow(1+c[0]/100,c[1])),"That grows one deposit. Use the savings factor, which adds up all "+c[1]+" deposits."]],
+      why:fmt(P)+" × "+c[2]+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[7,10,13.816],[6,20,36.786],[7,30,94.461],[8,25,73.106],[10,20,57.275],[5,30,66.439]]);
+    var P=pick([1000,5000,10000]),fv=Math.round(P*c[2]),a=fv-P*c[1];
+    return{t:"num",q:"You put in "+money(P)+" a year for "+c[1]+" years and end with "+money(fv)+". How much of that is investment growth (not your deposits)?",a:a,pre:"$",tol:1,
+      hints:[[P*c[1],"That's what you put in. Growth is what's left: "+fmt(fv)+" − "+fmt(P*c[1])+"."],[fv-P,"You made "+c[1]+" deposits, not one: "+c[1]+" × "+money(P)+"."]],
+      why:fmt(fv)+" − "+c[1]+" × "+fmt(P)+" = "+money(a)};
+  },
+  function(){
+    return choice("Which loop gives the balance after depositing <b>d</b> at the end of each of <b>n</b> years at rate <b>r</b>?",
+      "for (let y = 0; y < n; y++) b = b * (1 + r) + d;",
+      [["for (let y = 0; y < n; y++) b = (b + d) * r;","× r gives just the interest. Use × (1 + r) to keep the balance too."],
+       ["for (let y = 0; y < n; y++) b = d * (1 + r);","That throws away the old balance every year."],
+       ["b = d * n * (1 + r);","That's one year of growth on everything. Each deposit grows for a different number of years."]],
+      "Each year the balance grows, then the new deposit goes in. The savings formula is this loop in closed form.",
+      "let b = 0;");
+  }
+]},
+
+"sum-loan":{name:"Loan payments",gens:[
+  function(){
+    var c=pick([[6,5,19.33],[7,10,11.61],[5,25,5.85],[4,30,4.77],[8,4,24.41],[9,5,20.76],[3,5,17.97],[6,3,30.42],[5,15,7.91]]);
+    var L=pick(c[1]>=15?[200000,300000,400000,500000]:[10000,20000,25000,30000,40000]),a=r2(L/1000*c[2]);
+    return{t:"num",q:"A "+money(L)+" loan at "+c[0]+"% for "+c[1]+" years. The monthly payment is "+money(c[2])+" per $1,000 borrowed. What's the monthly payment?",a:a,pre:"$",tol:L/1000*0.01+0.5,
+      hints:[[r2(L*c[2]),"The rate is per $1,000: "+fmt(L)+" ÷ 1,000 = "+fmt(L/1000)+" thousands."],[r2(L/(c[1]*12)),"That repays the loan with no interest. Use the rate per $1,000."]],
+      why:fmt(L/1000)+" × "+money(c[2])+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[6,5,19.33],[7,10,11.61],[5,25,5.85],[4,30,4.77],[8,4,24.41],[9,5,20.76],[6,3,30.42]]);
+    var L=pick(c[1]>=15?[200000,300000,400000]:[10000,20000,30000]),pay=r2(L/1000*c[2]),n=c[1]*12,a=r2(pay*n-L);
+    return{t:"num",q:"You borrow "+money(L)+" and pay "+money(pay)+" a month for "+c[1]+" years. How much interest do you pay in total?",a:a,pre:"$",tol:L*0.001+1,
+      hints:[[r2(pay*n),"That's everything you pay back. Interest is the part above the "+money(L)+" you borrowed."],[r2(pay*c[1]-L),"Payments are monthly: "+c[1]+" years is "+n+" payments."]],
+      why:pay+" × "+n+" = "+money(r2(pay*n))+", minus the "+money(L)+" borrowed = "+money(a)};
+  },
+  function(){
+    var c=pick([
+      ["You stretch a loan from 3 years to 6 years at the same rate. What happens?","Lower monthly payment, more total interest",[["Lower monthly payment, less total interest","You owe the money for longer, so more interest builds up."],["Higher monthly payment, more total interest"],["Same total cost, just spread out","Interest keeps charging while you owe it, so a longer loan costs more."]]],
+      ["You pay an extra $100 a month on a loan. What happens?","It's paid off sooner, with less total interest",[["Same payoff date, just a smaller last payment","Extra payments cut the balance, so it ends sooner."],["You pay more interest overall","A smaller balance means less interest each month."],["Nothing until the end of the loan","Every extra dollar cuts the balance now, which cuts next month's interest."]]],
+      ["Early in a 25-year mortgage, where does most of each payment go?","Mostly interest",[["Mostly paying down the loan","The balance is biggest at the start, so interest takes most of the payment."],["Exactly half and half"],["All to the loan, none to interest","Interest is charged on the balance every month."]]]
+    ]);
+    return choice(c[0],c[1],c[2],"Each month's interest is the rate × what you still owe. Anything that cuts the balance faster cuts total interest.");
+  }
 ]}
 
 };
@@ -789,6 +910,70 @@ var UNITS=[
     fb:{1:"That's the same dollar move. On a log scale it looks much smaller.",2:"Compare ratios: $60 ÷ $40 = 1.5, but $40 ÷ $20 = 2.",3:"That's ×1.33. $20 → $40 is ×2."},why:"Both are ×2."},
   {t:"num",q:"A log chart has gridlines at $1, $10, $100, $1,000. A stock at $5 climbs 2 gridlines. What's it worth now?",a:500,pre:"$",
     hints:[[25,"Each gridline multiplies by 10: 5 × 10 × 10."],[7,"Each gridline multiplies by 10, it doesn't add."],[100,"5 × 10 × 10."]],why:"5 × 10 × 10 = $500"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"sum",title:"Sums and series",blurb:"Adding up deposits, payments and growth: Σ is a for loop.",lessons:[
+
+{id:"sum-1",title:"Σ is a for loop",skill:"sum-sigma",steps:[
+  {t:"read",html:"<p><b>Σ</b> (capital sigma) means <b>add them all up</b>.</p><p><span class='f'>Σ<sub>i=1</sub><sup>4</sup> 2i</span></p><p>Read it as: for i from 1 to 4, add 2i.</p><p class='ex'>2 + 4 + 6 + 8 = 20</p>",
+    code:"let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  total += 2 * i;\n}\n// total = 20"},
+  {t:"read",html:"<p>The bottom is where the counter starts, the top is where it stops (inclusive), and what follows is the loop body.</p><p>In finance, Σ adds up a stream of cash flows: deposits, payments, dividends.</p>"},
+  {t:"num",q:"Work out <span class='f'>Σ<sub>i=1</sub><sup>5</sup> i</span>",a:15,hints:[[5,"That's only the last term. Add every term: 1 + 2 + 3 + 4 + 5."]],why:"1 + 2 + 3 + 4 + 5 = 15"},
+  {t:"num",q:"Work out <span class='f'>Σ<sub>i=1</sub><sup>12</sup> 300</span>: $300 saved in each of 12 months.",a:3600,pre:"$",hints:[[300,"Σ adds the term once for every i: 12 times."],[312,"Add 300 twelve times: 300 × 12."]],why:"12 × 300 = $3,600"},
+  {t:"choice",q:"Which Σ matches this loop?",code:"let total = 0;\nfor (let i = 1; i <= 3; i++) {\n  total += i * i;\n}",
+    opts:["Σ<sub>i=1</sub><sup>3</sup> i<sup>2</sup>","Σ<sub>i=0</sub><sup>3</sup> 2i","(Σ<sub>i=1</sub><sup>3</sup> i)<sup>2</sup>","Σ<sub>i=1</sub><sup>3</sup> 2i"],a:0,
+    fb:{1:"i * i is i squared, not 2i. And the loop starts at 1.",2:"That adds first, then squares: 36. The loop squares each i, then adds: 14.",3:"i * i is i squared, not 2 × i."},why:"1 + 4 + 9 = 14"},
+  {t:"gen",n:3}
+]},
+
+{id:"sum-2",title:"Adding a steady pattern",skill:"sum-arith",steps:[
+  {t:"read",html:"<p>The classic trick for 1 + 2 + … + 100: pair the ends.</p><p class='ex'>1 + 100 = 101<br>2 + 99 = 101<br>… 50 pairs of 101 = 5,050</p><p><span class='f'>sum = number of terms × (first + last) ÷ 2</span></p>",
+    code:"// O(n) loop\nlet s = 0; for (let i = 1; i <= n; i++) s += i;\n// O(1) formula, same answer\nconst s2 = n * (n + 1) / 2;"},
+  {t:"num",q:"What's 1 + 2 + 3 + … + 50?",a:1275,hints:[[2550,"Don't forget the ÷ 2: 50 × 51 ÷ 2."],[1250,"Each pair adds to 51, not 50."]],why:"50 × 51 ÷ 2 = 1,275"},
+  {t:"read",html:"<p>It works for any list that goes up by the same amount each time (an <b>arithmetic series</b>), not just 1, 2, 3.</p><p class='ex'>Save $100 in month 1, $110 in month 2, … $210 in month 12.<br>Total = 12 × (100 + 210) ÷ 2 = $1,860</p>"},
+  {t:"num",q:"You save $200 the first month and $20 more each month after that, for 10 months. What's the last month's deposit?",a:380,pre:"$",
+    hints:[[400,"Month 1 has no increase yet, so month 10 has 9 increases: 200 + 9 × 20."],[220,"That's month 2. Month 10 has 9 increases."]],why:"200 + 9 × 20 = $380"},
+  {t:"num",q:"And the total over the 10 months?",a:2900,pre:"$",hints:[[2000,"That ignores the increases."],[580,"That's one pair. There are 5 pairs."],[5800,"Don't forget the ÷ 2."]],why:"10 × (200 + 380) ÷ 2 = $2,900"},
+  {t:"gen",n:3}
+]},
+
+{id:"sum-3",title:"Geometric series",skill:"sum-geo",steps:[
+  {t:"read",html:"<p>When each term is the last one <b>multiplied</b> by the same number, it's a <b>geometric series</b>.</p><p class='ex'>1 + 2 + 4 + 8 + 16 = 31</p><p>Notice 31 = 32 − 1. Doubling sums are always one less than the next doubling.</p>",
+    code:"let s = 0, term = 1;\nfor (let i = 0; i < 5; i++) { s += term; term *= 2; }\n// s = 31 = 2**5 - 1"},
+  {t:"read",html:"<p>The general formula, for first term a, multiplier r and n terms:</p><p><span class='f'>sum = a × (r<sup>n</sup> − 1) ÷ (r − 1)</span></p><p>Every savings plan and loan is a geometric series in disguise, because compound growth multiplies.</p>"},
+  {t:"num",q:"What's 1 + 2 + 4 + … + 512?",a:1023,hints:[[1024,"Nearly: one less than the next doubling."],[512,"That's the last term. Add them all."]],why:"1,024 − 1 = 1,023"},
+  {t:"num",q:"What's 2 + 6 + 18 + 54? (Each term × 3.)",a:80,hints:[[162,"That's the next term. Add these four."]],why:"2 × (3<sup>4</sup> − 1) ÷ (3 − 1) = 2 × 80 ÷ 2 = 80"},
+  {t:"read",html:"<p>If the multiplier is <b>less than 1</b>, the terms shrink and the sum levels off, even if you add forever:</p><p class='ex'>1 + ½ + ¼ + ⅛ + … → 2</p><p><span class='f'>forever sum = a ÷ (1 − r)</span></p><p>That's the idea behind valuing a stock as all its future dividends.</p>"},
+  {t:"choice",q:"A stock pays $5 a year forever. Valued at 10% a year, each future dividend is worth less today: 5 ÷ 1.1, 5 ÷ 1.1², … The sum comes to 5 ÷ 0.1. What's that?",
+    opts:["$50","$5","Infinite","$0.50"],a:0,fb:{2:"The terms shrink fast enough that the sum levels off.",3:"Dividing by 0.1 is the same as × 10."},why:"5 ÷ 0.1 = $50. This is the simplest stock valuation model (a perpetuity)."},
+  {t:"gen",n:3}
+]},
+
+{id:"sum-4",title:"Saving every year",skill:"sum-annuity",steps:[
+  {t:"read",html:"<p>Put in the same amount every year and each deposit compounds for a different number of years. Over 3 years at 7%, $1,000 a year becomes:</p><p class='ex'>1,000 × 1.07² + 1,000 × 1.07 + 1,000 = $3,215</p><p>That's a geometric series.</p>",
+    code:"let b = 0;\nfor (let y = 0; y < 3; y++) {\n  b = b * 1.07 + 1000; // grow, then deposit\n}\n// b ≈ 3214.90"},
+  {t:"read",html:"<p>Summing it gives the <b>savings formula</b>:</p><p><span class='f'>FV = deposit × ((1 + r)<sup>n</sup> − 1) ÷ r</span></p><p>The part after the deposit is the <b>savings factor</b>. The questions give it to you.</p>"},
+  {t:"read",html:"<p>Drag the sliders. The longer you go, the more of the total is growth rather than deposits.</p>",widget:"savings"},
+  {t:"num",q:"You invest $1,000 at the end of every year for 10 years at 7%. The savings factor is about 13.816. What do you end with?",a:13816,pre:"$",tol:5,
+    hints:[[10000,"That's what you put in. Multiply by the savings factor instead."],[1967,"That grows a single deposit. The factor adds up all ten."]],why:"1,000 × 13.816 = $13,816"},
+  {t:"num",q:"Same plan for <b>30 years</b> instead: the savings factor at 7% is about 94.461. How much of the final $94,461 is growth?",a:64461,pre:"$",tol:5,
+    hints:[[30000,"That's your deposits. Growth is the rest."],[93461,"You made 30 deposits of $1,000, not one."]],why:"94,461 − 30,000 = $64,461. Over two-thirds is growth."},
+  {t:"gen",n:3}
+]},
+
+{id:"sum-5",title:"Loan payments",skill:"sum-loan",steps:[
+  {t:"read",html:"<p>A loan is a savings plan in reverse. Each month, interest is charged on what you still owe, and your payment covers that interest plus a bit of the balance.</p>",
+    code:"let owed = 20000, r = 0.06 / 12;\nwhile (owed > 0) {\n  const interest = owed * r;\n  owed = owed + interest - payment;\n}"},
+  {t:"read",html:"<p>The payment that brings the balance to exactly 0 comes from a geometric series:</p><p><span class='f'>payment = loan × r ÷ (1 − (1 + r)<sup>−n</sup>)</span></p><p>with r the <b>monthly</b> rate and n the number of months. Lenders publish it as a payment <b>per $1,000</b> borrowed.</p>"},
+  {t:"read",html:"<p>Try a loan. Watch the interest when you stretch it out.</p>",widget:"loan"},
+  {t:"num",q:"A $20,000 car loan at 6% for 5 years costs $19.33 a month per $1,000. What's the monthly payment?",a:386.6,pre:"$",tol:0.5,
+    hints:[[386600,"The rate is per $1,000: $20,000 is 20 thousands."],[333.33,"That's $20,000 ÷ 60 with no interest."]],why:"20 × 19.33 = $386.60"},
+  {t:"num",q:"How much interest do you pay over the 60 months?",a:3196,pre:"$",tol:2,
+    hints:[[23196,"That's everything you pay. Take off the $20,000 you borrowed."],[-18067.2,"Payments are monthly: 60 of them."]],why:"386.60 × 60 = $23,196, minus $20,000 = $3,196"},
+  {t:"choice",q:"You stretch the same loan to 8 years. What happens?",opts:["Lower payment, more total interest","Lower payment, less total interest","Higher payment, more total interest"],a:0,
+    fb:{1:"You owe the money for longer, so more interest builds up.",2:"Spreading the loan over more months lowers each payment."},why:"About $263 a month, but about $5,200 of interest instead of $3,200."},
   {t:"gen",n:3}
 ]}
 
