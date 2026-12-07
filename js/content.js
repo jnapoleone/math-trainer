@@ -1170,6 +1170,98 @@ var SKILLS={
       [["The stock fund","Interest is taxed more heavily than capital gains, so sheltering it saves more."],["It doesn't matter","Different income is taxed differently, so it does."]],
       "Shelter the most heavily taxed income first. This is called asset location.");
   }
+]},
+"bond-basics":{name:"How bonds work",gens:[
+  function(){
+    var F=pick([1000,5000,10000,25000]),c=pick([2,2.5,3,4,4.5,5,6]),a=r2(F*c/100);
+    return{t:"num",q:"A "+money(F)+" bond has a "+c+"% coupon rate. How much interest does it pay per year?",a:a,pre:"$",
+      hints:[[F*c,"Turn the rate into a decimal: "+c+"% = "+c/100+"."],[r2(a/2),"That's one half-year payment. The question asks for the year."]],why:fmt(F)+" × "+c/100+" = "+money(a)};
+  },
+  function(){
+    var F=pick([1000,5000,10000]),c=pick([3,4,5,6]),a=r2(F*c/200);
+    return{t:"num",q:"A "+money(F)+" bond with a "+c+"% coupon pays twice a year (common for Canadian bonds). How much is each payment?",a:a,pre:"$",
+      hints:[[F*c/100,"That's the yearly total. Each payment is half."]],why:fmt(F)+" × "+c/100+" ÷ 2 = "+money(a)};
+  },
+  function(){
+    var F=pick([1000,10000]),c=pick([3,4,5]),n=pick([5,10,20]),a=F+F*c/100*n;
+    return{t:"num",q:"You buy a new "+money(F)+" bond with a "+c+"% yearly coupon and hold it "+n+" years to maturity. How much cash do you receive in total, coupons plus face value?",a:a,pre:"$",
+      hints:[[F*c/100*n,"Add the "+money(F)+" face value you get back at maturity."],[F+F*c/100,"There are "+n+" coupons, one per year."]],why:n+" × "+fmt(F*c/100)+" + "+fmt(F)+" = "+money(a)};
+  }
+]},
+
+"bond-price":{name:"Pricing a bond",gens:[
+  function(){
+    var c=pick([3,4,5,6]),y=pick([3,4,5,6,7]),n=pick([3,5,10]);
+    if(c===y)y+=1;
+    var A=r4((1-Math.pow(1+y/100,-n))/(y/100)),Af=Math.round(A*1000)/1000,D=Math.round(Math.pow(1+y/100,-n)*10000)/10000,a=r2(10*c*Af+1000*D);
+    return{t:"num",q:"A $1,000 bond pays a "+c+"% coupon yearly for "+n+" years. Market yield is "+y+"%. Annuity factor "+Af+", discount factor "+D+". What's its price?",a:a,pre:"$",tol:1,
+      hints:[[r2(10*c*Af),"That's the coupons only. Add the face value's present value: 1,000 × "+D+"."],[r2(1000*D),"That's the face value only. Add the coupons: "+(10*c)+" × "+Af+"."],[1000+10*c*n,"That ignores the time value of money."]],
+      why:(10*c)+" × "+Af+" + 1,000 × "+D+" = "+fmt(r2(10*c*Af))+" + "+fmt(r2(1000*D))+" = "+money(a)};
+  },
+  function(){
+    var c=pick([3,4,5,6]),y=pick([3,4,5,6]),right=c>y?"Above $1,000 (a premium)":c<y?"Below $1,000 (a discount)":"Exactly $1,000 (par)";
+    var all=["Above $1,000 (a premium)","Below $1,000 (a discount)","Exactly $1,000 (par)"];
+    return choice("A $1,000 bond pays a "+c+"% coupon. Similar bonds now yield "+y+"%. Where does it trade?",right,
+      all.filter(function(x){return x!==right}).map(function(x){return[x,c>y?"It pays more than new bonds, so buyers pay extra for it.":c<y?"It pays less than new bonds, so it must sell cheaper.":"Its coupon matches the market, so it's worth face value."]}),
+      "Coupon above market yield: premium. Below: discount. Equal: par.");
+  }
+]},
+
+"bond-inverse":{name:"Rates up, prices down",gens:[
+  function(){
+    var d=pick([2,4,5,7,8,12,15,18]),dy=pick([0.25,0.5,1,-0.5,-1,1.5]),a=r2(-d*dy);
+    return{t:"num",q:"A bond's duration is "+d+". Interest rates "+(dy>0?"rise":"fall")+" by "+Math.abs(dy)+" percentage point"+(Math.abs(dy)===1?"":"s")+". About what percent does its price change? (Use − for a drop.)",a:a,post:"%",tol:0.01,
+      hints:[[-a,"Prices move opposite to rates: rates "+(dy>0?"up, price down":"down, price up")+"."],[d,"Multiply by the size of the move: "+d+" × "+Math.abs(dy)+"."]],why:d+" × "+Math.abs(dy)+" = "+fmt(Math.abs(a))+"%, and the price moves "+(a<0?"down":"up")+": "+signed(a)};
+  },
+  function(){
+    var c=pick([["a 2-year bond","a 30-year bond","The 30-year bond"],["a 30-year bond","a 1-year bond","The 30-year bond"],["a 5-year bond","a 20-year bond","The 20-year bond"]]);
+    return choice("Rates jump by 1 point. Which falls more in price: "+c[0]+" or "+c[1]+"?",c[2],[[c[2]==="The 30-year bond"?(c[0]==="a 30-year bond"?"The 1-year bond":"The 2-year bond"):"The 5-year bond","Longer bonds lock in the old rate for longer, so they lose more when rates rise."],["They fall the same","Longer maturity means higher duration, so a bigger drop."]],
+      "Longer bonds have higher duration: more sensitive to rate changes.");
+  },
+  function(){
+    return choice("You hold a bond and rates fall. What happens?","Its price rises",[["Its price falls","Your bond's coupon now beats new bonds, so it's worth more."],["Its coupon payments rise","A regular bond's coupon is fixed. The price changes instead."],["Nothing until it matures","The market price changes right away."]],
+      "Bond prices and yields move in opposite directions.");
+  }
+]},
+
+"bond-yield":{name:"Bond yields",gens:[
+  function(){
+    var c=pick([30,40,50,60]),p=pick([800,900,950,1000,1050,1200]),a=r2(c/p*100);
+    return{t:"num",q:"A bond pays "+money(c)+" a year in coupons and costs "+money(p)+". What's its current yield?",a:a,post:"%",tol:0.01,
+      hints:[[r2(c/10),"Divide by the price you pay ("+money(p)+"), not the $1,000 face value."],[r4(c/p),"That's the decimal. × 100."]],why:c+" ÷ "+fmt(p)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var c=pick([[5,10,1.629],[7,10,1.967],[4,15,1.801],[6,12,2.012],[3,20,1.806],[8,9,1.999]]),price=r2(1000/c[2]),others=[3,4,5,6,7,8].filter(function(x){return x!==c[0]});
+    return choice("A zero-coupon bond pays $1,000 in "+c[1]+" years and costs "+money(price)+" today. What's its yield? (1."+(c[0]<10?"0":"")+c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+")",c[0]+"%",
+      [[fmt((1000/price-1)*100/c[1],1)+"%","That spreads the gain evenly. The yield compounds."],[pick(others)+"%"],[fmt((1000/price-1)*100,0)+"%","That's the total gain, not the yearly yield."]],
+      "Yield to maturity is the rate where "+money(price)+" × (1 + r)<sup>"+c[1]+"</sup> = $1,000. It's the bond's IRR.");
+  },
+  function(){
+    var below=Math.random()<0.5;
+    return choice("You buy a 5% coupon bond for "+(below?"$900":"$1,100")+" and hold it to maturity (paid $1,000). Compared with 5%, its yield to maturity is:",below?"Higher than 5%":"Lower than 5%",
+      [[below?"Lower than 5%":"Higher than 5%",below?"You also gain $100 at maturity on top of the coupons.":"You lose $100 at maturity, which eats into the coupons."],["Exactly 5%","Only if you pay exactly $1,000."]],
+      "Bought at a discount: YTM above the coupon. At a premium: below.");
+  }
+]},
+
+"bond-credit":{name:"Credit risk and the yield curve",gens:[
+  function(){
+    var g=pick([3,3.25,3.5,4]),s=pick([0.75,1,1.5,2,3,4.5]),a=Math.round(s*100);
+    return{t:"num",q:"A government bond yields "+g+"%; a corporate bond with the same maturity yields "+(g+s)+"%. What's the credit spread, in basis points? (1 basis point = 0.01%)",a:a,post:" bp",
+      hints:[[s,"That's in percentage points. × 100 for basis points."],[Math.round((g+s)*100),"Subtract the government yield first."]],why:"("+(g+s)+" − "+g+") × 100 = "+a+" bp"};
+  },
+  function(){
+    var y=pick([6,7,8,10]),p=pick([2,3,5]),rec=pick([40,50]),a=r2(((1-p/100)*(1+y/100)+p/100*rec/100-1)*100);
+    return{t:"num",q:"A one-year bond promises "+y+"%. There's a "+p+"% chance it defaults, and if it does you get back "+rec+"% of your money. What's the expected return?",a:a,post:"%",tol:0.05,
+      hints:[[y,"That ignores the chance of default. Weight both outcomes."],[r2(y-p),"Default doesn't just cost "+p+" points: you lose "+(100-rec)+"% of the money in that case."]],
+      why:(1-p/100)+" × "+(1+y/100)+" + "+p/100+" × "+rec/100+" − 1 = "+fmt(a)+"%"};
+  },
+  function(){
+    var c=pick([["Short-term rates are lower than long-term rates.","Normal (upward sloping)"],["Short-term rates are higher than long-term rates.","Inverted"],["Rates are about the same for all maturities.","Flat"]]);
+    var all=["Normal (upward sloping)","Inverted","Flat"];
+    return choice(c[0]+" What's this yield curve called?",c[1],all.filter(function(x){return x!==c[1]}).map(function(x){return[x]}),
+      "The yield curve plots yield against maturity. Inverted curves have often come before recessions.");
+  }
 ]}
 
 };
@@ -1766,6 +1858,53 @@ var UNITS=[
   {t:"choice",q:"You can shelter only one fund in your TFSA: a bond fund (interest) or a stock fund (mostly capital gains). Which, all else equal?",opts:["The bond fund","The stock fund","It doesn't matter"],a:0,
     fb:{1:"Interest is taxed more heavily than capital gains, so sheltering it saves more.",2:"Different income is taxed differently."},why:"Shelter the most heavily taxed income first: asset location."},
   {t:"read",html:"<p>Rules of thumb (not personal advice): use registered room first; pick RRSP vs. TFSA by comparing your tax rate now with what you expect later; keep the most heavily taxed income sheltered. For your own situation, check the CRA's current rules or ask a fee-only planner.</p>"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"bond",title:"Bonds and yields",blurb:"Coupons, prices, yields, and why bond prices fall when rates rise.",lessons:[
+
+{id:"bond-1",title:"How a bond works",skill:"bond-basics",steps:[
+  {t:"read",html:"<p>A <b>bond</b> is a loan you make to a government or company.</p><p><b>Face value</b>: what you get back at the end (often $1,000).<br><b>Maturity</b>: when that happens.<br><b>Coupon rate</b>: the yearly interest, as a % of face value.</p><p class='ex'>$1,000 bond, 4% coupon, 5 years:<br>$40 a year for 5 years, then $1,000 back.</p>",
+    code:"const coupon = face * couponRate; // 1000 * 0.04 = 40\nconst flows = [40, 40, 40, 40, 1040];"},
+  {t:"num",q:"A $5,000 bond has a 3% coupon. How much interest does it pay per year?",a:150,pre:"$",hints:[[15000,"3% = 0.03."],[75,"That's a half-year payment."]],why:"5,000 × 0.03 = $150"},
+  {t:"num",q:"Canadian bonds usually pay twice a year. How much is each payment on a $1,000 bond with a 5% coupon?",a:25,pre:"$",hints:[[50,"That's the yearly total. Each payment is half."]],why:"1,000 × 0.05 ÷ 2 = $25"},
+  {t:"gen",n:3}
+]},
+
+{id:"bond-2",title:"Pricing a bond",skill:"bond-price",steps:[
+  {t:"read",html:"<p>A bond's price is the <b>present value</b> of everything it pays: Unit 9 again.</p><p><span class='f'>price = coupon × annuity factor + face × discount factor</span></p><p>The discount rate is the <b>market yield</b>: what new, similar bonds pay right now.</p>",
+    code:"const price = coupon * (1 - (1 + y) ** -n) / y + face * (1 + y) ** -n;"},
+  {t:"num",q:"A 5-year $1,000 bond pays a 5% coupon. Market yield is 4%: annuity factor 4.452, discount factor 0.8219. What's its price?",a:1044.5,pre:"$",tol:1,
+    hints:[[222.6,"That's the coupons only. Add 1,000 × 0.8219."],[821.9,"That's the face value only. Add 50 × 4.452."],[1250,"That ignores the time value of money."]],why:"50 × 4.452 + 1,000 × 0.8219 = 222.60 + 821.90 = $1,044.50"},
+  {t:"read",html:"<p>It's above $1,000 because its 5% coupon beats the 4% new bonds pay. At a 6% market yield, the same bond is worth about $958.</p><p><b>Coupon above market yield → premium. Below → discount. Equal → par ($1,000).</b></p><p>Drag the yield and watch the price.</p>",widget:"bondprice"},
+  {t:"gen",n:3}
+]},
+
+{id:"bond-3",title:"Rates up, prices down",skill:"bond-inverse",steps:[
+  {t:"read",html:"<p>When market rates rise, new bonds pay more, so existing bonds with lower coupons are worth less. <b>Bond prices and yields move in opposite directions.</b></p><p>Longer bonds feel it more: they're stuck with the old coupon for longer.</p>",widget:"rates"},
+  {t:"read",html:"<p><b>Duration</b> measures that sensitivity. A handy approximation:</p><p><span class='f'>% price change ≈ −duration × change in yield</span></p><p class='ex'>Duration 8, rates up 1 point → price down about 8%</p>",code:"const pctChange = -duration * dYield; // -8 * 1 = -8%"},
+  {t:"num",q:"A bond fund has a duration of 6. Rates fall by 0.5 points. About what percent does it gain?",a:3,post:"%",tol:0.01,hints:[[-3,"Rates fell, so prices rise."],[6,"Multiply by the size of the move: 6 × 0.5."]],why:"−6 × (−0.5) = +3%"},
+  {t:"choice",q:"You'll need your money in 2 years and want to avoid losing value if rates rise. Which fits better?",opts:["A 2-year bond held to maturity","A 30-year bond","They carry the same rate risk"],a:0,
+    fb:{1:"A 30-year bond can drop a lot in price if rates rise before you sell.",2:"Longer bonds have much higher duration."},why:"Hold a bond to maturity and you get the face value back, whatever rates do in between."},
+  {t:"gen",n:3}
+]},
+
+{id:"bond-4",title:"Yields",skill:"bond-yield",steps:[
+  {t:"read",html:"<p><b>Current yield</b> = yearly coupon ÷ price. Simple, but it ignores the gain or loss at maturity.</p><p><b>Yield to maturity</b> (YTM) is the bond's IRR: the one rate that makes the PV of all its payments equal the price. That's the number quoted as a bond's yield.</p>",
+    code:"const currentYield = coupon / price;\n// YTM: binary-search the rate where bondPrice(rate) === price"},
+  {t:"num",q:"A bond pays $40 a year and costs $800. What's its current yield?",a:5,post:"%",hints:[[4,"Divide by the price you pay, $800, not the face value."],[0.05,"That's the decimal. × 100."]],why:"40 ÷ 800 = 5%"},
+  {t:"choice",q:"A zero-coupon bond pays $1,000 in 10 years and costs $508.35. What's its yield? (1.07<sup>10</sup> ≈ 1.967)",opts:["7%","9.7%","96.7%","5%"],a:0,
+    fb:{1:"That spreads the gain evenly. The yield compounds.",2:"That's the total gain over 10 years."},why:"508.35 × 1.967 ≈ 1,000, so 7% a year."},
+  {t:"gen",n:3}
+]},
+
+{id:"bond-5",title:"Credit risk and the yield curve",skill:"bond-credit",steps:[
+  {t:"read",html:"<p>Riskier borrowers pay more. The extra yield over a government bond of the same maturity is the <b>credit spread</b>, quoted in <b>basis points</b> (1 bp = 0.01%).</p><p class='ex'>Government 3.5%, corporate 5% → spread 150 bp</p><p>A high yield isn't a free lunch: it's partly payment for the chance of default. Unit 7's expected value applies.</p>",
+    code:"const expected = (1 - pDefault) * (1 + y) + pDefault * recovery - 1;"},
+  {t:"num",q:"A one-year bond promises 8%. There's a 3% chance of default, in which case you get back 40%. What's the expected return?",a:5.96,post:"%",tol:0.05,
+    hints:[[8,"Weight in the chance of default."],[5,"Default costs more than 3 points: you'd lose 60% of your money."]],why:"0.97 × 1.08 + 0.03 × 0.40 − 1 = 5.96%: about 2 points below the promised 8%."},
+  {t:"read",html:"<p>The <b>yield curve</b> plots yields against maturity. Normally it slopes <b>up</b>: lenders want more for tying money up longer. When short rates rise above long rates, it's <b>inverted</b>, which has often come before recessions.</p>"},
   {t:"gen",n:3}
 ]}
 

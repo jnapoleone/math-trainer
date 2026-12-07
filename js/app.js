@@ -415,6 +415,36 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  bondprice:function(root){
+    root.innerHTML='<div class="trio" id="bpt"></div><svg class="chart" viewBox="0 0 320 180" id="bpc" role="img" aria-label="Bond price against market yield"></svg>'+slider("bc","Coupon:",1,8,0.5,5,"%")+slider("by","Market yield:",1,10,0.25,4,"%")+slider("bn","Years to maturity:",1,30,1,5);
+    var svg=root.querySelector("#bpc"),W=270,H=140,x0=44,y0=160;
+    function price(c,y,n){return y===0?1000+1000*c*n:1000*c*(1-Math.pow(1+y,-n))/y+1000*Math.pow(1+y,-n)}
+    bind(root,["bc","by","bn"],function(){
+      var c=val(root,"bc")/100,y=val(root,"by")/100,n=val(root,"bn"),p=price(c,y,n),pts=[],lo=400,hi=1800;
+      function px(r){return x0+W*(r-0.01)/0.09}function py(v){return y0-H*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)}
+      for(var r=0.01;r<=0.1001;r+=0.0025)pts.push([px(r),py(price(c,r,n))]);
+      svg.innerHTML='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+py(1000)+'" y2="'+py(1000)+'" class="base"/><text x="'+(x0-4)+'" y="'+(py(1000)+4)+'" class="lbl" text-anchor="end">$1,000</text>'
+        +'<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+y0+'" y2="'+y0+'" class="axis"/><polyline class="l1" points="'+poly(pts)+'"/><circle cx="'+px(y)+'" cy="'+py(p)+'" r="6" class="pt2"/>'
+        +'<text x="'+x0+'" y="176" class="lbl">1% yield</text><text x="'+(x0+W)+'" y="176" class="lbl" text-anchor="end">10%</text>';
+      var kind=Math.abs(p-1000)<0.5?"par":p>1000?"premium":"discount";
+      root.querySelector("#bpt").innerHTML='<span><b>'+U.money(Math.round(p*100)/100)+'</b>price</span><span><b>'+kind+'</b>'+(kind==="par"?"coupon = yield":kind==="premium"?"coupon > yield":"coupon < yield")+'</span><span><b>'+U.money(Math.round(c*1000))+'</b>coupon a year</span>';
+    });
+  },
+  rates:function(root){
+    var M=[[2,"k2"],[10,"k3"],[30,"k1"]];
+    root.innerHTML='<div class="trio" id="rtt"></div><svg class="chart" viewBox="0 0 320 180" id="rtc" role="img" aria-label="Price of 2, 10 and 30 year bonds as yields change"></svg><div class="legend"><span class="k2">2-year</span><span class="k3">10-year</span><span class="k1">30-year</span></div>'+slider("ry","Market yield:",1,9,0.25,4,"%")+'<p class="muted small">All three pay a 4% coupon.</p>';
+    var svg=root.querySelector("#rtc"),W=270,H=140,x0=44,y0=160,lo=400,hi=1800;
+    function price(y,n){return 40*(1-Math.pow(1+y,-n))/y+1000*Math.pow(1+y,-n)}
+    function px(r){return x0+W*(r-0.01)/0.08}function py(v){return y0-H*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)}
+    bind(root,["ry"],function(){
+      var y=val(root,"ry")/100,h='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+py(1000)+'" y2="'+py(1000)+'" class="base"/><text x="'+(x0-4)+'" y="'+(py(1000)+4)+'" class="lbl" text-anchor="end">$1,000</text><line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+y0+'" y2="'+y0+'" class="axis"/>',txt="";
+      M.forEach(function(m){var pts=[];for(var r=0.01;r<=0.0901;r+=0.0025)pts.push([px(r),py(price(r,m[0]))]);
+        h+='<polyline class="'+(m[1]==="k1"?"l1":m[1]==="k2"?"l2":"l3")+'" points="'+poly(pts)+'"/><circle cx="'+px(y)+'" cy="'+py(price(y,m[0]))+'" r="4" class="pt"/>';
+        var p=price(y,m[0]);txt+='<span><b>'+U.money(Math.round(p))+'</b>'+m[0]+'-year ('+(p>=1000?"+":"−")+U.fmt(Math.abs(p/10-100),1)+'%)</span>'});
+      h+='<text x="'+x0+'" y="176" class="lbl">1% yield</text><text x="'+(x0+W)+'" y="176" class="lbl" text-anchor="end">9%</text>';
+      svg.innerHTML=h;root.querySelector("#rtt").innerHTML=txt;
+    });
+  },
   brackets:function(root){
     var B=[[50000,0.2],[100000,0.3],[Infinity,0.4]];
     root.innerHTML='<div class="trio" id="kt"></div><div class="bars" id="kb"></div>'+slider("ki","Income:",10000,200000,5000,75000,"");
