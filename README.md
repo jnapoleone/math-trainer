@@ -13,6 +13,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 9, Time value of money:** a dollar today vs. tomorrow · valuing a stream of payments · net present value · internal rate of return · putting it all together
 **Unit 10, Taxes and registered accounts:** marginal vs. average rate · deductions vs. credits · RRSP vs. TFSA · taxes on investment income · tax drag
 **Unit 11, Bonds and yields:** how a bond works · pricing a bond · rates up, prices down · yields · credit risk and the yield curve
+**Unit 12, Options basics:** calls and puts · payoff at expiry · leverage: big wins, total losses · options as insurance · what an option is worth
 
 The **</>** button shows the JavaScript version of each idea.
 

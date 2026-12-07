@@ -415,6 +415,37 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  payoff:function(root){
+    var mode="call";
+    root.innerHTML='<div class="seg two" role="radiogroup"><button role="radio" data-m="call">Call</button><button role="radio" data-m="put">Put</button></div><div class="trio" id="yt"></div><svg class="chart" viewBox="0 0 320 180" id="yc" role="img" aria-label="Option profit at expiry against the stock price"></svg>'
+      +slider("ys","Stock at expiry ($):",20,80,1,58)+slider("yk","Strike ($):",40,60,1,50)+slider("yp","Premium ($):",1,8,0.5,3);
+    var svg=root.querySelector("#yc"),W=260,H=150,x0=50,y0=165,lo=-10,hi=30;
+    function px(s){return x0+W*(s-20)/60}function py(v){return y0-H*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)}
+    function draw(){
+      Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.setAttribute("aria-checked",String(b.dataset.m===mode))});
+      var S=val(root,"ys"),K=val(root,"yk"),p=val(root,"yp"),call=mode==="call";
+      function pr(s){return (call?Math.max(s-K,0):Math.max(K-s,0))-p}
+      var be=call?K+p:K-p,pts=[],h='';
+      for(var s=20;s<=80;s+=0.5)pts.push([px(s),py(pr(s))]);
+      [-10,0,10,20,30].forEach(function(g){h+='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+py(g)+'" y2="'+py(g)+'" class="'+(g===0?"axis":"base")+'"/><text x="'+(x0-4)+'" y="'+(py(g)+4)+'" class="lbl" text-anchor="end">'+(g<0?"−$":"$")+Math.abs(g)+'</text>'});
+      h+='<line x1="'+px(K)+'" x2="'+px(K)+'" y1="'+py(hi)+'" y2="'+y0+'" class="base"/><text x="'+px(K)+'" y="12" class="lbl" text-anchor="middle">strike</text>'
+        +'<polyline class="l1" points="'+poly(pts)+'"/><circle cx="'+px(be)+'" cy="'+py(0)+'" r="4" class="pt"/><circle cx="'+px(S)+'" cy="'+py(pr(S))+'" r="6" class="pt2"/>'
+        +'<text x="'+x0+'" y="178" class="lbl">$20</text><text x="'+(x0+W)+'" y="178" class="lbl" text-anchor="end">$80 stock</text>';
+      svg.innerHTML=h;
+      var v=pr(S);
+      root.querySelector("#yt").innerHTML='<span><b>'+U.money(v)+'</b>profit / share</span><span><b>'+U.money(v*100)+'</b>per contract</span><span><b>'+U.money(be)+'</b>break-even</span>';
+    }
+    Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.addEventListener("click",function(){mode=b.dataset.m;draw()})});
+    bind(root,["ys","yk","yp"],draw);
+  },
+  leverage:function(root){
+    root.innerHTML='<div class="trio" id="vgt"></div><div class="bars" id="vgb"></div>'+slider("vm","Stock move by expiry:",-30,30,1,10,"%")+'<p class="muted small">$1,000 each. Stock $100; $100-strike calls at $4 cover 250 shares.</p>';
+    bind(root,["vm"],function(){
+      var m=val(root,"vm"),S=100*(1+m/100),sh=1000*(1+m/100),op=250*Math.max(S-100,0),top=Math.max(sh,op,1000);
+      root.querySelector("#vgt").innerHTML='<span><b>'+U.money(Math.round(S*100)/100)+'</b>stock price</span><span><b>'+U.signed(m)+'</b>shares</span><span><b>'+U.signed(Math.round(op/10-100))+'</b>calls</span>';
+      root.querySelector("#vgb").innerHTML='<div class="barrow"><span>Shares</span><i style="width:'+(sh/top*100)+'%"></i><b>$'+U.fmt(sh,0)+'</b></div><div class="barrow'+(op<1000?' loss':'')+'"><span>Calls</span><i style="width:'+(op/top*100)+'%"></i><b>$'+U.fmt(op,0)+'</b></div>';
+    });
+  },
   bondprice:function(root){
     root.innerHTML='<div class="trio" id="bpt"></div><svg class="chart" viewBox="0 0 320 180" id="bpc" role="img" aria-label="Bond price against market yield"></svg>'+slider("bc","Coupon:",1,8,0.5,5,"%")+slider("by","Market yield:",1,10,0.25,4,"%")+slider("bn","Years to maturity:",1,30,1,5);
     var svg=root.querySelector("#bpc"),W=270,H=140,x0=44,y0=160;
