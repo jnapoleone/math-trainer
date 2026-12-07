@@ -415,6 +415,59 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  slope:function(root){
+    root.innerHTML='<p class="wtxt eq" id="se"></p><svg class="chart" viewBox="0 0 320 220" id="sg" role="img" aria-label="A line with adjustable slope and intercept"></svg>'+slider("sm","Slope m:",-3,3,0.5,1.5,"")+slider("sb","Start b:",-4,8,1,2,"");
+    var svg=root.querySelector("#sg"),X0=0,X1=8,Y0=-8,Y1=16,L=30,T=10,W=280,H=190;
+    function px(x){return L+W*(x-X0)/(X1-X0)}function py(y){return T+H*(Y1-y)/(Y1-Y0)}
+    bind(root,["sm","sb"],function(){
+      var m=val(root,"sm"),b=val(root,"sb"),h="";
+      for(var x=X0;x<=X1;x++)h+='<line x1="'+px(x)+'" x2="'+px(x)+'" y1="'+py(Y1)+'" y2="'+py(Y0)+'" class="gridl"/>';
+      for(var y=Y0;y<=Y1;y+=4)h+='<line x1="'+px(X0)+'" x2="'+px(X1)+'" y1="'+py(y)+'" y2="'+py(y)+'" class="gridl"/><text x="'+(L-4)+'" y="'+(py(y)+4)+'" class="lbl" text-anchor="end">'+y+'</text>';
+      h+='<line x1="'+px(X0)+'" x2="'+px(X1)+'" y1="'+py(0)+'" y2="'+py(0)+'" class="axis"/><line x1="'+px(0)+'" x2="'+px(0)+'" y1="'+py(Y1)+'" y2="'+py(Y0)+'" class="axis"/>';
+      h+='<polyline class="l1" points="'+poly([[px(X0),py(m*X0+b)],[px(X1),py(m*X1+b)]])+'"/>';
+      var a=4,ya=m*a+b;
+      h+='<polyline class="tri" points="'+poly([[px(a),py(ya)],[px(a+1),py(ya)],[px(a+1),py(ya+m)]])+'"/>'
+        +'<text x="'+((px(a)+px(a+1))/2)+'" y="'+(py(ya)+(m>=0?14:-6))+'" class="lbl" text-anchor="middle">run 1</text>'
+        +'<text x="'+(px(a+1)+4)+'" y="'+((py(ya)+py(ya+m))/2+4)+'" class="lbl">rise '+U.fmt(m,1)+'</text>'
+        +'<circle cx="'+px(0)+'" cy="'+py(b)+'" r="5" class="pt2"/>';
+      svg.innerHTML=h;
+      root.querySelector("#se").innerHTML='y = <b>'+U.fmt(m,1)+'</b>x '+(b<0?'− <b>'+(-b):'+ <b>'+b)+'</b>'+(m===0?' · flat: no change':m>0?' · up '+U.fmt(m,1)+' per step':' · down '+U.fmt(-m,1)+' per step');
+    });
+  },
+  race:function(root){
+    root.innerHTML='<div class="trio" id="rt"></div><svg class="chart" viewBox="0 0 320 190" id="rc" role="img" aria-label="Linear versus exponential growth"></svg><div class="legend"><span class="k2">Adds a fixed amount</span><span class="k1">Grows by a percent</span></div>'
+      +slider("ra","Linear adds:",50,400,25,150," a year")+slider("rr","Exponential grows:",1,15,1,6,"% a year");
+    var svg=root.querySelector("#rc"),Y=40,P=1000,W=290,H=160,x0=24,y0=176;
+    bind(root,["ra","rr"],function(){
+      var add=val(root,"ra"),r=val(root,"rr")/100,lin=[],ex=[],cross=null;
+      root.querySelector("#rav").textContent=U.money(add);
+      for(var i=0;i<=Y;i++){lin.push(P+add*i);ex.push(P*Math.pow(1+r,i));if(cross===null&&i>0&&ex[i]>lin[i])cross=i}
+      var top=Math.max(lin[Y],ex[Y]);function px(i){return x0+W*i/Y}function py(v){return y0-H*v/top}
+      var h='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>'
+        +'<polyline class="l2" points="'+poly(lin.map(function(v,i){return[px(i),py(v)]}))+'"/><polyline class="l1" points="'+poly(ex.map(function(v,i){return[px(i),py(v)]}))+'"/>';
+      if(cross!==null)h+='<line x1="'+px(cross)+'" x2="'+px(cross)+'" y1="'+py(ex[cross])+'" y2="'+y0+'" class="base"/><circle cx="'+px(cross)+'" cy="'+py(ex[cross])+'" r="5" class="pt"/>';
+      h+='<text x="'+x0+'" y="188" class="lbl">0</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">40 yrs</text>';
+      svg.innerHTML=h;
+      root.querySelector("#rt").innerHTML='<span><b>'+U.money(Math.round(lin[Y]))+'</b>linear, 40 yrs</span><span><b>'+U.money(Math.round(ex[Y]))+'</b>exponential</span><span><b>'+(cross===null?"after 40":"year "+cross)+'</b>it pulls ahead</span>';
+    });
+  },
+  drawdown:function(root){
+    var S=[100,104,110,108,115,121,118,125,132,128,120,112,105,98,102,110,116,121,127,135,140,138,145,150,142,130,124,131,139,148,155,160,158,165,172,168,175,182,178,186];
+    root.innerHTML='<div class="trio" id="dt2"></div><svg class="chart" viewBox="0 0 320 190" id="dc2" role="img" aria-label="A price chart with its running peak"></svg><div class="legend"><span class="k1">Price</span><span class="k2">Highest so far</span></div>'+slider("dd","Month:",1,S.length,1,14,"");
+    var svg=root.querySelector("#dc2"),W=290,H=160,x0=24,y0=176,lo=80,hi=190,N=S.length-1;
+    function px(i){return x0+W*i/N}function py(v){return y0-H*(v-lo)/(hi-lo)}
+    bind(root,["dd"],function(){
+      var k=val(root,"dd")-1,peak=0,pk=[];
+      S.forEach(function(v){peak=Math.max(peak,v);pk.push(peak)});
+      var dd=(pk[k]-S[k])/pk[k]*100,avg=(S[k]-S[0])/(k||1),cagr=k?(Math.pow(S[k]/S[0],12/k)-1)*100:0;
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/>'
+        +'<polyline class="l2" points="'+poly(pk.map(function(v,i){return[px(i),py(v)]}))+'"/><polyline class="l1" points="'+poly(S.map(function(v,i){return[px(i),py(v)]}))+'"/>'
+        +(dd>0?'<line x1="'+px(k)+'" x2="'+px(k)+'" y1="'+py(pk[k])+'" y2="'+py(S[k])+'" class="ddl"/>':"")
+        +'<circle cx="'+px(k)+'" cy="'+py(S[k])+'" r="5" class="pt"/>'
+        +'<text x="'+x0+'" y="188" class="lbl">month 1</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">month '+S.length+'</text>';
+      root.querySelector("#dt2").innerHTML='<span><b>$'+S[k]+'</b>price</span><span><b>'+(dd>0?"−"+U.fmt(dd,1)+"%":"0%")+'</b>drawdown</span><span><b>'+(k?(avg<0?"−$":"+$")+U.fmt(Math.abs(avg),1):"—")+'</b>avg per month</span>';
+    });
+  },
   savings:function(root){
     root.innerHTML='<div class="trio" id="st"></div><svg class="chart" viewBox="0 0 320 190" id="sc" role="img" aria-label="Deposits and growth over time"></svg><div class="legend"><span class="k1">Growth</span><span class="k2">Your deposits</span></div>'
       +slider("sd","Each year:",500,10000,500,1000,"")+slider("sr","Return:",0,12,1,7,"%")+slider("sy","Years:",1,40,1,30);
