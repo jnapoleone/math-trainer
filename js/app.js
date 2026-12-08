@@ -420,6 +420,20 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  gordon:function(root){
+    root.innerHTML='<div class="trio" id="gdt"></div><svg class="chart" viewBox="0 0 320 180" id="gdc" role="img" aria-label="Share value against dividend growth"></svg>'+slider("gdd","Next dividend ($):",0.5,5,0.02,2.08)+slider("gdr","Required return:",4,14,0.5,8,"%")+slider("gdg","Dividend growth:",0,7,0.25,4,"%");
+    var svg=root.querySelector("#gdc"),W=260,H=140,x0=48,y0=150;
+    bind(root,["gdd","gdr","gdg"],function(){
+      var d=val(root,"gdd"),r=val(root,"gdr")/100,g=val(root,"gdg")/100,ok=r-g>0.0049,v=ok?d/(r-g):Infinity,top=Math.max(150,Math.min(400,ok?v*1.3:400)),pts=[];
+      function px(x){return x0+W*x/0.07}function py(p){return y0-H*Math.min(p,top)/top}
+      for(var x=0;x<=0.07001;x+=0.0025){if(r-x>0.0049)pts.push([px(x),py(d/(r-x))])}
+      svg.innerHTML='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+y0+'" y2="'+y0+'" class="axis"/><text x="'+(x0-4)+'" y="'+(y0-H+4)+'" class="lbl" text-anchor="end">$'+Math.round(top)+'</text><text x="'+(x0-4)+'" y="'+(y0+4)+'" class="lbl" text-anchor="end">$0</text>'
+        +(r<=0.07?'<line x1="'+px(r)+'" x2="'+px(r)+'" y1="'+(y0-H)+'" y2="'+y0+'" class="base"/><text x="'+px(r)+'" y="'+(y0-H-4)+'" class="lbl" text-anchor="middle">g = r</text>':'')
+        +'<polyline class="l1" points="'+poly(pts)+'"/>'+(ok&&v<=top?'<circle cx="'+px(g)+'" cy="'+py(v)+'" r="6" class="pt2"/>':'')
+        +'<text x="'+x0+'" y="168" class="lbl">0% growth</text><text x="'+(x0+W)+'" y="168" class="lbl" text-anchor="end">7%</text>';
+      root.querySelector("#gdt").innerHTML='<span><b>'+(ok?U.money(Math.round(v*100)/100):"∞")+'</b>value</span><span><b>'+U.fmt((r-g)*100,2)+'%</b>r − g</span><span><b>'+(ok?U.fmt(d/v*100,2)+"%":"–")+'</b>dividend yield</span>';
+    });
+  },
   compfreq:function(root){
     var F=[[1,"yearly"],[2,"twice a year"],[4,"quarterly"],[12,"monthly"],[52,"weekly"],[365,"daily"],[0,"continuously"]];
     root.innerHTML='<div class="trio" id="cft"></div><div id="cff"></div>'+slider("cfr","Stated rate:",1,30,1,12,"%")+slider("cfn","Compounding:",0,6,1,3)+'<p class="muted small" id="cfl"></p>';

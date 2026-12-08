@@ -1847,6 +1847,108 @@ var SKILLS={
       hints:[[r2(c[0]+c[1]),"Add the log returns, not the percents: "+l1+" + "+l2+"."]],why:l1+" + "+l2+" = "+a+(a===0?": zero, so you're back where you started.":a<0?": negative, so you lost money overall, even though the percents "+(c[0]+c[1]===0?"cancel":"look fine")+".":": positive, so you're ahead."),
       fig:{k:"numline",lo:-0.8,hi:0.8,ticks:[-0.8,-0.4,0,0.4,0.8],m:[[0,"start"]],jumps:[[0,l1,"year 1"],[l1,a,"year 2"]]}};
   }
+]},
+"val-perp":{name:"Value from dividends",gens:[
+  function(){
+    var D=pick([1,1.5,2,2.5,3,4,5]),r=pick([4,5,6,8,10]),a=r2(D/(r/100));
+    return{t:"num",q:"A share pays "+money(D)+" a year forever, never growing. You want a "+r+"% return. What's it worth?",a:a,pre:"$",
+      fig:{k:"flows",v:[0,D,D,D,D,D],l:["Now","Yr 1","Yr 2","Yr 3","…","forever"],u:"$"},
+      hints:[[r2(D*r/100),"Divide by the rate, don't multiply: "+D+" ÷ "+r/100+"."],[r2(D/r),"Use the rate as a decimal: "+r/100+"."]],why:D+" ÷ "+r/100+" = "+money(a)+" (a perpetuity, Unit 9)"};
+  },
+  function(){
+    var D=pick([2,3,4]),r=pick([5,8,10]),P=r2(D/(r/100)),k=pick([[r+2,"higher"],[r-2,"lower"]]),a=r2(D/(k[0]/100));
+    return{t:"num",q:"A "+money(D)+" forever-dividend is worth "+money(P)+" at "+r+"%. What's it worth if you demand "+k[0]+"% instead?",a:a,pre:"$",
+      fig:{k:"chain",nodes:[money(D)+" a year","?"],ops:["÷ "+k[0]+"%"]},
+      hints:[[P,"The price changes: "+D+" ÷ "+k[0]/100+"."],[r2(P*(1+(k[0]-r)/100)),"Recompute: "+D+" ÷ "+k[0]/100+"."]],why:D+" ÷ "+k[0]/100+" = "+money(a)+": a "+k[1]+" required return means a "+(k[1]==="higher"?"lower":"higher")+" price."};
+  },
+  function(){
+    return choice("What ultimately gives a share its value?","The cash it will pay its owners in the future, in today's dollars",
+      [["What the last buyer paid","That's the price, which can drift far from value."],["The company's revenue this year","Revenue isn't profit, and one year isn't the whole future."],["How many shares exist","Splitting a pizza into more slices doesn't make more pizza."]],
+      "Value = present value of future cash to owners. Price is just what someone pays today.");
+  }
+]},
+
+"val-gordon":{name:"Growing dividends",gens:[
+  function(){
+    var D=pick([1,2,2.5,3,4]),g=pick([2,3,4,5]),r=g+pick([3,4,5,6]),D1=r2(D*(1+g/100)),a=r2(D1/((r-g)/100));
+    return{t:"num",q:"A share just paid "+money(D)+". Dividends grow "+g+"% a year, and you want "+r+"%. Next year's dividend is "+money(D1)+". What's it worth? (Price = next dividend ÷ (r − g))",a:a,pre:"$",tol:0.05,
+      fig:{k:"flows",v:[0,D1,r2(D1*(1+g/100)),r2(D1*Math.pow(1+g/100,2)),r2(D1*Math.pow(1+g/100,3))],l:["Now","Yr 1","Yr 2","Yr 3","…"],u:"$"},
+      hints:[[r2(D1/(r/100)),"Subtract the growth rate: divide by "+r+"% − "+g+"% = "+(r-g)+"%."],[r2(D/((r-g)/100)),"Use next year's dividend, "+money(D1)+", not the one just paid."],[r2(D1/((r+g)/100)),"It's r − g, not r + g."]],
+      why:fmt(D1)+" ÷ "+(r-g)/100+" = "+money(a)};
+  },
+  function(){
+    var D=pick([0.5,1,1.5,2]),g=pick([2,3,4,5,6]),a=r2(D*(1+g/100));
+    return{t:"num",q:"A company just paid "+money(D)+" a share and grows its dividend "+g+"% a year. What will next year's dividend be?",a:a,pre:"$",tol:0.005,
+      fig:{k:"chain",nodes:[money(D),"?"],ops:["+ "+g+"%"]},
+      hints:[[r2(D*g/100),"That's only the increase. Add it to "+money(D)+"."]],why:D+" × "+(1+g/100)+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[2,8,4,52,7,69.33],[2,8,4,52,9,41.6],[1,10,6,26.5,9,35.33],[3,9,5,78.75,10,63]]);
+    return{t:"num",q:"Next year's dividend is "+money(c[0]*(1+c[2]/100))+", growing "+c[2]+"%. At "+c[1]+"%, the share is worth "+money(c[3])+". What's it worth at "+c[4]+"%?",a:c[5],pre:"$",tol:0.05,
+      fig:{k:"chain",nodes:[money(r2(c[0]*(1+c[2]/100))),"?"],ops:["÷ ("+c[4]+"% − "+c[2]+"%)"]},
+      hints:[[c[3],"The gap r − g changed, so the price does too."]],why:fmt(r2(c[0]*(1+c[2]/100)))+" ÷ "+(c[4]-c[2])/100+" = "+money(c[5])+". Small changes in r − g swing the price a lot."};
+  }
+]},
+
+"val-return":{name:"Required and implied return",gens:[
+  function(){
+    var rf=pick([2,3,3.5,4]),b=pick([0.5,0.8,1,1.2,1.5,2]),e=pick([4,5,6]),a=r2(rf+b*e);
+    return{t:"num",q:"Safe bonds yield "+rf+"%. Stocks are expected to beat them by "+e+" points, and this stock's beta (how much it swings with the market) is "+b+". What return should you require? (r = safe rate + beta × premium)",a:a,post:"%",tol:0.01,
+      fig:{k:"split",parts:[["Safe rate",rf,"fmuted"],["Risk premium ("+b+" × "+e+")",r2(b*e),"fc2"]],u:"%",nopct:true,total:"Required return"},
+      hints:[[r2(rf+e),"Scale the premium by beta: "+b+" × "+e+"."],[r2(b*(rf+e)),"Only the premium is scaled by beta. Add the safe rate on its own."]],why:rf+" + "+b+" × "+e+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var P=pick([20,25,40,50,80,100]),y=pick([2,2.5,3,4,5]),g=pick([3,4,5,6]),D1=r2(P*y/100),a=r2(y+g);
+    return{t:"num",q:"A stock costs "+money(P)+", will pay "+money(D1)+" next year, and dividends grow "+g+"% a year. What return does that imply? (r = dividend yield + growth)",a:a,post:"%",tol:0.01,
+      fig:{k:"split",parts:[["Dividend yield",y,"fc1"],["Growth",g,"fc2"]],u:"%",nopct:true,total:"Implied return",note:"Yield = "+money(D1)+" ÷ "+money(P)},
+      hints:[[y,"Add the growth: you earn the yield plus the dividend's growth."],[g,"Add the dividend yield: "+fmt(D1)+" ÷ "+fmt(P)+"."]].filter(function(h){return h[0]!==a}),why:fmt(D1)+" ÷ "+fmt(P)+" = "+fmt(y)+"% yield + "+g+"% growth = "+fmt(a)+"%"};
+  },
+  function(){
+    return choice("Two stocks pay the same dividends. One is much riskier. Which should cost less today?","The riskier one",
+      [["The safer one","Investors demand a higher return for risk, so they pay less for the same cash."],["They cost the same","Same cash, more risk, higher required return, lower price."]],
+      "Higher risk → higher required return → lower present value.");
+  }
+]},
+
+"val-dcf":{name:"Discounted cash flow",gens:[
+  function(){
+    var F=pick([50,100,120,200]),r=pick([8,9,10,12]),g=pick([2,3]),a=r2(F*(1+g/100)/((r-g)/100));
+    return{t:"num",q:"From year 5 on, free cash flow ("+money(F)+"M in year 5) grows "+g+"% a year forever. At "+r+"%, what's the terminal value at year 5, in $ millions? (Next year's cash ÷ (r − g))",a:a,pre:"$",post:"M",tol:0.5,
+      fig:{k:"chain",nodes:["$"+F+"M","$"+r2(F*(1+g/100))+"M","?"],ops:["× "+(1+g/100),"÷ "+(r-g)+"%"]},
+      hints:[[r2(F/((r-g)/100)),"Use year 6's cash: "+F+" × "+(1+g/100)+"."],[r2(F*(1+g/100)/(r/100)),"Divide by r − g = "+(r-g)+"%."]],why:fmt(r2(F*(1+g/100)))+" ÷ "+(r-g)/100+" = $"+fmt(a)+"M"};
+  },
+  function(){
+    var E=pick([800,1000,1500,2000]),D=pick([100,200,300]),C=pick([50,100]),S=pick([20,25,40,50]),a=r2((E-D+C)/S);
+    return{t:"num",q:"A DCF values the whole business (enterprise value) at $"+fmt(E)+"M. It has $"+D+"M of debt, $"+C+"M of cash and "+S+"M shares. What's one share worth?",a:a,pre:"$",tol:0.01,
+      fig:{k:"wf",items:[["Business",E],["Debt",-D],["Cash",C]],total:"For owners",u:"$",dp:0,ask:true},
+      hints:[[r2(E/S),"Lenders get paid first: subtract the debt, add the cash."],[r2((E+D-C)/S),"Debt is owed, so subtract it; cash belongs to owners, so add it."]],why:"("+fmt(E)+" − "+D+" + "+C+") ÷ "+S+" = "+money(a)};
+  },
+  function(){
+    var T=pick([60,70,75,80,85]);
+    return choice("In a DCF, the terminal value is "+T+"% of the total. What does that tell you?","Most of the value rests on guesses about the far future",
+      [["The forecast is very precise","The far future is the hardest part to forecast."],["The company is overvalued","It says where the value comes from, not whether the price is right."]],
+      "Small changes in long-run growth or the discount rate move a DCF a lot. Test a range of assumptions.");
+  }
+]},
+
+"val-mult":{name:"Multiples and margin of safety",gens:[
+  function(){
+    var e=pick([1.5,2,2.1,3,4,5]),pe=pick([10,12,15,18,20,25]),a=r2(e*pe);
+    return{t:"num",q:"Similar companies trade at a P/E of "+pe+". This one earns "+money(e)+" a share. What price does that suggest?",a:a,pre:"$",tol:0.01,
+      fig:{k:"chain",nodes:[money(e)+" EPS","?"],ops:["× P/E "+pe]},
+      hints:[[r2(pe/e),"Price = P/E × EPS: multiply."]],why:pe+" × "+fmt(e)+" = "+money(a)};
+  },
+  function(){
+    var V=pick([40,50,60,80,100]),m=pick([10,20,25,30,40]),P=r2(V*(1-m/100));
+    return{t:"num",q:"You estimate a share is worth "+money(V)+". It trades at "+money(P)+". What's your margin of safety (discount ÷ your estimate)?",a:m,post:"%",tol:0.01,
+      fig:{k:"bars",items:[["Your estimate",V],["Price",P,"fc2"]],u:"$",lw:100},
+      hints:[[r2((V-P)/P*100),"Divide by your estimate, "+money(V)+", not by the price."],[r2(V-P),"That's the gap in dollars. As a percent of "+money(V)+"?"]],why:"("+fmt(V)+" − "+fmt(P)+") ÷ "+fmt(V)+" = "+m+"%"};
+  },
+  function(){
+    return choice("Why do value investors want a margin of safety?","Because their estimate of value could be wrong",
+      [["Because prices always rise eventually","They don't, and that's not the point."],["To pay less tax","A margin of safety is about estimation error, not tax."]],
+      "Valuations rest on guesses. Buying well below your estimate leaves room for being wrong.");
+  }
 ]}
 
 };
@@ -2777,6 +2879,55 @@ var UNITS=[
   {t:"num",q:"At 7% compounded continuously, how many years to double? (ln 2 ≈ 0.6931)",a:9.9,tol:0.02,hints:[[10.29,"That's the Rule of 72. Use 0.6931 ÷ 0.07."]],why:"0.6931 ÷ 0.07 ≈ 9.9 years"},
   {t:"read",html:"<p><b>Log returns</b>: ln(1 + return). Unlike percents, they <b>add</b> across years, which is why quants use them.</p><p class='ex'>+50% then −50%: ln 1.5 + ln 0.5 = 0.405 − 0.693 = −0.288<br>e<sup>−0.288</sup> = 0.75 → down 25% (Unit 1)</p>",
     fig:{k:"numline",lo:-0.8,hi:0.8,ticks:[-0.8,-0.4,0,0.4,0.8],m:[[0,"start"],[-0.29,"end","fdot2"]],jumps:[[0,0.41,"+50%"],[0.41,-0.29,"−50%"]]},code:"const total = returns.map(r => Math.log(1 + r)).reduce((a, b) => a + b, 0);\nconst growth = Math.exp(total) - 1;"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"val",title:"Valuing a stock",blurb:"A share is worth the cash it will pay you: dividend models, required returns, DCF, multiples and a margin of safety.",lessons:[
+
+{id:"val-1",title:"What a share is worth",skill:"val-perp",steps:[
+  {t:"read",html:"<p>A share's <b>value</b> is the present value (Unit 9) of all the cash it will pay its owners. Its <b>price</b> is just what someone pays today. Investing is betting the two differ.</p><p>Simplest case: a dividend that never changes, forever. That's a perpetuity:</p><p><span class='f'>value = dividend ÷ required return</span></p>",
+    fig:{k:"flows",v:[0,3,3,3,3,3],l:["Now","Yr 1","Yr 2","Yr 3","…","forever"],u:"$",note:"$3 a year forever at 6% → $50"},code:"const value = dividend / requiredReturn; // 3 / 0.06 = 50"},
+  {t:"num",q:"A preferred share pays $4 a year forever. You want 8%. What's it worth?",a:50,pre:"$",hints:[[0.32,"Divide by the rate: 4 ÷ 0.08."],[0.5,"Use 8% as 0.08."]],why:"4 ÷ 0.08 = $50"},
+  {t:"choice",q:"Same share, but you now demand 10%. Its value:",opts:["Falls to $40","Rises to $62.50","Stays $50"],a:0,fb:{1:"A higher required return means paying less for the same cash.",2:"The rate you discount at changes the value."},why:"4 ÷ 0.10 = $40. Higher required return, lower price, just like bonds (Unit 11)."},
+  {t:"gen",n:3}
+]},
+
+{id:"val-2",title:"Growing dividends",skill:"val-gordon",steps:[
+  {t:"read",html:"<p>Most companies raise dividends over time. If a dividend grows at a steady g forever, the geometric series (Unit 5) sums to the <b>dividend growth model</b>:</p><p><span class='f'>value = next year's dividend ÷ (r − g)</span></p><p class='ex'>Just paid $2, growing 4%, you want 8%<br>Next dividend $2.08 ÷ (0.08 − 0.04) = $52</p>",
+    fig:{k:"flows",v:[0,2.08,2.16,2.25,2.34,2.43],l:["Now","Yr 1","Yr 2","Yr 3","Yr 4","Yr 5"],u:"$"},code:"const value = d0 * (1 + g) / (r - g); // needs r > g"},
+  {t:"read",html:"<p>The whole price hangs on the small gap <b>r − g</b>. Drag the sliders and watch what happens as growth gets close to your required return.</p>",widget:"gordon"},
+  {t:"num",q:"Same share: next dividend $2.08, growth 4%. What's it worth if you want 9%?",a:41.6,pre:"$",tol:0.01,hints:[[52,"The gap is now 9% − 4% = 5%."],[23.11,"Subtract growth: divide by 0.09 − 0.04."]],why:"2.08 ÷ 0.05 = $41.60. One point more on r cut the value by 20%."},
+  {t:"gen",n:3}
+]},
+
+{id:"val-3",title:"What return to demand",skill:"val-return",steps:[
+  {t:"read",html:"<p>Your required return r is what you could earn elsewhere for the same risk. A common model (CAPM):</p><p><span class='f'>r = safe rate + beta × equity premium</span></p><p><b>Beta</b> measures how much a stock swings with the market: 1 moves with it, 1.5 swings 50% more.</p><p class='ex'>Safe 3% + 1.2 × 5% = 9%</p>",
+    fig:{k:"split",parts:[["Safe rate",3,"fmuted"],["Risk premium (1.2 × 5)",6,"fc2"]],u:"%",nopct:true,total:"Required return"},code:"const r = riskFree + beta * equityPremium;"},
+  {t:"num",q:"Safe bonds pay 4%. The equity premium is 5%. A steady utility has a beta of 0.6. What return should you require?",a:7,post:"%",hints:[[9,"Scale the premium by beta: 0.6 × 5."],[5.4,"Add the 4% safe rate."]],why:"4 + 0.6 × 5 = 7%"},
+  {t:"read",html:"<p>Run the growth model backwards and the price tells you what return the market expects:</p><p><span class='f'>implied return = dividend yield + growth</span></p><p class='ex'>Price $50, next dividend $2 (4% yield), growth 5% → about 9% a year</p>",
+    fig:{k:"split",parts:[["Dividend yield",4,"fc1"],["Growth",5,"fc2"]],u:"%",nopct:true,total:"Implied return"},code:"const impliedR = nextDividend / price + g;"},
+  {t:"gen",n:3}
+]},
+
+{id:"val-4",title:"Discounted cash flow",skill:"val-dcf",steps:[
+  {t:"read",html:"<p>Many companies pay small or no dividends. A <b>DCF</b> values the whole business from its <b>free cash flow</b> (Unit 16):</p><p>1. Forecast a few years of free cash flow and discount each one.<br>2. Add a <b>terminal value</b> for everything after, using the growth model.<br>3. Subtract debt, add cash, divide by shares.</p>",
+    fig:{k:"flows",v:[0,100,110,121,1780],l:["Now","Yr 1","Yr 2","Yr 3","after"],u:"$",dp:0,note:"Free cash flow, $M. 'after': the terminal value at year 3"},code:"const tv = fcf[n - 1] * (1 + g) / (r - g);\nconst ev = fcf.reduce((s, c, t) => s + c / (1 + r) ** (t + 1), 0) + tv / (1 + r) ** n;"},
+  {t:"read",html:"<p>At 10% (factors 0.909, 0.826, 0.751) and 3% growth after year 3:</p>",
+    fig:{k:"table",title:"DCF ($M)",rows:[["PV of years 1–3",272.63],["Terminal value: 121 × 1.03 ÷ 0.07",1780.43,"sub"],["PV of terminal value (× 0.751)",1337.1],["Enterprise value",1609.73,"total"],["− Debt",-300,"sub neg"],["+ Cash",100,"sub"],["Value for owners",1409.73,"total hl"]],u:"$",dp:2}},
+  {t:"num",q:"That's $1,409.73M for owners, and there are 50M shares. What's one share worth?",a:28.19,pre:"$",tol:0.01,hints:[[32.19,"Use the value for owners, after debt and cash, not the enterprise value."]],why:"1,409.73 ÷ 50 ≈ $28.19"},
+  {t:"read",html:"<p>Notice where the value came from: the terminal value is <b>83%</b> of it. A DCF mostly rests on what you assume about the long run, so always try a range of growth and discount rates.</p>",
+    fig:{k:"split",parts:[["Years 1–3",272.63,"fc1"],["Terminal value",1337.1,"fc2"]],u:"$",dp:0,total:"Enterprise value"}},
+  {t:"gen",n:3}
+]},
+
+{id:"val-5",title:"Multiples and a margin of safety",skill:"val-mult",steps:[
+  {t:"read",html:"<p>The quick way: value a company like its peers using a <b>multiple</b> (Unit 16).</p><p><span class='f'>price ≈ peer P/E × EPS</span></p><p class='ex'>EPS $2.10, similar companies at P/E 18 → about $37.80</p><p>It's fast, but if the whole sector is overpriced, so is your estimate.</p>",
+    fig:{k:"chain",nodes:["$2.10 EPS","$37.80"],ops:["× P/E 18"]},code:"const estimate = peerPE * eps;"},
+  {t:"read",html:"<p>Every method rests on guesses. Value investors buy only when the price is well below their estimate, a <b>margin of safety</b>:</p><p><span class='f'>margin = (value − price) ÷ value</span></p>",
+    fig:{k:"bars",items:[["Your estimate",40],["Price",30,"fc2"]],u:"$",lw:100,note:"Margin of safety: $10 ÷ $40 = 25%"}},
+  {t:"num",q:"You estimate a share at $80. It trades at $60. What's your margin of safety?",a:25,post:"%",hints:[[33.33,"Divide by your estimate ($80), not the price."],[20,"That's the dollar gap. As a percent of $80?"]],why:"(80 − 60) ÷ 80 = 25%"},
+  {t:"read",html:"<p>That's how the units fit together: <b>percentages</b> and <b>compounding</b> to grow cash, <b>series</b> to sum it, <b>present value</b> to bring it back, <b>statements</b> to find it, and <b>probability</b> to remember you might be wrong.</p>"},
   {t:"gen",n:3}
 ]}
 
