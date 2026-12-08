@@ -415,6 +415,30 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  fees:function(root){
+    root.innerHTML='<div class="trio" id="ft"></div><svg class="chart" viewBox="0 0 320 190" id="fc" role="img" aria-label="Growth with and without a fund fee"></svg><div class="legend"><span class="k1">No fee</span><span class="k2">With the fee</span></div>'
+      +slider("fm","MER:",0,2.5,0.05,2,"%")+slider("fr","Return before fees:",3,10,0.5,6,"%")+slider("fy","Years:",5,40,1,30);
+    var svg=root.querySelector("#fc"),W=270,H=160,x0=44,y0=176;
+    bind(root,["fm","fr","fy"],function(){
+      var m=val(root,"fm")/100,r=val(root,"fr")/100,n=val(root,"fy"),A=[],B=[];
+      for(var i=0;i<=n;i++){A.push(10000*Math.pow(1+r,i));B.push(10000*Math.pow(1+r-m,i))}
+      var top=A[n];function px(i){return x0+W*i/n}function py(v){return y0-H*v/top}
+      svg.innerHTML='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" class="axis"/><line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+py(top)+'" y2="'+py(top)+'" class="base"/><text x="'+(x0-4)+'" y="'+(py(top)+4)+'" class="lbl" text-anchor="end">$'+U.fmt(top/1000,0)+'k</text>'
+        +'<polyline class="l2" points="'+poly(B.map(function(v,i){return[px(i),py(v)]}))+'"/><polyline class="l1" points="'+poly(A.map(function(v,i){return[px(i),py(v)]}))+'"/>'
+        +'<text x="'+x0+'" y="188" class="lbl">$10,000</text><text x="'+(x0+W)+'" y="188" class="lbl" text-anchor="end">'+n+' yrs</text>';
+      root.querySelector("#ft").innerHTML='<span><b>'+U.money(Math.round(A[n]))+'</b>no fee</span><span><b>'+U.money(Math.round(B[n]))+'</b>with the fee</span><span><b>'+U.fmt((1-B[n]/A[n])*100,0)+'%</b>lost to fees</span>';
+    });
+  },
+  dca:function(root){
+    root.innerHTML='<div class="trio" id="dt"></div><div class="bars" id="db"></div>'+slider("dl","Lowest price ($):",5,20,1,10)+'<p class="muted small">$300 a month for 4 months. The price starts at $20, dips, then partly recovers.</p>';
+    bind(root,["dl"],function(){
+      var L=val(root,"dl"),P=[20,(20+L)/2,L,(20+L)/2],u=0,mx=0,h="";
+      P.forEach(function(p){u+=300/p;mx=Math.max(mx,300/p)});
+      P.forEach(function(p,i){h+='<div class="barrow"><span>Month '+(i+1)+' · $'+U.fmt(p,1)+'</span><i style="width:'+(300/p/mx*100)+'%"></i><b>'+U.fmt(300/p,1)+'</b></div>'});
+      root.querySelector("#db").innerHTML=h;
+      root.querySelector("#dt").innerHTML='<span><b>'+U.fmt(u,1)+'</b>units bought</span><span><b>'+U.money(Math.round(1200/u*100)/100)+'</b>average cost</span><span><b>'+U.money(Math.round((P[0]+P[1]+P[2]+P[3])/4*100)/100)+'</b>average price</span>';
+    });
+  },
   payoff:function(root){
     var mode="call";
     root.innerHTML='<div class="seg two" role="radiogroup"><button role="radio" data-m="call">Call</button><button role="radio" data-m="put">Put</button></div><div class="trio" id="yt"></div><svg class="chart" viewBox="0 0 320 180" id="yc" role="img" aria-label="Option profit at expiry against the stock price"></svg>'
