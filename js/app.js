@@ -164,6 +164,11 @@ function quit(){
 }
 
 /* ---------- the player ---------- */
+/* a step's static figure (js/figs.js). A broken figure is skipped rather than blocking the lesson. */
+function figBlock(f){
+  if(!f||!MT.fig)return "";
+  try{return '<figure class="figbox">'+MT.fig(f)+(f.note?'<figcaption>'+f.note+'</figcaption>':'')+'</figure>'}catch(e){return ""}
+}
 var cur=null; /* {s, phase:"ask"|"right"|"wrong"|"shown", tries, input, sel, wrongSel:{}} */
 function step(){
   view="player";
@@ -174,9 +179,9 @@ function step(){
     +'<button class="icon codebtn" data-act="code" aria-pressed="'+(prefs.code?"true":"false")+'" aria-label="Show code">&lt;/&gt;</button></header>';
   h+='<main class="stage">';
   if(s.t==="read"){
-    h+='<div class="read">'+s.html+'</div>'+(s.widget?'<div class="widget" id="widget"></div>':"")+codeBlock(s.code);
+    h+='<div class="read">'+s.html+'</div>'+figBlock(s.fig)+(s.widget?'<div class="widget" id="widget"></div>':"")+codeBlock(s.code);
   }else{
-    h+='<div class="q">'+s.q+'</div>'+codeBlock(s.code);
+    h+='<div class="q">'+s.q+'</div>'+figBlock(s.fig)+codeBlock(s.code);
     if(s.t==="choice"){
       h+='<div class="opts" role="radiogroup">';
       s.opts.forEach(function(o,i){h+='<button class="opt" role="radio" aria-checked="false" data-i="'+i+'">'+o+'</button>'});
@@ -415,6 +420,14 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  income:function(root){
+    root.innerHTML='<div class="trio" id="ict"></div><div id="icf"></div>'+slider("icr","Revenue ($M):",200,2000,50,1000)+slider("icc","Cost of goods:",20,80,1,60,"% of sales")+slider("ice","Operating expenses ($M):",0,800,10,250)+'<p class="muted small">Interest $10M, tax 25%.</p>';
+    bind(root,["icr","icc","ice"],function(){
+      var R=val(root,"icr"),C=R*val(root,"icc")/100,X=val(root,"ice"),pre=R-C-X-10,T=Math.max(0,pre*0.25),N=pre-T;
+      root.querySelector("#icf").innerHTML=MT.fig({k:"wf",items:[["Revenue",R],["Cost of goods",-C],["Expenses",-X],["Interest",-10],["Tax",-T]],total:"Net income",u:"$",dp:0});
+      root.querySelector("#ict").innerHTML='<span><b>'+U.fmt((R-C)/R*100,0)+'%</b>gross margin</span><span><b>'+U.fmt((R-C-X)/R*100,1)+'%</b>operating margin</span><span><b class="'+(N<0?"neg":"")+'">'+U.fmt(N/R*100,1)+'%</b>net margin</span>';
+    });
+  },
   nestegg:function(root){
     root.innerHTML='<div class="trio" id="net"></div><svg class="chart" viewBox="0 0 320 180" id="nec" role="img" aria-label="Retirement savings balance over 40 years"></svg>'+slider("nes","Spend a year ($k):",20,80,1,40)+slider("ner","Real return:",0,6,0.5,2,"%")+'<p class="muted small">Starting with $1,000,000.</p>';
     var svg=root.querySelector("#nec"),W=270,H=145,x0=44,y0=160,X=1000000;

@@ -1,10 +1,17 @@
 /* Sanity checks for lessons and problem generators: node test/content-check.js */
 require("../js/content.js");
+require("../js/figs.js");
 const {UNITS,SKILLS}=globalThis.MT;
-let errors=0;const fail=(w,m)=>{errors++;console.log("FAIL",w,m)};
+let errors=0,figs=0;const fail=(w,m)=>{errors++;console.log("FAIL",w,m)};
 function checkStep(s,where){
   const text=JSON.stringify(Object.assign({},s,{code:undefined})); /* code samples may say Infinity or NaN on purpose */
   if(/undefined|NaN|Infinity/.test(text))fail(where,"bad text: "+text.slice(0,200));
+  if(s.fig){
+    let out="";
+    try{out=globalThis.MT.fig(s.fig)}catch(e){fail(where,"figure: "+e.message)}
+    if(/undefined|NaN|Infinity/.test(out))fail(where,"bad figure: "+JSON.stringify(s.fig).slice(0,200));
+    figs++;
+  }
   if(s.t==="num"){
     if(!isFinite(s.a))fail(where,"answer not finite");
     const tol=s.tol!=null?s.tol:Math.max(0.01,Math.abs(s.a)*0.0005);
@@ -29,5 +36,5 @@ Object.keys(SKILLS).forEach(id=>{
   if(!/^[a-z0-9][a-z0-9-]{0,40}$/.test(id))fail(id,"skill id must be lowercase letters, digits, dashes");
   SKILLS[id].gens.forEach((g,gi)=>{for(let k=0;k<400;k++){checkStep(g(),id+".g"+gi);n++}});
 });
-console.log(errors?errors+" problems":"OK: "+ids.size+" units/lessons, "+n+" generated problems checked");
+console.log(errors?errors+" problems":"OK: "+ids.size+" units/lessons, "+n+" generated problems checked, "+figs+" figures rendered");
 process.exit(errors?1:0);

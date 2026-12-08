@@ -77,7 +77,7 @@ var SKILLS={
 "pct-of":{name:"Percent of a number",gens:[
   function(){
     var p=pick([5,10,15,20,25,30,40,50,60,75]),y=20*ri(1,20),a=p*y/100;
-    return{t:"num",q:"What is <b>"+p+"% of "+y+"</b>?",a:a,
+    return{fig:{k:"grid",n:p,cap:p+" of every 100"},t:"num",q:"What is <b>"+p+"% of "+y+"</b>?",a:a,
       hints:[[p*y,"Turn the percent into a decimal first: "+p+"% = "+p/100+"."],[y-a,"That's what's left after taking "+p+"% away. The question asks for the "+p+"% itself."]],
       why:p/100+" × "+y+" = "+fmt(a)};
   },
@@ -112,7 +112,7 @@ var SKILLS={
     var o,p,n,tries=0;
     do{o=pick([20,25,40,50,80,100,120,200,250,400,500,800]);p=pick([-50,-40,-25,-20,-10,-5,5,10,15,20,25,30,40,50,60,75,100,150]);n=r2(o*(1+p/100));tries++}
     while(Math.abs(n*100-Math.round(n*100))>1e-6&&tries<20);
-    return{t:"num",q:"A price goes from <b>"+money(o)+"</b> to <b>"+money(n)+"</b>. What's the percent change? (Use − for a drop.)",a:p,post:"%",
+    return{fig:{k:"bars",items:[["Before",o],["After",n,"fc2"]],u:"$"},t:"num",q:"A price goes from <b>"+money(o)+"</b> to <b>"+money(n)+"</b>. What's the percent change? (Use − for a drop.)",a:p,post:"%",
       hints:[[r2((n-o)/n*100),"You divided by the new price. Divide by where it started: "+money(o)+"."],[r2(n-o),"That's the change in dollars. Divide it by the starting price."],[-p,"Check the sign: the price went "+(p>0?"up":"down")+"."]],
       why:"("+fmt(n)+" − "+fmt(o)+") ÷ "+fmt(o)+" = "+signed(p)};
   },
@@ -134,13 +134,13 @@ var SKILLS={
   function(){
     var c=pick([[10,-10],[-10,10],[20,-20],[50,-50],[-50,50],[20,30],[10,10],[50,50],[-20,-25],[25,-20],[-40,50],[100,-50],[-30,30]]);
     var a=r2(((1+c[0]/100)*(1+c[1]/100)-1)*100);
-    return{t:"num",q:"A price changes <b>"+signed(c[0])+"</b>, then <b>"+signed(c[1])+"</b>. What's the overall percent change? (Use − for a drop.)",a:a,post:"%",
+    return{fig:{k:"chain",nodes:["start","?","?"],ops:[signed(c[0]),signed(c[1])]},t:"num",q:"A price changes <b>"+signed(c[0])+"</b>, then <b>"+signed(c[1])+"</b>. What's the overall percent change? (Use − for a drop.)",a:a,post:"%",
       hints:[[c[0]+c[1],"Percents don't add when they happen one after another. Multiply the factors: "+r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+"."]],
       why:r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+" = "+r4((1+c[0]/100)*(1+c[1]/100))+", so "+signed(a)};
   },
   function(){
     var l=pick([10,20,25,40,50,60,75,80,90]),a=r2(l/(100-l)*100);
-    return{t:"num",q:"An investment loses <b>"+l+"%</b>. What percent gain gets it back to where it started?",a:a,post:"%",tol:0.1,
+    return{fig:{k:"numline",lo:0,hi:100,ticks:[0,25,50,75,100],m:[[100,"start"],[100-l,"after the loss","fdot2"]],jumps:[[100,100-l,"−"+l+"%"],[100-l,100,"+?"]]},t:"num",q:"An investment loses <b>"+l+"%</b>. What percent gain gets it back to where it started?",a:a,post:"%",tol:0.1,
       hints:[[l,"The gain happens on a smaller amount, so it has to be bigger than "+l+"%."]],
       why:"After the loss you have "+r2(1-l/100)+" of the start. To get back you need × 1/"+r2(1-l/100)+" = × "+r2(1/(1-l/100))+", a gain of "+fmt(a,1)+"%."};
   }
@@ -316,7 +316,7 @@ var SKILLS={
   },
   function(){
     var x=ri(2,20),a=ri(2,9),b=ri(5,60),c=a*x+b;
-    return{t:"num",q:"Solve: <b>"+a+"x + "+b+" = "+c+"</b>",a:x,
+    return{fig:{k:"balance",left:a+"x + "+b,right:String(c)},t:"num",q:"Solve: <b>"+a+"x + "+b+" = "+c+"</b>",a:x,
       hints:[[r2((c+b)/a),"Undo + "+b+" by subtracting "+b+", not adding."],[r2(c/a-b),"Undo in reverse order: take away "+b+" first, then divide by "+a+"."],[c-b,"Nearly. Now undo × "+a+": divide by "+a+"."]],
       why:"("+c+" − "+b+") ÷ "+a+" = "+(c-b)+" ÷ "+a+" = "+x};
   },
@@ -769,7 +769,7 @@ var SKILLS={
 "prob-basic":{name:"Probability basics",gens:[
   function(){
     var c=pick([["rolling a 6 on one die",1,6],["rolling an even number on one die",3,6],["rolling 5 or 6 on one die",2,6],["drawing a heart from a 52-card deck",13,52],["drawing an ace from a 52-card deck",4,52],["flipping heads on a coin",1,2]]),a=r2(c[1]/c[2]*100);
-    return{t:"num",q:"What's the probability of "+c[0]+", as a percent?",a:a,post:"%",tol:0.1,
+    return{fig:{k:"dots",n:c[2],hit:c[1],cols:c[2]>10?13:c[2],cap:c[1]+" good of "+c[2]},t:"num",q:"What's the probability of "+c[0]+", as a percent?",a:a,post:"%",tol:0.1,
       hints:[[c[1],"That's the number of good outcomes. Divide by all "+c[2]+" outcomes."],[r4(c[1]/c[2]),"That's the decimal. Multiply by 100 for the percent."]],
       why:c[1]+" good out of "+c[2]+" = "+fmt(a,1)+"%"};
   },
@@ -780,7 +780,7 @@ var SKILLS={
   },
   function(){
     var p=pick([5,10,15,20,30,35,60,72,95]);
-    return{t:"num",q:"The chance of rain tomorrow is "+p+"%. What's the chance it <b>doesn't</b> rain?",a:100-p,post:"%",
+    return{fig:{k:"grid",n:p,cap:p+"% chance of rain"},t:"num",q:"The chance of rain tomorrow is "+p+"%. What's the chance it <b>doesn't</b> rain?",a:100-p,post:"%",
       hints:[[p,"That's the chance it does rain. The two add up to 100%."]],why:"100% − "+p+"% = "+(100-p)+"%"};
   }
 ]},
@@ -808,13 +808,13 @@ var SKILLS={
 "prob-ev":{name:"Expected value",gens:[
   function(){
     var cost=pick([1,2,5,10]),p=pick([[1,10],[1,20],[1,50],[1,100]]),prize=pick([5,10,20,50,100,500]),ev=r2(prize*p[0]/p[1]-cost);
-    return{t:"num",q:"A game costs "+money(cost)+" to play. You have a 1 in "+p[1]+" chance of winning "+money(prize)+". What's the expected value of playing, per game? (Use − for a loss.)",a:ev,pre:"$",
+    return{fig:{k:"tree",root:"Pay "+money(cost),b:[["1 in "+p[1],"win "+money(prize)],["otherwise","win $0"]]},t:"num",q:"A game costs "+money(cost)+" to play. You have a 1 in "+p[1]+" chance of winning "+money(prize)+". What's the expected value of playing, per game? (Use − for a loss.)",a:ev,pre:"$",
       hints:[[r2(prize*p[0]/p[1]),"That's the expected winnings. Subtract the "+money(cost)+" it costs to play."],[prize-cost,"That's if you win. You only win 1 time in "+p[1]+"."]],
       why:prize+" ÷ "+p[1]+" − "+cost+" = "+money(ev)};
   },
   function(){
     var pu=pick([50,60,70,80]),up=pick([20,30,40,50]),dn=pick([10,20,30,40]),ev=r2(pu/100*up-(1-pu/100)*dn);
-    return{t:"num",q:"A trade has a "+pu+"% chance to gain "+up+"% and a "+(100-pu)+"% chance to lose "+dn+"%. What's the expected return? (Use − if negative.)",a:ev,post:"%",tol:0.05,
+    return{fig:{k:"tree",root:"Trade",b:[[pu+"%","+"+up+"%"],[(100-pu)+"%","−"+dn+"%"]]},t:"num",q:"A trade has a "+pu+"% chance to gain "+up+"% and a "+(100-pu)+"% chance to lose "+dn+"%. What's the expected return? (Use − if negative.)",a:ev,post:"%",tol:0.05,
       hints:[[up-dn,"Weight each outcome by its chance: "+pu/100+" × "+up+" − "+r2(1-pu/100)+" × "+dn+"."],[r2(pu/100*up),"Include the losing case too: − "+r2(1-pu/100)+" × "+dn+"."]],
       why:pu/100+" × "+up+" − "+r2(1-pu/100)+" × "+dn+" = "+fmt(ev)+"%"};
   },
@@ -962,7 +962,7 @@ var SKILLS={
 "stat-div":{name:"Diversification",gens:[
   function(){
     var w=pick([20,25,40,50,60,75,80]),ra=pick([4,6,8,10,12]),rb=pick([2,3,4,5]),a=r2(w/100*ra+(1-w/100)*rb);
-    return{t:"num",q:"You put "+w+"% in stocks returning "+ra+"% and the rest in bonds returning "+rb+"%. What's the portfolio's return?",a:a,post:"%",tol:0.01,
+    return{fig:{k:"pie",parts:[["Stocks at "+ra+"%",w],["Bonds at "+rb+"%",100-w]],u:"%",center:"?"},t:"num",q:"You put "+w+"% in stocks returning "+ra+"% and the rest in bonds returning "+rb+"%. What's the portfolio's return?",a:a,post:"%",tol:0.01,
       hints:[[r2((ra+rb)/2),"That's a plain average. Weight each by how much you hold: "+w/100+" × "+ra+" + "+r2(1-w/100)+" × "+rb+"."],[ra+rb,"Weight each return by its share; don't add them."]],
       why:w/100+" × "+ra+" + "+r2(1-w/100)+" × "+rb+" = "+fmt(a)+"%"};
   },
@@ -1000,7 +1000,7 @@ var SKILLS={
   function(){
     var D={5:[0.952,0.907,0.864],8:[0.926,0.857,0.794],10:[0.909,0.826,0.751]},r=pick([5,8,10]),n=pick([2,3]),C=[];for(var i=0;i<n;i++)C.push(1000*ri(1,5));
     var a=r2(C.reduce(function(s,c,i){return s+c*D[r][i]},0));
-    return{t:"num",q:"At "+r+"%, the discount factors for years 1–"+n+" are "+D[r].slice(0,n).join(", ")+". What's the present value of receiving "+C.map(money).join(", then ")+" over the next "+n+" years?",a:a,pre:"$",tol:2,
+    return{fig:{k:"flows",v:[0].concat(C),l:["Now","Yr 1","Yr 2","Yr 3"].slice(0,n+1),u:"$",dp:0},t:"num",q:"At "+r+"%, the discount factors for years 1–"+n+" are "+D[r].slice(0,n).join(", ")+". What's the present value of receiving "+C.map(money).join(", then ")+" over the next "+n+" years?",a:a,pre:"$",tol:2,
       hints:[[C.reduce(function(s,c){return s+c},0),"That ignores the time value of money. Multiply each payment by its year's factor."],[r2(C.reduce(function(s,c){return s+c},0)*D[r][n-1]),"Each payment gets its own year's factor."]],
       why:C.map(function(c,i){return fmt(c)+" × "+D[r][i]}).join(" + ")+" = "+money(a)};
   },
@@ -1024,7 +1024,7 @@ var SKILLS={
   },
   function(){
     var D={8:[0.926,0.857,0.794],10:[0.909,0.826,0.751]},r=pick([8,10]),cost=pick([5000,8000,10000]),inf=pick([3000,4000,4500]),pv=inf*(D[r][0]+D[r][1]+D[r][2]),a=r2(pv-cost);
-    return{t:"num",q:"Invest "+money(cost)+" now to get "+money(inf)+" a year for 3 years. At "+r+"%, the factors are "+D[r].join(", ")+". What's the NPV? (Use − if negative.)",a:a,pre:"$",tol:2,
+    return{fig:{k:"flows",v:[-cost,inf,inf,inf],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"Invest "+money(cost)+" now to get "+money(inf)+" a year for 3 years. At "+r+"%, the factors are "+D[r].join(", ")+". What's the NPV? (Use − if negative.)",a:a,pre:"$",tol:2,
       hints:[[3*inf-cost,"That ignores discounting. Multiply each "+money(inf)+" by its factor first."],[r2(pv),"That's the PV of the inflows. Subtract the "+money(cost)+" cost."]],
       why:fmt(inf)+" × ("+D[r].join(" + ")+") − "+fmt(cost)+" = "+fmt(r2(pv))+" − "+fmt(cost)+" = "+money(a)};
   },
@@ -1194,7 +1194,7 @@ var SKILLS={
     var c=pick([3,4,5,6]),y=pick([3,4,5,6,7]),n=pick([3,5,10]);
     if(c===y)y+=1;
     var A=r4((1-Math.pow(1+y/100,-n))/(y/100)),Af=Math.round(A*1000)/1000,D=Math.round(Math.pow(1+y/100,-n)*10000)/10000,a=r2(10*c*Af+1000*D);
-    return{t:"num",q:"A $1,000 bond pays a "+c+"% coupon yearly for "+n+" years. Market yield is "+y+"%. Annuity factor "+Af+", discount factor "+D+". What's its price?",a:a,pre:"$",tol:1,
+    return{fig:{k:"flows",v:(function(){var v=[0];for(var i=1;i<=n;i++)v.push(10*c+(i===n?1000:0));return v})(),l:(function(){var l=["Now"];for(var i=1;i<=n;i++)l.push(i===n?"Yr "+n:n>5?"":"Yr "+i);return l})(),u:"$",dp:0},t:"num",q:"A $1,000 bond pays a "+c+"% coupon yearly for "+n+" years. Market yield is "+y+"%. Annuity factor "+Af+", discount factor "+D+". What's its price?",a:a,pre:"$",tol:1,
       hints:[[r2(10*c*Af),"That's the coupons only. Add the face value's present value: 1,000 × "+D+"."],[r2(1000*D),"That's the face value only. Add the coupons: "+(10*c)+" × "+Af+"."],[1000+10*c*n,"That ignores the time value of money."]],
       why:(10*c)+" × "+Af+" + 1,000 × "+D+" = "+fmt(r2(10*c*Af))+" + "+fmt(r2(1000*D))+" = "+money(a)};
   },
@@ -1286,13 +1286,13 @@ var SKILLS={
 "opt-payoff":{name:"Option payoffs",gens:[
   function(){
     var K=pick([40,50,60,80,100]),p=pick([1,2,3,4,5]),S=K+pick([-10,-5,-2,0,2,4,5,8,10,15]),pay=Math.max(S-K,0),a=pay-p;
-    return{t:"num",q:"You bought a call with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Use − for a loss.)",a:a,pre:"$",
+    return{fig:{k:"payoff",type:"call",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a call with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Use − for a loss.)",a:a,pre:"$",
       hints:[[pay,"Subtract the "+money(p)+" you paid for the option."],[S-K-p!==a?S-K-p:null,"Below the strike, a call is worth $0: you just don't use it. You can't lose more than the premium."],[K-S-p,"A call pays when the stock is above the strike: stock − strike."]].filter(function(h){return h[0]!=null}),
       why:"Payoff max("+S+" − "+K+", 0) = "+pay+", minus the "+p+" premium = "+money(a)};
   },
   function(){
     var K=pick([40,50,60,80,100]),p=pick([1,2,3,4,5]),S=K+pick([-15,-10,-8,-5,-2,0,3,5,10]),pay=Math.max(K-S,0),a=pay-p;
-    return{t:"num",q:"You bought a put with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Use − for a loss.)",a:a,pre:"$",
+    return{fig:{k:"payoff",type:"put",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a put with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Use − for a loss.)",a:a,pre:"$",
       hints:[[pay,"Subtract the "+money(p)+" you paid for the option."],[K-S-p!==a?K-S-p:null,"Above the strike, a put is worth $0. You can't lose more than the premium."],[S-K-p,"A put pays when the stock is below the strike: strike − stock."]].filter(function(h){return h[0]!=null}),
       why:"Payoff max("+K+" − "+S+", 0) = "+pay+", minus the "+p+" premium = "+money(a)};
   },
@@ -1328,7 +1328,7 @@ var SKILLS={
 "opt-hedge":{name:"Hedging with options",gens:[
   function(){
     var S=pick([50,60,80,100]),K=S-pick([5,10]),p=pick([1,1.5,2,3]),a=S-K+p;
-    return{t:"num",q:"You own a stock at "+money(S)+" and buy a put with a "+money(K)+" strike for "+money(p)+" as insurance. What's the most you can lose per share by expiry?",a:a,pre:"$",
+    return{fig:{k:"numline",lo:K-10,hi:S+5,ticks:[K-10,K,S],m:[[S,"you own"],[K,"put strike","fdot2"]],jumps:[[S,K,"drop"]]},t:"num",q:"You own a stock at "+money(S)+" and buy a put with a "+money(K)+" strike for "+money(p)+" as insurance. What's the most you can lose per share by expiry?",a:a,pre:"$",
       hints:[[S-K,"Add the "+money(p)+" you paid for the put."],[p,"The put only kicks in below "+money(K)+". You can still lose the drop down to it."],[S,"The put lets you sell at "+money(K)+", however far the stock falls."]],
       why:"Drop to the strike ("+(S-K)+") + premium ("+p+") = "+money(a)+". Like insurance: a deductible plus a premium."};
   },
@@ -1452,7 +1452,7 @@ var SKILLS={
   },
   function(){
     var t=pick([60,70,80]),S=t*100+pick([5,8,10,12])*100,B=10000-S,a=S-t*100;
-    return{t:"num",q:"Your target is "+t+"% stocks, "+(100-t)+"% bonds. You have "+money(S)+" in stocks and "+money(B)+" in bonds. How much should you move from stocks to bonds to rebalance?",a:a,pre:"$",
+    return{fig:{k:"pie",parts:[["Stocks",S],["Bonds",B]],u:"$",dp:0,center:"Now",note:"Target: "+t+"% stocks"},t:"num",q:"Your target is "+t+"% stocks, "+(100-t)+"% bonds. You have "+money(S)+" in stocks and "+money(B)+" in bonds. How much should you move from stocks to bonds to rebalance?",a:a,pre:"$",
       hints:[[S-B,"Aim for "+t+"% of the $10,000 total in stocks."],[r2(S*t/100),"Take "+t+"% of the total, not of the stocks."]],why:t+"% of 10,000 = "+fmt(t*100)+". "+fmt(S)+" − "+fmt(t*100)+" = "+money(a)};
   }
 ]},
@@ -1591,7 +1591,7 @@ var SKILLS={
   },
   function(){
     var X=pick([500000,800000,1000000]),r=pick([2,3,4]),W=pick([30000,40000,50000]),a=X*(1+r/100)-W;
-    return{t:"num",q:"You start the year with "+money(X)+". It earns "+r+"% and you withdraw "+money(W)+" at year end. What's left?",a:a,pre:"$",
+    return{fig:{k:"chain",nodes:[money(X),"?","?"],ops:["+ "+r+"%","− "+money(W)]},t:"num",q:"You start the year with "+money(X)+". It earns "+r+"% and you withdraw "+money(W)+" at year end. What's left?",a:a,pre:"$",
       hints:[[X-W,"Add the "+r+"% growth first."],[X*(1+r/100),"Subtract the withdrawal."]],why:fmt(X)+" × "+(1+r/100)+" − "+fmt(W)+" = "+money(a)};
   },
   function(){
@@ -1636,6 +1636,112 @@ var SKILLS={
     return{t:"num",q:"CPP at 65 would be "+money(A)+" a month. Waiting until "+c[0]+" gives "+money(gain)+" more a month, but you miss "+c[1]+" payments. How many years after starting does waiting catch up?",a:a,post:" yrs",tol:0.1,
       hints:[[r2(A*c[1]/gain),"That's in months. ÷ 12."]],why:"Missed "+fmt(A*c[1])+" ÷ "+fmt(gain)+" a month = "+fmt(r2(A*c[1]/gain))+" months ≈ "+fmt(a)+" years, so around age "+Math.round(c[0]+a)+" (ignoring investment returns and inflation indexing)."};
   }
+]},
+"fs-income":{name:"The income statement",gens:[
+  function(){
+    var R=pick([400,500,800,1000,1200,2000]),c=pick([40,50,55,60,65,70]),C=R*c/100,a=R-C;
+    return{t:"num",q:"From this income statement, what's the gross profit, in $ millions?",a:a,pre:"$",post:"M",
+      fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",R],["Cost of goods sold",-C,"sub neg"],["Gross profit","?","total"]]},
+      hints:[[R+C,"Costs come off: revenue − cost of goods sold."],[C,"That's the cost. Gross profit is what's left."]],why:fmt(R)+" − "+fmt(C)+" = $"+fmt(a)+"M"};
+  },
+  function(){
+    var R=pick([500,800,1000,2000]),g=pick([30,40,50,60]),G=R*g/100;
+    return{t:"num",q:"What's the gross margin?",a:g,post:"%",
+      fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",R],["Cost of goods sold",-(R-G),"sub neg"],["Gross profit",G,"total"]]},
+      hints:[[r2((R-G)/R*100),"That's the cost share. Margin is gross profit ÷ revenue."],[r2(G/(R-G)*100),"Divide by revenue, not by costs."]],why:fmt(G)+" ÷ "+fmt(R)+" = "+g+"%"};
+  },
+  function(){
+    var R=pick([800,1000,1200]),G=R*pick([40,50])/100,X=pick([150,200,250]),I=pick([10,20,30]),pre=G-X-I,T=r2(pre*0.25),N=r2(pre-T);
+    return{t:"num",q:"Tax is 25% of pre-tax income. What's the net income, in $ millions?",a:N,pre:"$",post:"M",tol:0.05,
+      fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",R],["Gross profit",G,"total"],["Operating expenses",-X,"sub neg"],["Interest",-I,"sub neg"],["Pre-tax income","?","total"],["Tax (25%)","?","sub neg"],["Net income","?","total hl"]]},
+      hints:[[r2(G-X-I),"That's pre-tax income. Take off the 25% tax."],[r2((G-X)*0.75),"Interest comes off before tax."],[r2(R*0.75),"Start from gross profit, not revenue, and subtract the expenses."]],
+      why:fmt(G)+" − "+X+" − "+I+" = "+fmt(pre)+" before tax; × 0.75 = $"+fmt(N)+"M"};
+  }
+]},
+
+"fs-balance":{name:"The balance sheet",gens:[
+  function(){
+    var A=pick([800,1000,1200,1500,2000]),L=A*pick([40,50,60,70])/100,a=A-L;
+    return{t:"num",q:"What's the shareholders' equity, in $ millions?",a:a,pre:"$",post:"M",
+      fig:{k:"table",title:"Balance sheet ($M)",rows:[["Total assets",A,"total"],["Total liabilities",L],["Shareholders' equity","?","total hl"]]},
+      hints:[[A+L,"Equity is what's left after the debts: assets − liabilities."],[L,"That's what's owed. Equity is the rest."]],why:fmt(A)+" − "+fmt(L)+" = $"+fmt(a)+"M"};
+  },
+  function(){
+    var CL=pick([100,200,250,400]),cr=pick([0.8,1.2,1.5,1.6,2,2.5]),CA=CL*cr;
+    return{t:"num",q:"What's the current ratio (current assets ÷ current liabilities)?",a:cr,tol:0.01,
+      fig:{k:"table",title:"Balance sheet ($M)",rows:[["Current assets",CA],["Long-term assets",CA*2,"sub"],["Current liabilities",CL],["Long-term debt",CL*2,"sub"]]},
+      hints:[[r2(CL/CA),"Flip it: current assets on top."],[r2(CA*3/(CL*3)),"Use only the current items."]].filter(function(h){return Math.abs(h[0]-cr)>0.005}),
+      why:fmt(CA)+" ÷ "+fmt(CL)+" = "+fmt(cr)+(cr<1?": less than 1, so short-term bills exceed short-term assets.":": it can cover its bills due within a year.")};
+  },
+  function(){
+    var E=pick([200,400,500,800]),de=pick([0.5,0.9,1.5,2,3]),D=E*de;
+    return{t:"num",q:"What's the debt-to-equity ratio?",a:de,tol:0.01,
+      fig:{k:"pie",parts:[["Debt",D,"fc2"],["Equity",E,"fc1"]],u:"$",dp:0,center:"Funding"},
+      hints:[[r2(E/D),"Debt on top: debt ÷ equity."],[r2(D/(D+E)),"Divide by equity, not by the total."]],why:fmt(D)+" ÷ "+fmt(E)+" = "+fmt(de)};
+  }
+]},
+
+"fs-cash":{name:"Cash flow",gens:[
+  function(){
+    var O=pick([120,140,200,300,500]),C=pick([40,60,90,150]),a=O-C;
+    return{t:"num",q:"What's the free cash flow, in $ millions?",a:a,pre:"$",post:"M",
+      fig:{k:"wf",items:[["Operating",O],["Capex",-C]],total:"Free cash",u:"$",dp:0,ask:true},
+      hints:[[O+C,"Capital spending (capex) uses cash: subtract it."]],why:fmt(O)+" − "+fmt(C)+" = $"+fmt(a)+"M"};
+  },
+  function(){
+    var N=pick([80,100,105,150]),D=pick([20,40,60]),R=pick([10,15,25]),a=N+D-R;
+    return{t:"num",q:"Net income is $"+N+"M. Depreciation (a non-cash cost) was $"+D+"M, and customers owe $"+R+"M more than last year. What's the operating cash flow, in $ millions?",a:a,pre:"$",post:"M",
+      fig:{k:"wf",items:[["Net income",N],["Depreciation",D],["Owed to it",-R]],total:"Operating",u:"$",dp:0,ask:true},
+      hints:[[N-D-R,"Depreciation was subtracted for profit but no cash left: add it back."],[N+D+R,"Sales that haven't been paid yet aren't cash: subtract the increase."]],why:N+" + "+D+" − "+R+" = $"+a+"M"};
+  },
+  function(){
+    var c=pick([["Buying new equipment","Investing"],["Paying a dividend","Financing"],["Collecting cash from customers","Operating"],["Borrowing from a bank","Financing"],["Paying employees","Operating"],["Buying another company","Investing"]]);
+    var all=["Operating","Investing","Financing"];
+    return choice("Which section of the cash flow statement does this go in? <b>"+c[0]+"</b>",c[1],all.filter(function(x){return x!==c[1]}).map(function(x){return[x,x==="Operating"?"Operating is the day-to-day business: customers, suppliers, staff.":x==="Investing"?"Investing is buying or selling long-term assets.":"Financing is money to and from lenders and shareholders."]}),
+      "Operating: running the business. Investing: long-term assets. Financing: lenders and shareholders.");
+  }
+]},
+
+"fs-pe":{name:"EPS and P/E",gens:[
+  function(){
+    var N=pick([50,100,105,200,300]),S=pick([10,20,25,50,100]),a=r2(N/S);
+    return{t:"num",q:"Net income is $"+N+"M and there are "+S+"M shares. What's the EPS (earnings per share)?",a:a,pre:"$",
+      fig:{k:"chain",nodes:["$"+N+"M profit","per share ?"],ops:["÷ "+S+"M shares"]},
+      hints:[[r2(S/N),"Profit on top: net income ÷ shares."]],why:N+" ÷ "+S+" = "+money(a)+" per share"};
+  },
+  function(){
+    var e=pick([1,1.5,2,2.1,2.5,4,5]),pe=pick([8,10,12,15,20,25,30]),P=r2(e*pe);
+    return{t:"num",q:"A stock trades at "+money(P)+" and earns "+money(e)+" a share. What's its P/E?",a:pe,tol:0.01,
+      fig:{k:"bars",items:[["Price",P],["Yearly EPS",e,"fc2"]],u:"$"},
+      hints:[[r2(e/P),"Price on top: price ÷ earnings."],[r2(e/P*100),"That's the earnings yield. P/E is price ÷ earnings."]],why:fmt(P)+" ÷ "+fmt(e)+" = "+pe+": you pay $"+pe+" for each $1 of yearly profit."};
+  },
+  function(){
+    var pe=pick([10,12.5,20,25,40,50]),a=r2(100/pe);
+    return{t:"num",q:"A stock's P/E is "+pe+". What's its earnings yield (EPS ÷ price), as a percent?",a:a,post:"%",tol:0.01,
+      fig:{k:"chain",nodes:["P/E "+pe,"earnings yield ?"],ops:["1 ÷ P/E"]},
+      hints:[[pe,"Flip it: 1 ÷ "+pe+"."],[r4(1/pe),"That's the decimal. × 100."]],why:"1 ÷ "+pe+" = "+fmt(a)+"%: comparable to a bond's yield (Unit 11)."};
+  }
+]},
+
+"fs-ratios":{name:"Comparing companies",gens:[
+  function(){
+    var E=pick([200,400,500,1000]),r=pick([5,8,10,12,15,20,25]),N=E*r/100;
+    return{t:"num",q:"What's the return on equity (ROE)?",a:r,post:"%",
+      fig:{k:"table",title:"Key figures ($M)",rows:[["Net income",N],["Total assets",E*2.5],["Shareholders' equity",E,"hl"]]},
+      hints:[[r2(N/(E*2.5)*100),"That's return on assets. ROE divides by equity."],[r2(E/N),"Net income on top: net income ÷ equity."]],why:fmt(N)+" ÷ "+fmt(E)+" = "+r+"%"};
+  },
+  function(){
+    var P=pick([20,25,40,50,80,100]),d=pick([0.5,0.8,1,1.2,2,2.5,4]),a=r2(d/P*100);
+    return{t:"num",q:"A "+money(P)+" stock pays "+money(d)+" a share in dividends each year. What's the dividend yield?",a:a,post:"%",tol:0.01,
+      fig:{k:"bars",items:[["Share price",P],["Yearly dividend",d,"fc2"]],u:"$",lw:110},
+      hints:[[r2(P/d),"Dividend on top: dividend ÷ price."],[r4(d/P),"That's the decimal. × 100."]],why:fmt(d)+" ÷ "+fmt(P)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var e=pick([2,2.5,4,5]),p=pick([20,25,40,50,60,80]),d=r2(e*p/100);
+    return{t:"num",q:"A company earns "+money(e)+" a share and pays "+money(d)+" in dividends. What's its payout ratio?",a:p,post:"%",tol:0.01,
+      fig:{k:"split",parts:[["Paid out",d,"fc2"],["Kept to reinvest",r2(e-d),"fc1"]],u:"$",total:"EPS",nopct:true},
+      hints:[[r2((e-d)/e*100),"That's the share kept. Payout is dividend ÷ EPS."],[r2(e/d*100),"Dividend on top: dividend ÷ EPS."]],why:fmt(d)+" ÷ "+fmt(e)+" = "+p+"%"};
+  }
 ]}
 
 };
@@ -1651,20 +1757,20 @@ var UNITS=[
   {t:"choice",q:"Which is the same as <b>0.07</b>?",opts:["7%","70%","0.07%","0.7%"],a:0,
     fb:{1:"0.07 × 100 = 7, not 70. Move the point two places right.",2:"0.07 is already a decimal. Multiply by 100 to get the percent.",3:"Move the point two places right, not one."},
     why:"0.07 × 100 = 7%"},
-  {t:"num",q:"Write <b>3/4</b> as a percent.",a:75,post:"%",hints:[[0.75,"That's the decimal. Multiply by 100 to get the percent."],[34,"3/4 means 3 divided by 4."]],why:"3 ÷ 4 = 0.75, and × 100 = 75%"},
-  {t:"read",html:"<p>Percents can go past 100. <b>150%</b> of something is 1.5 times it.</p>"},
+  {fig:{k:"grid",n:75,cap:"3 of every 4 squares"},t:"num",q:"Write <b>3/4</b> as a percent.",a:75,post:"%",hints:[[0.75,"That's the decimal. Multiply by 100 to get the percent."],[34,"3/4 means 3 divided by 4."]],why:"3 ÷ 4 = 0.75, and × 100 = 75%"},
+  {fig:{k:"bars",items:[["100%",100],["150%",150,"fc2"]],u:"%",dp:0},t:"read",html:"<p>Percents can go past 100. <b>150%</b> of something is 1.5 times it.</p>"},
   {t:"num",q:"Write <b>150%</b> as a decimal.",a:1.5,hints:[[15,"Divide by 100: move the point two places left."],[0.15,"Too far. 150 ÷ 100 = 1.5"]],why:"150 ÷ 100 = 1.5"},
   {t:"gen",n:3}
 ]},
 
 {id:"pct-2",title:"A percent of a number",skill:"pct-of",steps:[
-  {t:"read",html:"<p>In math, <b>of</b> means <b>multiply</b>.</p><p class='ex'>20% of 50 = 0.20 × 50 = 10</p>",code:"const tip = 0.20 * 50; // 10"},
-  {t:"read",html:"<p>Mental shortcut: find <b>10%</b> first by moving the point one place left. Then scale it.</p><p class='ex'>10% of 80 = 8<br>so 30% = 24, 5% = 4, 15% = 8 + 4 = 12</p>"},
+  {fig:{k:"chain",nodes:["50","10"],ops:["× 0.20"]},t:"read",html:"<p>In math, <b>of</b> means <b>multiply</b>.</p><p class='ex'>20% of 50 = 0.20 × 50 = 10</p>",code:"const tip = 0.20 * 50; // 10"},
+  {fig:{k:"chain",nodes:["80","8","24"],ops:["÷ 10","× 3"],note:"Find 10%, then scale it"},t:"read",html:"<p>Mental shortcut: find <b>10%</b> first by moving the point one place left. Then scale it.</p><p class='ex'>10% of 80 = 8<br>so 30% = 24, 5% = 4, 15% = 8 + 4 = 12</p>"},
   {t:"num",q:"What is <b>10% of 240</b>?",a:24,hints:[[2.4,"Move the point one place left, not two."]],why:"240 → 24.0"},
   {t:"num",q:"A $60 meal. You tip 15%. How much is the tip?",a:9,pre:"$",hints:[[69,"That's the total with tip. The question asks for the tip alone."],[0.9,"10% of 60 is 6, not 0.6."]],why:"10% = $6, 5% = $3, so 15% = $9"},
   {t:"read",html:"<p>The <b>swap trick</b>: x% of y = y% of x.</p><p class='ex'>8% of 50 is awkward. 50% of 8 = 4. Same answer.</p>"},
   {t:"num",q:"What is <b>4% of 25</b>?",a:1,hints:[[100,"Divide by 100: 4 × 25 = 100, and ÷ 100 = 1."]],why:"4% of 25 = 25% of 4 = 1"},
-  {t:"read",html:"<p>To <b>add</b> a percent, multiply by 1 + the rate. To <b>take off</b> a percent, multiply by 1 − the rate.</p><p class='ex'>$80 + 13% tax = 80 × 1.13 = $90.40<br>$80 − 25% off = 80 × 0.75 = $60</p>",
+  {fig:{k:"chain",nodes:["$80","$90.40"],ops:["× 1.13"]},t:"read",html:"<p>To <b>add</b> a percent, multiply by 1 + the rate. To <b>take off</b> a percent, multiply by 1 − the rate.</p><p class='ex'>$80 + 13% tax = 80 × 1.13 = $90.40<br>$80 − 25% off = 80 × 0.75 = $60</p>",
     code:"const withTax = 80 * 1.13; // 90.4\nconst onSale  = 80 * 0.75; // 60"},
   {t:"num",q:"A $200 item plus 13% tax. What's the total?",a:226,pre:"$",hints:[[26,"That's just the tax. Add it to the price."]],why:"200 × 1.13 = $226"},
   {t:"gen",n:4}
@@ -1673,14 +1779,14 @@ var UNITS=[
 {id:"pct-3",title:"Percent change",skill:"pct-change",steps:[
   {t:"read",html:"<p><span class='f'>percent change = (new − old) ÷ old</span></p><p>Always divide by where you <b>started</b>.</p>",
     code:"const change = (newPrice - oldPrice) / oldPrice;\n// (50 - 40) / 40 = 0.25 → +25%"},
-  {t:"num",q:"A stock goes from <b>$40</b> to <b>$50</b>. What's the percent change?",a:25,post:"%",
+  {fig:{k:"numline",lo:30,hi:60,ticks:[30,40,50,60],m:[[40,"$40"],[50,"$50","fdot2"]],jumps:[[40,50,"?"]]},t:"num",q:"A stock goes from <b>$40</b> to <b>$50</b>. What's the percent change?",a:25,post:"%",
     hints:[[20,"You divided by the new price (10 ÷ 50). Divide by where it started: 10 ÷ 40."],[10,"That's the change in dollars. Divide it by the starting price."]],why:"(50 − 40) ÷ 40 = 0.25 = +25%"},
   {t:"num",q:"Then it falls from <b>$50</b> back to <b>$40</b>. Percent change? (Use − for a drop.)",a:-20,post:"%",
     hints:[[20,"It fell, so the change is negative."],[-25,"You divided by the new price. This time it started at $50."],[-10,"That's the dollar change. Divide by the starting price."]],why:"(40 − 50) ÷ 50 = −0.20 = −20%"},
-  {t:"read",html:"<p>The same $10 move is <b>+25%</b> going up but only <b>−20%</b> going down, because the starting point changed.</p>"},
+  {fig:{k:"bars",items:[["$40 → $50",25,"fgood"],["$50 → $40",-20]],u:"%",dp:0},t:"read",html:"<p>The same $10 move is <b>+25%</b> going up but only <b>−20%</b> going down, because the starting point changed.</p>"},
   {t:"choice",q:"Rent goes from $1,500 to $1,620. By what percent did it rise?",opts:["8%","7.4%","12%","120%"],a:0,
     fb:{1:"That's 120 ÷ 1,620: you divided by the new rent.",2:"Check the division: 120 ÷ 1,500 = 0.08.",3:"$120 is the dollar increase. Divide it by $1,500."},why:"120 ÷ 1,500 = 0.08 = 8%"},
-  {t:"read",html:"<p>Going <b>backwards</b> is a classic trap. If a price rose 25% to $150, the old price is <b>not</b> $150 − 25%.</p><p class='ex'>old × 1.25 = 150 → old = 150 ÷ 1.25 = $120</p>",
+  {fig:{k:"chain",nodes:["old","$150"],ops:["× 1.25"],back:"÷ 1.25 to go back"},t:"read",html:"<p>Going <b>backwards</b> is a classic trap. If a price rose 25% to $150, the old price is <b>not</b> $150 − 25%.</p><p class='ex'>old × 1.25 = 150 → old = 150 ÷ 1.25 = $120</p>",
     code:"const oldPrice = 150 / 1.25; // 120"},
   {t:"gen",n:4}
 ]},
@@ -1689,25 +1795,25 @@ var UNITS=[
   {t:"choice",q:"A stock drops <b>50%</b>, then rises <b>50%</b>. Where does it end up?",opts:["Back where it started","Down 25%","Up 25%","Down 50%"],a:1,
     fb:{0:"Try it with $100: −50% gives $50. +50% of $50 is $25, so you end at $75.",2:"Try it with $100: −50% gives $50, then +50% gives $75.",3:"The rise does help: $50 + 50% = $75."},
     why:"$100 → $50 → $75. The 50% gain was on a smaller amount."},
-  {t:"read",html:"<p>Use <b>multipliers</b>: −50% is × 0.5 and +50% is × 1.5.</p><p class='ex'>0.5 × 1.5 = 0.75 → down 25%</p><p>Changes in a row <b>multiply</b>. They don't add.</p>",
+  {fig:{k:"chain",nodes:["$100","$50","$75"],ops:["× 0.5","× 1.5"]},t:"read",html:"<p>Use <b>multipliers</b>: −50% is × 0.5 and +50% is × 1.5.</p><p class='ex'>0.5 × 1.5 = 0.75 → down 25%</p><p>Changes in a row <b>multiply</b>. They don't add.</p>",
     code:"let p = 100;\np *= 0.5; // -50% → 50\np *= 1.5; // +50% → 75"},
   {t:"read",html:"<p>That's why losses hurt so much. Drag to see the gain you'd need to get back to even.</p>",widget:"recover"},
   {t:"num",q:"After a <b>20%</b> loss, what gain gets you back to even?",a:25,post:"%",hints:[[20,"The gain is on a smaller amount, so it has to be bigger than 20%."]],why:"$100 → $80. Getting from 80 back to 100 is +20 on 80 = +25%."},
-  {t:"num",q:"A price rises <b>10%</b>, then falls <b>10%</b>. Overall percent change?",a:-1,post:"%",hints:[[0,"Try $100: +10% → $110, then −10% of $110 is $11."]],why:"1.1 × 0.9 = 0.99, so −1%"},
+  {fig:{k:"chain",nodes:["$100","?","?"],ops:["+10%","−10%"]},t:"num",q:"A price rises <b>10%</b>, then falls <b>10%</b>. Overall percent change?",a:-1,post:"%",hints:[[0,"Try $100: +10% → $110, then −10% of $110 is $11."]],why:"1.1 × 0.9 = 0.99, so −1%"},
   {t:"choice",q:"An investment grows <b>20%</b> one year and <b>30%</b> the next. Total growth?",opts:["56%","50%","60%","25%"],a:0,
     fb:{1:"Percents in a row don't add. Multiply: 1.2 × 1.3."},why:"1.2 × 1.3 = 1.56, so +56%"},
   {t:"gen",n:3}
 ]},
 
 {id:"pct-5",title:"Percentage points and fees",skill:"pct-points",steps:[
-  {t:"read",html:"<p>A rate going from 2% to 3% is up <b>1 percentage point</b>.</p><p>But it's up <b>50%</b>, because 1 is half of 2.</p><p>News stories and sales pitches mix these up all the time.</p>"},
+  {fig:{k:"bars",items:[["Before",2],["After",3,"fc2"]],u:"%",dp:1,note:"+1 percentage point, but +50%"},t:"read",html:"<p>A rate going from 2% to 3% is up <b>1 percentage point</b>.</p><p>But it's up <b>50%</b>, because 1 is half of 2.</p><p>News stories and sales pitches mix these up all the time.</p>"},
   {t:"choice",q:"A mortgage rate goes from 4% to 5%. Which is right?",opts:["Up 1 point, which is a 25% increase","Up 1%, which is 1 point","Up 25 points","Up 5%"],a:0,
     fb:{1:"\"Up 1%\" would mean 4% × 1.01 = 4.04%. The rate went up 1 point, a 25% increase.",2:"Points are a plain subtraction: 5 − 4 = 1."},
     why:"5 − 4 = 1 point, and 1 ÷ 4 = 25% higher. On a mortgage that's a lot more interest."},
   {t:"num",q:"A savings rate goes from 1.5% to 4.5%. How many percentage points is that?",a:3,post:" pts",hints:[[200,"That's the percent change. Points are a plain subtraction."]],why:"4.5 − 1.5 = 3 points"},
   {t:"num",q:"Same change: 1.5% → 4.5%. What's the percent change in the rate?",a:200,post:"%",
     hints:[[3,"That's points. For percent change, divide by the starting rate: 3 ÷ 1.5."],[300,"The new rate is 300% <i>of</i> the old one. The <i>increase</i> is 200%."]],why:"3 ÷ 1.5 = 2 = +200%"},
-  {t:"read",html:"<p>Fees work the same way. A fund that earns 7% with a 2% fee leaves you 5%.</p><p class='ex'>The fee takes 2 ÷ 7 ≈ 29% of your return, every year.</p>"},
+  {fig:{k:"split",parts:[["You keep",5,"fc1"],["Fee",2,"fc2"]],u:"%",dp:0,total:"Fund earns",nopct:true},t:"read",html:"<p>Fees work the same way. A fund that earns 7% with a 2% fee leaves you 5%.</p><p class='ex'>The fee takes 2 ÷ 7 ≈ 29% of your return, every year.</p>"},
   {t:"num",q:"A fund earns 8% a year. The fee is 2%. What percent of the return do the fees take?",a:25,post:"%",hints:[[2,"That's the fee rate. Compare it with the return: 2 ÷ 8."],[6,"That's what you keep."]],why:"2 ÷ 8 = 25%"},
   {t:"gen",n:3}
 ]}
@@ -1717,7 +1823,7 @@ var UNITS=[
 {id:"grow",title:"Compound growth",blurb:"How money (and debt) snowballs.",lessons:[
 
 {id:"grow-1",title:"Growth factors",skill:"grow-factor",steps:[
-  {t:"read",html:"<p>+5% means you keep the 100% you had and add 5%: <b>× 1.05</b>.</p><p>That 1.05 is the <b>growth factor</b>. A 5% drop is × 0.95.</p>",
+  {fig:{k:"split",parts:[["What you had",100,"fc1"],["Growth",5,"fc2"]],u:"%",dp:0,total:"After: × 1.05",nopct:true},t:"read",html:"<p>+5% means you keep the 100% you had and add 5%: <b>× 1.05</b>.</p><p>That 1.05 is the <b>growth factor</b>. A 5% drop is × 0.95.</p>",
     code:"balance *= 1.05; // +5%\nbalance *= 0.95; // -5%"},
   {t:"choice",q:"What's the growth factor for <b>+8%</b>?",opts:["1.08","0.08","8","1.8"],a:0,
     fb:{1:"0.08 is the rate. Add the 1 you keep: 1 + 0.08.",2:"8% is 0.08 as a decimal.",3:"8% is 0.08, so 1 + 0.08 = 1.08. 1.8 would be +80%."},why:"1 + 0.08 = 1.08"},
@@ -1730,10 +1836,10 @@ var UNITS=[
   {t:"choice",q:"Guess first: $1,000 earns 10% a year, compounded, for 20 years. About how much do you end with?",opts:["$6,700","$3,000","$2,000","$20,000"],a:0,
     fb:{1:"That's simple interest: $100 a year for 20 years. Compounding also earns interest on the interest.",2:"That's just 10% × 10 years. It's more than that.",3:"Too high: that would need about 16% a year."},
     why:"1,000 × 1.1²⁰ ≈ $6,727. More than double what simple interest gives."},
-  {t:"read",html:"<p><b>Simple interest</b> pays the same $100 every year.</p><p><b>Compound interest</b> pays 10% on whatever the balance is now, so each year's interest is bigger.</p><p class='ex'>$1,000 → $1,100 → $1,210 → $1,331 …</p>",
+  {fig:{k:"line",s:[[1000,1100,1210,1331,1464.1,1610.51,1771.56,1948.72,2143.59,2357.95,2593.74],[1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000]],names:["Compound","Simple"],x:["Now","Year 10"],u:"$",dp:0,lo:1000,marks:[[0,10,"$2,594"],[1,10,"$2,000"]]},t:"read",html:"<p><b>Simple interest</b> pays the same $100 every year.</p><p><b>Compound interest</b> pays 10% on whatever the balance is now, so each year's interest is bigger.</p><p class='ex'>$1,000 → $1,100 → $1,210 → $1,331 …</p>",
     code:"let b = 1000;\nfor (let year = 1; year <= 20; year++) {\n  b *= 1.10;\n}\n// b ≈ 6727.50"},
   {t:"read",html:"<p>Play with the rate and the years. The gap between the lines is interest earned on interest.</p>",widget:"compound"},
-  {t:"num",q:"$1,000 at 10% compounded. What's the balance after <b>2 years</b>?",a:1210,pre:"$",hints:[[1200,"That's simple interest. Year 2 earns 10% of $1,100, not of $1,000."]],why:"1,000 → 1,100 → 1,100 × 1.1 = $1,210"},
+  {fig:{k:"chain",nodes:["$1,000","$1,100","?"],ops:["× 1.10","× 1.10"]},t:"num",q:"$1,000 at 10% compounded. What's the balance after <b>2 years</b>?",a:1210,pre:"$",hints:[[1200,"That's simple interest. Year 2 earns 10% of $1,100, not of $1,000."]],why:"1,000 → 1,100 → 1,100 × 1.1 = $1,210"},
   {t:"num",q:"And after <b>3 years</b>?",a:1331,pre:"$",hints:[[1300,"That's simple interest. Year 3 earns 10% of $1,210."],[1320,"Year 3 earns 10% of $1,210 = $121."]],why:"1,210 × 1.1 = $1,331"},
   {t:"choice",q:"Simple interest grows by the same ___ each year. Compound interest grows by the same ___.",opts:["dollar amount; percent","percent; dollar amount","percent; percent","dollar amount; dollar amount"],a:0,
     why:"That's the difference between a straight line and a curve that keeps getting steeper."},
@@ -1745,18 +1851,18 @@ var UNITS=[
     code:"const fv = p * Math.pow(1 + r, n);\n// same result as the loop"},
   {t:"read",html:"<p>You don't need to work out powers in your head. Questions here give you the factor, and a calculator does the rest.</p><p class='ex'>1.07<sup>10</sup> ≈ 1.967: at 7%, money nearly doubles in 10 years.</p>"},
   {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. What does $5,000 grow to in 10 years at 7%?",a:9835,pre:"$",tol:10,hints:[[8500,"That's simple interest. Use the factor: 5,000 × 1.967."]],why:"5,000 × 1.967 = $9,835"},
-  {t:"read",html:"<p>Run it <b>backwards</b> to find what a future amount is worth today. That's <b>present value</b>:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p>",
+  {fig:{k:"chain",nodes:["PV","FV"],ops:["× (1 + r)ⁿ"],back:"÷ (1 + r)ⁿ"},t:"read",html:"<p>Run it <b>backwards</b> to find what a future amount is worth today. That's <b>present value</b>:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p>",
     code:"const pv = fv / Math.pow(1 + r, n);"},
   {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. How much do you need today to have $10,000 in 10 years at 7%?",a:5083.88,pre:"$",tol:10,hints:[[19670,"That grows $10,000 forward. Divide to go back in time."]],why:"10,000 ÷ 1.967 ≈ $5,084"},
   {t:"gen",n:3}
 ]},
 
 {id:"grow-4",title:"The Rule of 72",skill:"grow-72",steps:[
-  {t:"read",html:"<p>A quick way to estimate doubling time:</p><p><span class='f'>years to double ≈ 72 ÷ rate</span></p><p class='ex'>At 8%, money doubles in about 72 ÷ 8 = 9 years.</p>",code:"const years = 72 / ratePct; // estimate"},
+  {fig:{k:"line",s:[[1,1.08,1.17,1.26,1.36,1.47,1.59,1.71,1.85,2,2.16,2.33,2.52,2.72,2.94,3.17,3.43,3.7,4]],x:["Now","18 yrs"],u:"×",dp:1,marks:[[0,9,"×2 at 9 yrs"],[0,18,"×4 at 18"]]},t:"read",html:"<p>A quick way to estimate doubling time:</p><p><span class='f'>years to double ≈ 72 ÷ rate</span></p><p class='ex'>At 8%, money doubles in about 72 ÷ 8 = 9 years.</p>",code:"const years = 72 / ratePct; // estimate"},
   {t:"read",html:"<p>Drag the rate. The estimate stays close to the exact answer for everyday rates.</p>",widget:"doubling"},
   {t:"num",q:"At <b>6%</b>, about how many years until money doubles?",a:12,post:" years",hints:[[16.67,"Use 72, not 100."]],why:"72 ÷ 6 = 12"},
   {t:"num",q:"You want to double your money in <b>8 years</b>. What return do you need?",a:9,post:"%",hints:[[12.5,"Use 72, not 100: 72 ÷ 8."]],why:"72 ÷ 8 = 9%"},
-  {t:"num",q:"About how much does $10,000 grow to in 24 years at 9%? (How many doublings is that?)",a:80000,pre:"$",
+  {fig:{k:"chain",nodes:["$10,000","…","…","?"],ops:["8 yrs","8 yrs","8 yrs"]},t:"num",q:"About how much does $10,000 grow to in 24 years at 9%? (How many doublings is that?)",a:80000,pre:"$",
     hints:[[30000,"Three doublings is × 2 × 2 × 2 = × 8, not × 3."],[20000,"9% doubles every 8 years. 24 years is three doublings."]],why:"72 ÷ 9 = 8 years per doubling. 24 years = 3 doublings: 10,000 × 8 = $80,000"},
   {t:"read",html:"<p>It works against you too. Credit card debt at 24% doubles in about <b>3 years</b>. Inflation at 3% halves what cash buys in about <b>24 years</b>.</p>"},
   {t:"gen",n:3}
@@ -1764,7 +1870,7 @@ var UNITS=[
 
 {id:"grow-5",title:"Inflation and real returns",skill:"grow-real",steps:[
   {t:"read",html:"<p>Inflation means prices rise, so each dollar buys less. At 3% inflation, $100 next year buys what about $97 buys today.</p>",widget:"inflation"},
-  {t:"read",html:"<p>What matters is your <b>real return</b>, the growth in what your money can buy:</p><p><span class='f'>real ≈ return − inflation</span></p><p class='ex'>Savings at 4% with 3% inflation: really about +1%.</p>",
+  {fig:{k:"split",parts:[["Real return",1,"fc1"],["Inflation",3,"fc2"]],u:"%",dp:0,total:"Savings rate",nopct:true},t:"read",html:"<p>What matters is your <b>real return</b>, the growth in what your money can buy:</p><p><span class='f'>real ≈ return − inflation</span></p><p class='ex'>Savings at 4% with 3% inflation: really about +1%.</p>",
     code:"// the exact version:\nconst real = (1 + nominal) / (1 + inflation) - 1;\n// (1.04 / 1.03) - 1 ≈ 0.0097"},
   {t:"num",q:"An investment returns 7% and inflation is 2.5%. Roughly what's the real return?",a:4.5,post:"%",hints:[[9.5,"Inflation takes away from your return, so subtract it."]],why:"7 − 2.5 = 4.5%"},
   {t:"num",q:"A savings account pays 1% and inflation is 3%. Real return? (Use − if negative.)",a:-2,post:"%",hints:[[2,"Your money grows slower than prices, so the real return is negative."],[4,"Subtract inflation: 1 − 3."]],why:"1 − 3 = −2%: you're losing buying power."},
@@ -1776,7 +1882,7 @@ var UNITS=[
 {id:"alg",title:"Algebra: undoing a function",blurb:"Solve for the number you don't know: break-even, rates, prices.",lessons:[
 
 {id:"alg-1",title:"Formulas are functions",skill:"alg-eval",steps:[
-  {t:"read",html:"<p>A formula is a function: numbers go in, a number comes out.</p><p><span class='f'>profit = revenue − costs</span></p><p>The letters are just parameter names.</p>",
+  {fig:{k:"chain",nodes:["5","11"],ops:["f(x) = 2x + 1"],note:"A number goes in, a number comes out"},t:"read",html:"<p>A formula is a function: numbers go in, a number comes out.</p><p><span class='f'>profit = revenue − costs</span></p><p>The letters are just parameter names.</p>",
     code:"function profit(price, units, fixed, unitCost) {\n  return price * units - (fixed + unitCost * units);\n}"},
   {t:"read",html:"<p>The order of operations is the same as in code: brackets first, then × and ÷, then + and −.</p><p class='ex'>3 + 4 × 5 = 3 + 20 = 23 (not 35)</p>",code:"3 + 4 * 5;   // 23\n(3 + 4) * 5; // 35"},
   {t:"num",q:"What's <b>10 − 2 × 3</b>?",a:4,hints:[[24,"Multiply first: 2 × 3 = 6, then 10 − 6."]],why:"10 − 6 = 4"},
@@ -1788,13 +1894,13 @@ var UNITS=[
 ]},
 
 {id:"alg-2",title:"Undoing a function",skill:"alg-solve",steps:[
-  {t:"read",html:"<p>Solving an equation means running a function <b>backwards</b>.</p><p>f(x) = 3x + 20 does two things: <b>× 3</b>, then <b>+ 20</b>.</p><p>If f(x) = 110, undo them in reverse order: <b>− 20</b>, then <b>÷ 3</b>.</p><p class='ex'>110 − 20 = 90 → 90 ÷ 3 = 30, so x = 30</p>",
+  {fig:{k:"chain",nodes:["x","3x","3x + 20"],ops:["× 3","+ 20"],back:"undo: − 20, then ÷ 3"},t:"read",html:"<p>Solving an equation means running a function <b>backwards</b>.</p><p>f(x) = 3x + 20 does two things: <b>× 3</b>, then <b>+ 20</b>.</p><p>If f(x) = 110, undo them in reverse order: <b>− 20</b>, then <b>÷ 3</b>.</p><p class='ex'>110 − 20 = 90 → 90 ÷ 3 = 30, so x = 30</p>",
     code:"const f = x => 3 * x + 20;        // forward\nconst undo = y => (y - 20) / 3;   // backward: last step first\nundo(110); // 30\nf(30);     // 110 ✓"},
   {t:"read",html:"<p>It's like getting dressed: socks go on before shoes, but shoes come off first. The last thing done is the first thing undone.</p><p>Each undo is the opposite operation: + ↔ −, × ↔ ÷.</p>"},
   {t:"num",q:"Solve: <b>x + 45 = 120</b>",a:75,hints:[[165,"Undo + 45 by subtracting 45."]],why:"120 − 45 = 75"},
   {t:"num",q:"Solve: <b>4x = 96</b>",a:24,hints:[[384,"4x means 4 × x. Undo × 4 by dividing."],[92,"x is multiplied by 4, so divide, don't subtract."]],why:"96 ÷ 4 = 24"},
-  {t:"num",q:"Solve: <b>5x + 15 = 90</b>",a:15,hints:[[21,"Undo + 15 by subtracting 15, not adding."],[3,"Undo in reverse order: take away 15 first, then divide by 5."],[75,"Nearly. Now undo × 5: divide by 5."]],why:"(90 − 15) ÷ 5 = 75 ÷ 5 = 15"},
-  {t:"num",q:"A phone plan costs $20 a month plus $5 per GB of data. Your bill was $45. How many GB did you use?",a:5,post:" GB",
+  {fig:{k:"balance",left:"5x + 15",right:"90"},t:"num",q:"Solve: <b>5x + 15 = 90</b>",a:15,hints:[[21,"Undo + 15 by subtracting 15, not adding."],[3,"Undo in reverse order: take away 15 first, then divide by 5."],[75,"Nearly. Now undo × 5: divide by 5."]],why:"(90 − 15) ÷ 5 = 75 ÷ 5 = 15"},
+  {fig:{k:"balance",left:"20 + 5x",right:"45"},t:"num",q:"A phone plan costs $20 a month plus $5 per GB of data. Your bill was $45. How many GB did you use?",a:5,post:" GB",
     hints:[[9,"Take off the fixed $20 first, then divide by $5."],[13,"Subtract the $20, don't add it."],[25,"That's the data part of the bill. Divide by $5 per GB."]],why:"(45 − 20) ÷ 5 = 5 GB"},
   {t:"choice",q:"Which function undoes <b>f</b>?",code:"const f = x => 4 * x + 7;",opts:["y => (y - 7) / 4","y => y / 4 - 7","y => (y + 7) / 4","y => 4 * y - 7"],a:0,
     fb:{1:"That undoes × 4 first. Undo the last step (+ 7) first.",2:"Undo + 7 by subtracting 7.",3:"Undo × 4 by dividing by 4."},why:"Subtract 7, then divide by 4. Check: f(2) = 15, and (15 − 7) ÷ 4 = 2."},
@@ -1803,7 +1909,7 @@ var UNITS=[
 
 {id:"alg-3",title:"Break-even",skill:"alg-breakeven",steps:[
   {t:"read",html:"<p>A business has <b>fixed costs</b> (rent, software) that it pays no matter what, and <b>unit costs</b> for each thing it makes.</p><p>Each sale's price minus its unit cost is what it <b>contributes</b> toward the fixed costs.</p><p class='ex'>T-shirt sells for $25, costs $10 to make → each sale contributes $15</p>"},
-  {t:"read",html:"<p>You <b>break even</b> once enough sales have covered the fixed costs:</p><p><span class='f'>units = fixed ÷ (price − unit cost)</span></p><p>That's just solving fixed + unit cost × x = price × x for x.</p>",
+  {fig:{k:"line",s:[[0,400,800,1200,1600,2000,2400,2800,3200,3600,4000],[1200,1360,1520,1680,1840,2000,2160,2320,2480,2640,2800]],names:["Revenue","Costs"],x:["0 units","200 units"],u:"$",dp:0,marks:[[0,5,"break-even: 100 units"]],note:"Example: $1,200 fixed, sells for $20, costs $8 each"},t:"read",html:"<p>You <b>break even</b> once enough sales have covered the fixed costs:</p><p><span class='f'>units = fixed ÷ (price − unit cost)</span></p><p>That's just solving fixed + unit cost × x = price × x for x.</p>",
     code:"const breakEven = fixed / (price - unitCost);\n// 3000 / (25 - 10) = 200 shirts"},
   {t:"read",html:"<p>Drag the sliders. Where the lines cross, you stop losing money.</p>",widget:"breakeven"},
   {t:"num",q:"Fixed costs are $3,000 a month. T-shirts sell for $25 and cost $10 to make. How many shirts to break even?",a:200,post:" shirts",
@@ -1821,7 +1927,7 @@ var UNITS=[
   {t:"choice",q:"<span class='f'>P/E = price ÷ earnings</span><br><br>Solve for <b>price</b>.",opts:["price = P/E × earnings","price = P/E ÷ earnings","price = earnings ÷ P/E","price = P/E − earnings"],a:0,
     fb:{1:"Price is divided by earnings, so undo it by multiplying.",2:"Price is divided by earnings, so undo it by multiplying."},why:"Multiply both sides by earnings."},
   {t:"num",q:"A stock's P/E is 20 and it earns $3 a share. What's the share price?",a:60,pre:"$",hints:[[6.67,"price = P/E × earnings: multiply."]],why:"20 × 3 = $60"},
-  {t:"read",html:"<p>Simple interest: <span class='f'>I = P × r × t</span></p><p>To find the rate, divide both sides by P × t:</p><p><span class='f'>r = I ÷ (P × t)</span></p>",code:"const rate = interest / (principal * years);"},
+  {fig:{k:"balance",left:"I",right:"P × r × t",op:"÷ (P × t) on both sides"},t:"read",html:"<p>Simple interest: <span class='f'>I = P × r × t</span></p><p>To find the rate, divide both sides by P × t:</p><p><span class='f'>r = I ÷ (P × t)</span></p>",code:"const rate = interest / (principal * years);"},
   {t:"num",q:"You earned $300 of simple interest on $2,000 over 3 years. What yearly rate is that?",a:5,post:"%",
     hints:[[15,"That's the rate over all 3 years. Divide by the years too."],[0.05,"That's the decimal. Multiply by 100 for the percent."]],why:"300 ÷ (2,000 × 3) = 300 ÷ 6,000 = 0.05 = 5%"},
   {t:"gen",n:4}
@@ -1829,7 +1935,7 @@ var UNITS=[
 
 {id:"alg-5",title:"When two plans cost the same",skill:"alg-plans",steps:[
   {t:"read",html:"<p>Gym A: <b>$50</b> to join, <b>$10</b> a visit. Gym B: <b>$200</b> to join, <b>$5</b> a visit.</p><p>Which is cheaper depends on how often you go. Drag the slider.</p>",widget:"plans"},
-  {t:"read",html:"<p>Find where they cost the same by setting the two costs equal, then collecting the x terms on one side:</p><p class='ex'>50 + 10x = 200 + 5x<br>− 5x from both sides: 50 + 5x = 200<br>− 50 from both sides: 5x = 150<br>÷ 5: x = 30 visits</p>",
+  {fig:{k:"balance",left:"50 + 10x",right:"200 + 5x"},t:"read",html:"<p>Find where they cost the same by setting the two costs equal, then collecting the x terms on one side:</p><p class='ex'>50 + 10x = 200 + 5x<br>− 5x from both sides: 50 + 5x = 200<br>− 50 from both sides: 5x = 150<br>÷ 5: x = 30 visits</p>",
     code:"// where two lines cross\nconst visits = (feeB - feeA) / (perVisitA - perVisitB);\n// (200 - 50) / (10 - 5) = 30"},
   {t:"choice",q:"You'll go to the gym <b>50 times</b> this year. Which gym is cheaper?",opts:["Gym B","Gym A","They cost the same"],a:0,
     fb:{1:"Work out both: A = 50 + 10 × 50 = $550, B = 200 + 5 × 50 = $450.",2:"They only match at 30 visits."},why:"A = $550, B = $450. Past 30 visits, the cheaper visits win."},
@@ -1843,18 +1949,18 @@ var UNITS=[
 {id:"log",title:"Logarithms",blurb:"How many doublings? How many years? Logs count multiplications.",lessons:[
 
 {id:"log-1",title:"Logs count multiplications",skill:"log-count",steps:[
-  {t:"read",html:"<p>A <b>logarithm</b> answers one question: how many times do I multiply by the base to get this number?</p><p class='ex'>2 × 2 × 2 = 8, so log<sub>2</sub> 8 = 3</p>",
+  {fig:{k:"tiles",items:["2","4","8"],grow:true,vals:[2,4,8],cap:"2 × 2 × 2 = 8: three 2s, so log₂ 8 = 3"},t:"read",html:"<p>A <b>logarithm</b> answers one question: how many times do I multiply by the base to get this number?</p><p class='ex'>2 × 2 × 2 = 8, so log<sub>2</sub> 8 = 3</p>",
     code:"function log2(n) {\n  let count = 0;\n  while (n > 1) { n /= 2; count++; }\n  return count;\n}\nlog2(8); // 3"},
   {t:"read",html:"<p><b>Base 10</b> counts zeros: log<sub>10</sub> 1,000 = 3.</p><p><b>Base 2</b> counts doublings, which is the one for money: if your balance grew ×8, it doubled log<sub>2</sub> 8 = 3 times.</p>"},
   {t:"num",q:"log<sub>2</sub> 32 = ?",a:5,hints:[[16,"Count the 2s: 2 × 2 × 2 × 2 × 2 = 32."],[6,"Count again: 2<sup>5</sup> = 32."]],why:"2<sup>5</sup> = 32"},
   {t:"num",q:"log<sub>10</sub> 1,000,000 = ?",a:6,hints:[[7,"Count the zeros, not the digits."]],why:"10<sup>6</sup> = 1,000,000"},
-  {t:"num",q:"An investment grew from $1,000 to $16,000. How many times did it double?",a:4,post:" doublings",
+  {fig:{k:"chain",nodes:["$1,000","$2,000","…","$16,000"],ops:["× 2","× 2","× 2"]},t:"num",q:"An investment grew from $1,000 to $16,000. How many times did it double?",a:4,post:" doublings",
     hints:[[16,"That's how many times bigger it got. Doublings count the 2s: 16 = 2<sup>4</sup>."],[8,"Count them: $1k → $2k → $4k → $8k → $16k."]],why:"×16 = 2<sup>4</sup>: four doublings"},
   {t:"gen",n:3}
 ]},
 
 {id:"log-2",title:"Halving: why binary search is fast",skill:"log-halve",steps:[
-  {t:"read",html:"<p>Binary search checks the middle of a sorted list and throws away half every guess.</p><p>From 1,024 items to 1 takes log<sub>2</sub> 1,024 = <b>10</b> guesses. Checking one by one could take 1,024.</p>",
+  {fig:{k:"tiles",items:["1,024","512","256","…","1"],grow:true,vals:[1024,512,256,60,4],cap:"Halve each guess: 10 halvings"},t:"read",html:"<p>Binary search checks the middle of a sorted list and throws away half every guess.</p><p>From 1,024 items to 1 takes log<sub>2</sub> 1,024 = <b>10</b> guesses. Checking one by one could take 1,024.</p>",
     code:"function search(arr, x) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {           // runs ~log2(n) times\n    const mid = (lo + hi) >> 1;\n    if (arr[mid] === x) return mid;\n    arr[mid] < x ? lo = mid + 1 : hi = mid - 1;\n  }\n  return -1;\n}"},
   {t:"read",html:"<p>Drag the list size. Logs grow very slowly.</p>",widget:"halving"},
   {t:"read",html:"<p>A handy anchor: <b>2<sup>10</sup> = 1,024 ≈ 1,000</b>.</p><p>So every ×1,000 is about 10 more halvings: a thousand ≈ 10, a million ≈ 20, a billion ≈ 30.</p>"},
@@ -1873,7 +1979,7 @@ var UNITS=[
     code:"Math.log2(32);    // 5\nMath.log10(1000); // 3\nMath.log(x);      // natural log, base e ≈ 2.718"},
   {t:"num",q:"Solve: <b>3<sup>x</sup> = 81</b>",a:4,hints:[[27,"x is the exponent: how many 3s multiply to make 81?"]],why:"3 × 3 × 3 × 3 = 81"},
   {t:"num",q:"Solve: <b>10<sup>x</sup> = 0.01</b>",a:-2,hints:[[2,"0.01 = 1/100 = 10<sup>−2</sup>. Numbers below 1 have negative logs."]],why:"10<sup>−2</sup> = 1/100 = 0.01"},
-  {t:"read",html:"<p>The superpower: logs turn <b>multiplication into addition</b>.</p><p><span class='f'>log(a × b) = log a + log b</span></p><p class='ex'>log<sub>10</sub>(100 × 1,000) = 2 + 3 = 5</p><p>And they bring exponents down: <span class='f'>log(a<sup>n</sup>) = n × log a</span>. That's how you solve for an exponent.</p>"},
+  {fig:{k:"numline",lo:0,hi:6,ticks:[0,1,2,3,4,5,6],jumps:[[0,2,"+2 (× 100)"],[2,5,"+3 (× 1,000)"]],m:[[5,"log = 5"]]},t:"read",html:"<p>The superpower: logs turn <b>multiplication into addition</b>.</p><p><span class='f'>log(a × b) = log a + log b</span></p><p class='ex'>log<sub>10</sub>(100 × 1,000) = 2 + 3 = 5</p><p>And they bring exponents down: <span class='f'>log(a<sup>n</sup>) = n × log a</span>. That's how you solve for an exponent.</p>"},
   {t:"num",q:"log<sub>10</sub>(100 × 10,000) = ?",a:6,hints:[[8,"Add the logs, don't multiply them: 2 + 4."]],why:"2 + 4 = 6"},
   {t:"choice",q:"log(a<sup>n</sup>) equals:",opts:["n × log a","(log a)<sup>n</sup>","log a + n","log(n × a)"],a:0,
     fb:{1:"The exponent comes down in front as a multiplier.",2:"The exponent multiplies, it doesn't add."},why:"Example: log<sub>10</sub>(100<sup>3</sup>) = 3 × 2 = 6, and 100<sup>3</sup> = 1,000,000 ✓"},
@@ -1881,7 +1987,7 @@ var UNITS=[
 ]},
 
 {id:"log-4",title:"How long until…?",skill:"log-time",steps:[
-  {t:"read",html:"<p>The Rule of 72 is an estimate. To solve <span class='f'>start × (1 + r)<sup>n</sup> = target</span> for n exactly:</p><p class='ex'>÷ start: (1 + r)<sup>n</sup> = target ÷ start<br>take logs: n × ln(1 + r) = ln(target ÷ start)</p><p><span class='f'>n = ln(target ÷ start) ÷ ln(1 + r)</span></p>",
+  {fig:{k:"chain",nodes:["start","target"],ops:["× (1 + r)ⁿ"],back:"n = ln(target ÷ start) ÷ ln(1 + r)"},t:"read",html:"<p>The Rule of 72 is an estimate. To solve <span class='f'>start × (1 + r)<sup>n</sup> = target</span> for n exactly:</p><p class='ex'>÷ start: (1 + r)<sup>n</sup> = target ÷ start<br>take logs: n × ln(1 + r) = ln(target ÷ start)</p><p><span class='f'>n = ln(target ÷ start) ÷ ln(1 + r)</span></p>",
     code:"const years = Math.log(target / start) / Math.log(1 + r);"},
   {t:"read",html:"<p><b>ln</b> is the natural log (base e ≈ 2.718), the one calculators and <code>Math.log</code> use. Any base works if you use the same one on top and bottom. The questions here give you the log values.</p>"},
   {t:"num",q:"$1,000 grows at 7% a year. How many years until it's $2,000?<br><span class='muted'>(ln 2 ≈ 0.6931, ln 1.07 ≈ 0.0677)</span>",a:10.24,post:" years",tol:0.15,
@@ -1907,7 +2013,7 @@ var UNITS=[
 {id:"sum",title:"Sums and series",blurb:"Adding up deposits, payments and growth: Σ is a for loop.",lessons:[
 
 {id:"sum-1",title:"Σ is a for loop",skill:"sum-sigma",steps:[
-  {t:"read",html:"<p><b>Σ</b> (capital sigma) means <b>add them all up</b>.</p><p><span class='f'>Σ<sub>i=1</sub><sup>4</sup> 2i</span></p><p>Read it as: for i from 1 to 4, add 2i.</p><p class='ex'>2 + 4 + 6 + 8 = 20</p>",
+  {fig:{k:"tiles",items:["2","4","6","8"],ops:["+","+","+"],cap:"i = 1, 2, 3, 4 → 2 + 4 + 6 + 8 = 20"},t:"read",html:"<p><b>Σ</b> (capital sigma) means <b>add them all up</b>.</p><p><span class='f'>Σ<sub>i=1</sub><sup>4</sup> 2i</span></p><p>Read it as: for i from 1 to 4, add 2i.</p><p class='ex'>2 + 4 + 6 + 8 = 20</p>",
     code:"let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  total += 2 * i;\n}\n// total = 20"},
   {t:"read",html:"<p>The bottom is where the counter starts, the top is where it stops (inclusive), and what follows is the loop body.</p><p>In finance, Σ adds up a stream of cash flows: deposits, payments, dividends.</p>"},
   {t:"num",q:"Work out <span class='f'>Σ<sub>i=1</sub><sup>5</sup> i</span>",a:15,hints:[[5,"That's only the last term. Add every term: 1 + 2 + 3 + 4 + 5."]],why:"1 + 2 + 3 + 4 + 5 = 15"},
@@ -1922,7 +2028,7 @@ var UNITS=[
   {t:"read",html:"<p>The classic trick for 1 + 2 + … + 100: pair the ends.</p><p class='ex'>1 + 100 = 101<br>2 + 99 = 101<br>… 50 pairs of 101 = 5,050</p><p><span class='f'>sum = number of terms × (first + last) ÷ 2</span></p>",
     code:"// O(n) loop\nlet s = 0; for (let i = 1; i <= n; i++) s += i;\n// O(1) formula, same answer\nconst s2 = n * (n + 1) / 2;"},
   {t:"num",q:"What's 1 + 2 + 3 + … + 50?",a:1275,hints:[[2550,"Don't forget the ÷ 2: 50 × 51 ÷ 2."],[1250,"Each pair adds to 51, not 50."]],why:"50 × 51 ÷ 2 = 1,275"},
-  {t:"read",html:"<p>It works for any list that goes up by the same amount each time (an <b>arithmetic series</b>), not just 1, 2, 3.</p><p class='ex'>Save $100 in month 1, $110 in month 2, … $210 in month 12.<br>Total = 12 × (100 + 210) ÷ 2 = $1,860</p>"},
+  {fig:{k:"tiles",items:["$100","$110","$120","…","$200","$210"],grow:true,vals:[100,110,120,150,200,210],cap:"Pair the ends: $100 + $210 = $310, six times"},t:"read",html:"<p>It works for any list that goes up by the same amount each time (an <b>arithmetic series</b>), not just 1, 2, 3.</p><p class='ex'>Save $100 in month 1, $110 in month 2, … $210 in month 12.<br>Total = 12 × (100 + 210) ÷ 2 = $1,860</p>"},
   {t:"num",q:"You save $200 the first month and $20 more each month after that, for 10 months. What's the last month's deposit?",a:380,pre:"$",
     hints:[[400,"Month 1 has no increase yet, so month 10 has 9 increases: 200 + 9 × 20."],[220,"That's month 2. Month 10 has 9 increases."]],why:"200 + 9 × 20 = $380"},
   {t:"num",q:"And the total over the 10 months?",a:2900,pre:"$",hints:[[2000,"That ignores the increases."],[580,"That's one pair. There are 5 pairs."],[5800,"Don't forget the ÷ 2."]],why:"10 × (200 + 380) ÷ 2 = $2,900"},
@@ -1930,19 +2036,19 @@ var UNITS=[
 ]},
 
 {id:"sum-3",title:"Geometric series",skill:"sum-geo",steps:[
-  {t:"read",html:"<p>When each term is the last one <b>multiplied</b> by the same number, it's a <b>geometric series</b>.</p><p class='ex'>1 + 2 + 4 + 8 + 16 = 31</p><p>Notice 31 = 32 − 1. Doubling sums are always one less than the next doubling.</p>",
+  {fig:{k:"tiles",items:["1","2","4","8","16"],grow:true,vals:[1,2,4,8,16],cap:"Each term × 2"},t:"read",html:"<p>When each term is the last one <b>multiplied</b> by the same number, it's a <b>geometric series</b>.</p><p class='ex'>1 + 2 + 4 + 8 + 16 = 31</p><p>Notice 31 = 32 − 1. Doubling sums are always one less than the next doubling.</p>",
     code:"let s = 0, term = 1;\nfor (let i = 0; i < 5; i++) { s += term; term *= 2; }\n// s = 31 = 2**5 - 1"},
   {t:"read",html:"<p>The general formula, for first term a, multiplier r and n terms:</p><p><span class='f'>sum = a × (r<sup>n</sup> − 1) ÷ (r − 1)</span></p><p>Every savings plan and loan is a geometric series in disguise, because compound growth multiplies.</p>"},
   {t:"num",q:"What's 1 + 2 + 4 + … + 512?",a:1023,hints:[[1024,"Nearly: one less than the next doubling."],[512,"That's the last term. Add them all."]],why:"1,024 − 1 = 1,023"},
   {t:"num",q:"What's 2 + 6 + 18 + 54? (Each term × 3.)",a:80,hints:[[162,"That's the next term. Add these four."]],why:"2 × (3<sup>4</sup> − 1) ÷ (3 − 1) = 2 × 80 ÷ 2 = 80"},
-  {t:"read",html:"<p>If the multiplier is <b>less than 1</b>, the terms shrink and the sum levels off, even if you add forever:</p><p class='ex'>1 + ½ + ¼ + ⅛ + … → 2</p><p><span class='f'>forever sum = a ÷ (1 − r)</span></p><p>That's the idea behind valuing a stock as all its future dividends.</p>"},
+  {fig:{k:"split",parts:[["1",1],["½",0.5],["¼",0.25],["⅛",0.125],["…",0.125,"fmuted"]],u:"",dp:3,title:"1 + ½ + ¼ + … fills up to 2",nopct:true},t:"read",html:"<p>If the multiplier is <b>less than 1</b>, the terms shrink and the sum levels off, even if you add forever:</p><p class='ex'>1 + ½ + ¼ + ⅛ + … → 2</p><p><span class='f'>forever sum = a ÷ (1 − r)</span></p><p>That's the idea behind valuing a stock as all its future dividends.</p>"},
   {t:"choice",q:"A stock pays $5 a year forever. Valued at 10% a year, each future dividend is worth less today: 5 ÷ 1.1, 5 ÷ 1.1², … The sum comes to 5 ÷ 0.1. What's that?",
     opts:["$50","$5","Infinite","$0.50"],a:0,fb:{2:"The terms shrink fast enough that the sum levels off.",3:"Dividing by 0.1 is the same as × 10."},why:"5 ÷ 0.1 = $50. This is the simplest stock valuation model (a perpetuity)."},
   {t:"gen",n:3}
 ]},
 
 {id:"sum-4",title:"Saving every year",skill:"sum-annuity",steps:[
-  {t:"read",html:"<p>Put in the same amount every year and each deposit compounds for a different number of years. Over 3 years at 7%, $1,000 a year becomes:</p><p class='ex'>1,000 × 1.07² + 1,000 × 1.07 + 1,000 = $3,215</p><p>That's a geometric series.</p>",
+  {fig:{k:"bars",items:[["Deposit 1",1144.9],["Deposit 2",1070],["Deposit 3",1000]],u:"$",dp:0,note:"Deposit 1 grows 2 years, deposit 2 one year, deposit 3 not at all"},t:"read",html:"<p>Put in the same amount every year and each deposit compounds for a different number of years. Over 3 years at 7%, $1,000 a year becomes:</p><p class='ex'>1,000 × 1.07² + 1,000 × 1.07 + 1,000 = $3,215</p><p>That's a geometric series.</p>",
     code:"let b = 0;\nfor (let y = 0; y < 3; y++) {\n  b = b * 1.07 + 1000; // grow, then deposit\n}\n// b ≈ 3214.90"},
   {t:"read",html:"<p>Summing it gives the <b>savings formula</b>:</p><p><span class='f'>FV = deposit × ((1 + r)<sup>n</sup> − 1) ÷ r</span></p><p>The part after the deposit is the <b>savings factor</b>. The questions give it to you.</p>"},
   {t:"read",html:"<p>Drag the sliders. The longer you go, the more of the total is growth rather than deposits.</p>",widget:"savings"},
@@ -1954,7 +2060,7 @@ var UNITS=[
 ]},
 
 {id:"sum-5",title:"Loan payments",skill:"sum-loan",steps:[
-  {t:"read",html:"<p>A loan is a savings plan in reverse. Each month, interest is charged on what you still owe, and your payment covers that interest plus a bit of the balance.</p>",
+  {fig:{k:"split",parts:[["Interest on what you owe",100,"fc2"],["Pays down the balance",250,"fc1"]],u:"$",total:"Monthly payment",note:"Example: $10,000 at 12% a year, $350 a month"},t:"read",html:"<p>A loan is a savings plan in reverse. Each month, interest is charged on what you still owe, and your payment covers that interest plus a bit of the balance.</p>",
     code:"let owed = 20000, r = 0.06 / 12;\nwhile (owed > 0) {\n  const interest = owed * r;\n  owed = owed + interest - payment;\n}"},
   {t:"read",html:"<p>The payment that brings the balance to exactly 0 comes from a geometric series:</p><p><span class='f'>payment = loan × r ÷ (1 − (1 + r)<sup>−n</sup>)</span></p><p>with r the <b>monthly</b> rate and n the number of months. Lenders publish it as a payment <b>per $1,000</b> borrowed.</p>"},
   {t:"read",html:"<p>Try a loan. Watch the interest when you stretch it out.</p>",widget:"loan"},
@@ -1971,7 +2077,7 @@ var UNITS=[
 {id:"fn",title:"Functions and graphs",blurb:"Slopes are rates. Lines add, curves multiply.",lessons:[
 
 {id:"fn-1",title:"Reading a graph",skill:"fn-read",steps:[
-  {t:"read",html:"<p>A graph draws a function: every input x on the horizontal axis gets an output y on the vertical axis.</p><p>A point (x, y) means: at <b>this</b> x, the value is <b>that</b> y. First across, then up.</p>",
+  {fig:{k:"line",s:[[1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200,3400]],x:["Month 0","Month 12"],u:"$",dp:0,marks:[[0,6,"(6, 2,200)"]]},t:"read",html:"<p>A graph draws a function: every input x on the horizontal axis gets an output y on the vertical axis.</p><p>A point (x, y) means: at <b>this</b> x, the value is <b>that</b> y. First across, then up.</p>",
     code:"const savings = month => 200 * month + 1000;\nsavings(6); // 2200 → the point (6, 2200)"},
   {t:"choice",q:"A chart plots your balance (y, dollars) against months (x). What does the point (6, 2,200) mean?",
     opts:["After 6 months, the balance is $2,200","After 2,200 months, the balance is $6","The balance grows $2,200 a month"],a:0,
@@ -1984,18 +2090,18 @@ var UNITS=[
 ]},
 
 {id:"fn-2",title:"Slope is a rate",skill:"fn-slope",steps:[
-  {t:"read",html:"<p>The <b>slope</b> says how steep a line is: how much y changes for each step of x.</p><p><span class='f'>slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁)</span></p><p>On money graphs, slope is a <b>rate</b>: dollars per month, dollars per year.</p>",
+  {fig:{k:"line",s:[[500,800,1100,1400,1700,2000,2300,2600,2900]],x:["Month 0","Month 8"],u:"$",dp:0,marks:[[0,2,"(2, 1,100)"],[0,6,"(6, 2,300)"]],note:"rise 1,200 ÷ run 4 = $300 a month"},t:"read",html:"<p>The <b>slope</b> says how steep a line is: how much y changes for each step of x.</p><p><span class='f'>slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁)</span></p><p>On money graphs, slope is a <b>rate</b>: dollars per month, dollars per year.</p>",
     code:"const slope = (y2 - y1) / (x2 - x1);"},
   {t:"read",html:"<p>Drag the sliders. The triangle shows rise over a run of 1.</p>",widget:"slope"},
   {t:"num",q:"Your balance was $1,500 in month 2 and $2,700 in month 6. What's the slope, in dollars per month?",a:300,pre:"$",
     hints:[[1200,"That's the total rise. Divide by the run: 6 − 2 = 4 months."],[200,"The run is 6 − 2 = 4 months, not 6."],[450,"Use 2,700 − 1,500 for the rise."]],why:"(2,700 − 1,500) ÷ (6 − 2) = 1,200 ÷ 4 = $300 a month"},
-  {t:"num",q:"A $30,000 car is worth $18,000 after 4 years, dropping in a straight line. What's the slope, in dollars per year? (Use − if it goes down.)",a:-3000,pre:"$",
+  {fig:{k:"line",s:[[30000,27000,24000,21000,18000]],x:["Year 0","Year 4"],u:"$",dp:0,marks:[[0,0,"$30,000"],[0,4,"$18,000"]]},t:"num",q:"A $30,000 car is worth $18,000 after 4 years, dropping in a straight line. What's the slope, in dollars per year? (Use − if it goes down.)",a:-3000,pre:"$",
     hints:[[3000,"It's losing value, so the slope is negative."],[-12000,"That's the total drop. Divide by 4 years."]],why:"(18,000 − 30,000) ÷ 4 = −$3,000 a year"},
   {t:"gen",n:3}
 ]},
 
 {id:"fn-3",title:"Lines: y = mx + b",skill:"fn-line",steps:[
-  {t:"read",html:"<p>Every straight line is <span class='f'>y = mx + b</span></p><p><b>m</b> is the slope (the rate). <b>b</b> is where the line crosses the y-axis, the value at x = 0 (the starting amount or fixed fee).</p><p class='ex'>Phone plan: $20 a month + $5 per GB → y = 5x + 20</p>",
+  {fig:{k:"line",s:[[20,25,30,35,40,45,50,55,60]],x:["0 GB","8 GB"],u:"$",dp:0,marks:[[0,0,"b = $20"],[0,4,"slope: +$5 per GB"]]},t:"read",html:"<p>Every straight line is <span class='f'>y = mx + b</span></p><p><b>m</b> is the slope (the rate). <b>b</b> is where the line crosses the y-axis, the value at x = 0 (the starting amount or fixed fee).</p><p class='ex'>Phone plan: $20 a month + $5 per GB → y = 5x + 20</p>",
     code:"const cost = gb => 5 * gb + 20; // m = 5, b = 20"},
   {t:"choice",q:"A gym costs $40 a month plus $3 per class. Which equation gives the monthly cost y for x classes?",opts:["y = 3x + 40","y = 40x + 3","y = 43x","y = 3x − 40"],a:0,
     fb:{1:"The per-class price multiplies x. The fixed fee is b.",2:"The $40 is paid once a month, not per class.",3:"The fee adds to the cost."},why:"m = 3 per class, b = $40 at zero classes."},
@@ -2008,7 +2114,7 @@ var UNITS=[
 ]},
 
 {id:"fn-4",title:"Linear vs exponential",skill:"fn-growth",steps:[
-  {t:"read",html:"<p><b>Linear</b> growth adds the same amount each step: a straight line.</p><p><b>Exponential</b> growth multiplies by the same factor each step: a curve that keeps getting steeper.</p><p class='ex'>Linear: 100, 150, 200, 250 (+50)<br>Exponential: 100, 150, 225, 337.5 (×1.5)</p>",
+  {fig:{k:"line",s:[[100,150,200,250,300,350,400,450],[100,150,225,337.5,506.25,759.38,1139.06,1708.59]],names:["Linear: + 50","Exponential: × 1.5"],x:["Step 0","Step 7"],dp:0},t:"read",html:"<p><b>Linear</b> growth adds the same amount each step: a straight line.</p><p><b>Exponential</b> growth multiplies by the same factor each step: a curve that keeps getting steeper.</p><p class='ex'>Linear: 100, 150, 200, 250 (+50)<br>Exponential: 100, 150, 225, 337.5 (×1.5)</p>",
     code:"let lin = 100, exp = 100;\nfor (let i = 0; i < 3; i++) {\n  lin += 50;   // add\n  exp *= 1.5;  // multiply\n}"},
   {t:"read",html:"<p>Linear can start ahead, but exponential always wins eventually. Drag to find the crossover.</p>",widget:"race"},
   {t:"num",q:"What comes next? <b>200, 240, 288, 345.6, …</b>",a:414.72,tol:0.5,hints:[[403.2,"The jumps keep growing: check the ratio. Each term × 1.2."],[385.6,"It's not +40 each time: 240 → 288 is +48. Each term × 1.2."]],why:"× 1.2 each time: 345.6 × 1.2 = 414.72"},
@@ -2018,7 +2124,7 @@ var UNITS=[
 
 {id:"fn-5",title:"Reading financial charts",skill:"fn-charts",steps:[
   {t:"read",html:"<p>Three things to read off any price chart:</p><p><b>Drawdown</b>: the % drop from the highest point so far.<br><b>Average change</b>: total change ÷ time.<br><b>Growth rate</b>: the steady yearly % that gets from start to end (CAGR).</p>",widget:"drawdown"},
-  {t:"num",q:"A fund peaked at $250 and fell to $175. What's the drawdown?",a:30,post:"%",hints:[[42.86,"Divide by the peak, where it fell from: $250."],[75,"That's the dollar drop. Divide by $250."]],why:"75 ÷ 250 = 30%"},
+  {fig:{k:"line",s:[[150,200,250,220,175]],u:"$",dp:0,x:["Start","Now"],marks:[[0,2,"peak $250"],[0,4,"$175"]]},t:"num",q:"A fund peaked at $250 and fell to $175. What's the drawdown?",a:30,post:"%",hints:[[42.86,"Divide by the peak, where it fell from: $250."],[75,"That's the dollar drop. Divide by $250."]],why:"75 ÷ 250 = 30%"},
   {t:"read",html:"<p>To find the steady growth rate, solve (1 + r)<sup>years</sup> = end ÷ start. It's lower than just dividing the total gain by the years, because compounding does part of the work.</p>",
     code:"const cagr = Math.pow(end / start, 1 / years) - 1;"},
   {t:"choice",q:"A stock went from $100 to $200 in 10 years (1.072<sup>10</sup> ≈ 2). What steady yearly growth is that?",opts:["7.2%","10%","100%","20%"],a:0,
@@ -2030,20 +2136,20 @@ var UNITS=[
 {id:"prob",title:"Probability and expected value",blurb:"Odds, bets, insurance, and simulating it in code.",lessons:[
 
 {id:"prob-1",title:"Probability is a fraction",skill:"prob-basic",steps:[
-  {t:"read",html:"<p>When outcomes are equally likely:</p><p><span class='f'>probability = good outcomes ÷ all outcomes</span></p><p class='ex'>Rolling a 6: 1 ÷ 6 ≈ 16.7%</p><p>It's always between 0 (never) and 1 (certain), or 0% to 100%.</p>",
+  {fig:{k:"dots",n:6,hit:1,cols:6,cap:"1 good outcome of 6"},t:"read",html:"<p>When outcomes are equally likely:</p><p><span class='f'>probability = good outcomes ÷ all outcomes</span></p><p class='ex'>Rolling a 6: 1 ÷ 6 ≈ 16.7%</p><p>It's always between 0 (never) and 1 (certain), or 0% to 100%.</p>",
     code:"const p = good / total; // 1 / 6 ≈ 0.167"},
-  {t:"num",q:"What's the chance of rolling a 1 or a 2 on one die, as a percent?",a:33.33,post:"%",tol:0.1,hints:[[2,"That's the number of good outcomes. Divide by all 6."],[0.33,"That's the decimal. × 100."]],why:"2 ÷ 6 ≈ 33.3%"},
-  {t:"read",html:"<p>In finance you rarely count outcomes. You estimate from history: if 3 of 100 similar loans defaulted, a fair estimate is 3%.</p><p>The chance something <b>doesn't</b> happen is <span class='f'>1 − p</span></p>"},
+  {fig:{k:"dots",n:6,hit:2,cols:6,cap:"A 1 or a 2"},t:"num",q:"What's the chance of rolling a 1 or a 2 on one die, as a percent?",a:33.33,post:"%",tol:0.1,hints:[[2,"That's the number of good outcomes. Divide by all 6."],[0.33,"That's the decimal. × 100."]],why:"2 ÷ 6 ≈ 33.3%"},
+  {fig:{k:"grid",n:3,cap:"3 of 100 defaulted"},t:"read",html:"<p>In finance you rarely count outcomes. You estimate from history: if 3 of 100 similar loans defaulted, a fair estimate is 3%.</p><p>The chance something <b>doesn't</b> happen is <span class='f'>1 − p</span></p>"},
   {t:"num",q:"Historically, 6 out of 200 bonds like this one defaulted. What's the estimated chance this one <b>doesn't</b> default?",a:97,post:"%",
     hints:[[3,"That's the chance it does default. Take it away from 100%."],[194,"As a percent: 194 ÷ 200 × 100."]],why:"6 ÷ 200 = 3%, so 100% − 3% = 97%"},
   {t:"gen",n:3}
 ]},
 
 {id:"prob-2",title:"And, or, at least one",skill:"prob-andor",steps:[
-  {t:"read",html:"<p>For separate (independent) events, the chance that <b>both</b> happen is the product:</p><p><span class='f'>P(A and B) = P(A) × P(B)</span></p><p class='ex'>Two coin flips, both heads: ½ × ½ = ¼ = 25%</p>",code:"const both = pA * pB;"},
+  {fig:{k:"tree",root:"Two flips",b:[["¼","Heads, heads","fbox hl"],["¼","Heads, tails"],["¼","Tails, heads"],["¼","Tails, tails"]]},t:"read",html:"<p>For separate (independent) events, the chance that <b>both</b> happen is the product:</p><p><span class='f'>P(A and B) = P(A) × P(B)</span></p><p class='ex'>Two coin flips, both heads: ½ × ½ = ¼ = 25%</p>",code:"const both = pA * pB;"},
   {t:"num",q:"Two independent startups each have a 30% chance of success. What's the chance <b>both</b> succeed?",a:9,post:"%",tol:0.05,
     hints:[[60,"For both, multiply: 0.3 × 0.3."],[900,"Multiply as decimals: 0.3 × 0.3 = 0.09."]],why:"0.3 × 0.3 = 0.09 = 9%"},
-  {t:"read",html:"<p><b>At least one</b> is easiest backwards: take away the chance of <b>none</b>.</p><p><span class='f'>P(at least one) = 1 − P(none)</span></p><p class='ex'>Each of 2 startups: 30% success.<br>Chance neither succeeds: 0.7 × 0.7 = 0.49<br>At least one succeeds: 1 − 0.49 = 51%</p>",
+  {fig:{k:"split",parts:[["At least one succeeds",51,"fc1"],["Neither (0.7 × 0.7)",49,"fmuted"]],u:"%",dp:0},t:"read",html:"<p><b>At least one</b> is easiest backwards: take away the chance of <b>none</b>.</p><p><span class='f'>P(at least one) = 1 − P(none)</span></p><p class='ex'>Each of 2 startups: 30% success.<br>Chance neither succeeds: 0.7 × 0.7 = 0.49<br>At least one succeeds: 1 − 0.49 = 51%</p>",
     code:"const none = Math.pow(1 - p, n);\nconst atLeastOne = 1 - none;"},
   {t:"num",q:"You make 3 independent bets, each with a 50% chance to win. What's the chance you win <b>at least one</b>?",a:87.5,post:"%",tol:0.05,
     hints:[[150,"Adding overcounts. Use 1 − P(lose all three)."],[12.5,"That's the chance of losing all three. Take it from 100%."]],why:"Lose all: 0.5³ = 0.125. At least one win: 1 − 0.125 = 87.5%"},
@@ -2056,18 +2162,18 @@ var UNITS=[
   {t:"read",html:"<p><b>Expected value</b> (EV) is the long-run average result: each outcome times its chance, added up.</p><p><span class='f'>EV = Σ probability × value</span></p><p class='ex'>Pay $1 to flip a coin: heads wins $3, tails nothing.<br>EV = 0.5 × $3 − $1 = +$0.50 a play</p>",
     code:"const ev = outcomes.reduce((s, o) => s + o.p * o.value, 0);"},
   {t:"read",html:"<p>Drag the sliders. The line plays the bet 200 times: one play is luck, but the average heads toward the EV.</p>",widget:"ev"},
-  {t:"num",q:"A $2 lottery ticket has a 1 in 1,000,000 chance of winning $1,000,000 (and nothing else). What's the EV per ticket? (Use − for a loss.)",a:-1,pre:"$",
+  {fig:{k:"tree",root:"$2 ticket",b:[["1 in 1,000,000","win $1,000,000"],["everything else","win $0"]]},t:"num",q:"A $2 lottery ticket has a 1 in 1,000,000 chance of winning $1,000,000 (and nothing else). What's the EV per ticket? (Use − for a loss.)",a:-1,pre:"$",
     hints:[[1,"That's the expected winnings. Subtract the $2 ticket."],[999998,"That's if you win. You win once in a million."]],why:"1,000,000 ÷ 1,000,000 − 2 = −$1 a ticket: you lose half of what you spend, on average."},
-  {t:"num",q:"A trade has a 60% chance to gain 25% and a 40% chance to lose 20%. What's the expected return?",a:7,post:"%",tol:0.05,
+  {fig:{k:"tree",root:"Trade",b:[["60%","+25%"],["40%","−20%"]]},t:"num",q:"A trade has a 60% chance to gain 25% and a 40% chance to lose 20%. What's the expected return?",a:7,post:"%",tol:0.05,
     hints:[[5,"Weight each outcome by its chance: 0.6 × 25 − 0.4 × 20."],[15,"Include the losing case: − 0.4 × 20."]],why:"0.6 × 25 − 0.4 × 20 = 15 − 8 = +7%"},
   {t:"gen",n:3}
 ]},
 
 {id:"prob-4",title:"Insurance and warranties",skill:"prob-insure",steps:[
   {t:"read",html:"<p>Insurance is a bet you expect to lose. The insurer prices it above the expected payout, which covers their costs and profit.</p><p class='ex'>$150 phone warranty. Repair costs $400, and 15% of phones need one.<br>Expected repair: 0.15 × $400 = $60. You'd pay $150 to avoid $60.</p>"},
-  {t:"num",q:"A $120 laptop warranty covers a $600 repair that 10% of laptops need. What's the expected repair cost without it?",a:60,pre:"$",hints:[[600,"That's if it breaks, which is only 10% of the time."],[60.5,"0.1 × 600."]],why:"0.1 × 600 = $60, half the price of the warranty."},
+  {fig:{k:"tree",root:"No warranty",b:[["10%","repair: $600"],["90%","$0"]]},t:"num",q:"A $120 laptop warranty covers a $600 repair that 10% of laptops need. What's the expected repair cost without it?",a:60,pre:"$",hints:[[600,"That's if it breaks, which is only 10% of the time."],[60.5,"0.1 × 600."]],why:"0.1 × 600 = $60, half the price of the warranty."},
   {t:"read",html:"<p>The <b>break-even chance</b> is where the expected payout equals the price:</p><p><span class='f'>break-even chance = premium ÷ payout</span></p><p>If the real chance is lower, you're overpaying on average.</p>"},
-  {t:"num",q:"Travel insurance costs $80 and pays $2,000 if you have to cancel. Above what chance of cancelling does it pay off on average?",a:4,post:"%",hints:[[25,"Flipped: premium ÷ payout = 80 ÷ 2,000."],[0.04,"That's the decimal. × 100."]],why:"80 ÷ 2,000 = 4%"},
+  {fig:{k:"tree",root:"$80 policy",b:[["chance p","paid $2,000"],["1 − p","paid $0"]]},t:"num",q:"Travel insurance costs $80 and pays $2,000 if you have to cancel. Above what chance of cancelling does it pay off on average?",a:4,post:"%",hints:[[25,"Flipped: premium ÷ payout = 80 ÷ 2,000."],[0.04,"That's the decimal. × 100."]],why:"80 ÷ 2,000 = 4%"},
   {t:"choice",q:"So is insurance a bad deal?",opts:["For losses you could absorb, usually yes. For ruinous ones, it's worth it.","Always: negative EV means never buy it","Never: it's always worth the peace of mind"],a:0,
     fb:{1:"A small certain cost can be worth it to avoid a loss that would ruin you, like a house fire.",2:"For small losses you can cover yourself, you're paying extra for nothing."},why:"Insure the big, rare losses. Self-insure the small ones."},
   {t:"gen",n:3}
@@ -2078,7 +2184,7 @@ var UNITS=[
     code:"let heads = 0;\nfor (let i = 0; i < 10000; i++) {\n  if (Math.random() < 0.5) heads++;\n}\nheads / 10000; // ≈ 0.5"},
   {t:"read",html:"<p>Flip some coins. With few flips the share of heads jumps around. With many, it settles near 50%: the <b>law of large numbers</b>.</p>",widget:"sim"},
   {t:"num",q:"In code, <b>Math.random() &lt; 0.04</b> is true about what percent of the time?",a:4,post:"%",hints:[[96,"Being below 0.04 is the small part of the range: 4%."],[0.04,"That's the decimal. × 100."]],why:"Math.random() lands anywhere from 0 to 1, so it's below 0.04 about 4% of the time. A neat way to simulate a 4% default rate."},
-  {t:"choice",q:"Which simulates one year of a portfolio that gains 20% with 60% chance and loses 10% otherwise?",
+  {fig:{k:"tree",root:"One year",b:[["60%","+20%"],["40%","−10%"]]},t:"choice",q:"Which simulates one year of a portfolio that gains 20% with 60% chance and loses 10% otherwise?",
     code:"let v = 1000;",opts:["v *= Math.random() < 0.6 ? 1.2 : 0.9;","v *= Math.random() < 0.6 ? 0.9 : 1.2;","v += Math.random() < 0.6 ? 0.2 : -0.1;","v *= 0.6 * 1.2 + 0.4 * 0.9;"],a:0,
     fb:{1:"Swapped: the 60% branch should be the gain.",2:"That adds 0.2 dollars. Multiply by 1.2 for +20%.",3:"That's the expected factor every year, with no randomness: it's not a simulation."},why:"60% of the time ×1.2, otherwise ×0.9. Run it 10,000 times to see the spread of outcomes."},
   {t:"gen",n:3}
@@ -2088,10 +2194,10 @@ var UNITS=[
 {id:"stat",title:"Statistics for risk",blurb:"Averages, volatility, correlation, and why diversifying works.",lessons:[
 
 {id:"stat-1",title:"Mean and median",skill:"stat-center",steps:[
-  {t:"read",html:"<p>The <b>mean</b> is the sum ÷ the count. The <b>median</b> is the middle value once sorted (the average of the middle two if there's an even number).</p><p class='ex'>Salaries: 40k, 45k, 50k, 55k, 2,000k<br>Mean: 438k · Median: 50k</p><p>One huge value drags the mean; the median shrugs it off.</p>",
+  {fig:{k:"bars",items:[["40k",40],["45k",45],["50k",50,"fc2"],["55k",55],["2,000k",2000]],u:"k",dp:0,note:"Median: 50k. Mean: 438k, dragged up by one value"},t:"read",html:"<p>The <b>mean</b> is the sum ÷ the count. The <b>median</b> is the middle value once sorted (the average of the middle two if there's an even number).</p><p class='ex'>Salaries: 40k, 45k, 50k, 55k, 2,000k<br>Mean: 438k · Median: 50k</p><p>One huge value drags the mean; the median shrugs it off.</p>",
     code:"const mean = xs.reduce((a, b) => a + b, 0) / xs.length;\nconst s = [...xs].sort((a, b) => a - b);\nconst median = s.length % 2 ? s[(s.length - 1) >> 1]\n  : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;"},
   {t:"num",q:"A fund returned +12%, −4%, +8%, +20% over four years. What's the mean yearly return?",a:9,post:"%",hints:[[36,"That's the total. Divide by 4."],[11,"Check the −4: it subtracts."]],why:"(12 − 4 + 8 + 20) ÷ 4 = 36 ÷ 4 = 9%"},
-  {t:"num",q:"Home prices on a street (in $1,000s): 450, 520, 480, 2,900, 510. What's the median, in $1,000s?",a:510,hints:[[480,"Sort first: 450, 480, 510, 520, 2,900. The middle is the 3rd."],[972,"That's the mean, dragged up by the mansion."]],why:"Sorted: 450, 480, 510, 520, 2,900 → 510"},
+  {fig:{k:"bars",items:[["Home 1",450],["Home 2",520],["Home 3",480],["Home 4",2900],["Home 5",510]],u:"k",dp:0},t:"num",q:"Home prices on a street (in $1,000s): 450, 520, 480, 2,900, 510. What's the median, in $1,000s?",a:510,hints:[[480,"Sort first: 450, 480, 510, 520, 2,900. The middle is the 3rd."],[972,"That's the mean, dragged up by the mansion."]],why:"Sorted: 450, 480, 510, 520, 2,900 → 510"},
   {t:"read",html:"<p>For investment returns there's a catch: the plain mean overstates growth. +50% then −50% has a mean of 0%, but $100 → $150 → $75 is a loss. That's the multiply-don't-add lesson again.</p>"},
   {t:"gen",n:3}
 ]},
@@ -2102,7 +2208,7 @@ var UNITS=[
     code:"const m = mean(xs);\nconst variance = xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length;\nconst sd = Math.sqrt(variance);"},
   {t:"num",q:"Returns: +2%, +12%, +2%, +12%. The mean is 7%. What's the standard deviation?",a:5,post:" pts",
     hints:[[25,"That's the variance. Take the square root."],[10,"That's the range. Each value is 5 away from the mean."]],why:"Distances: 5 each. Squares: 25. Average: 25. √25 = 5"},
-  {t:"choice",q:"Fund A returned 6%, 8%, 6%, 8%. Fund B returned −10%, 24%, 24%, −10%. Which is riskier?",opts:["Fund B","Fund A","Same risk: both average 7%"],a:0,
+  {fig:{k:"line",s:[[6,8,6,8],[-10,24,24,-10]],names:["Fund A","Fund B"],x:["Year 1","Year 4"],u:"%",dp:0,lo:-15,hi:30},t:"choice",q:"Fund A returned 6%, 8%, 6%, 8%. Fund B returned −10%, 24%, 24%, −10%. Which is riskier?",opts:["Fund B","Fund A","Same risk: both average 7%"],a:0,
     fb:{1:"A barely moves. B swings 17 points either side.",2:"Same average, very different spread. Risk is the spread."},why:"Both average 7%. A's SD is 1 point; B's is 17."},
   {t:"gen",n:3}
 ]},
@@ -2111,7 +2217,7 @@ var UNITS=[
   {t:"read",html:"<p>Many things, roughly including yearly returns, follow a <b>bell curve</b> (normal distribution): most results near the mean, fewer the further out.</p><p>The <b>68–95–99.7 rule</b>: about 68% of results fall within 1 SD of the mean, 95% within 2, 99.7% within 3.</p>",widget:"bell"},
   {t:"choice",q:"Stocks average 8% a year with an SD of 15 points. In about 2 of every 3 years (68%), the return is between:",opts:["−7% and +23%","−22% and +38%","−15% and +15%","+0.5% and +15.5%"],a:0,
     fb:{1:"That's ±2 SD: about 95% of years.",2:"Center the range on the mean, 8%.",3:"Go a full 15 points each way."},why:"8 ± 15"},
-  {t:"num",q:"Same stocks. Roughly what percent of years lose more than 7% (below −7%)?",a:16,post:"%",tol:0.5,hints:[[32,"That counts both tails. Only the bottom one is a loss."],[68,"That's the middle. The question asks about the bottom tail."]],why:"Outside ±1 SD is 32%, half on each side: 16%. About 1 year in 6."},
+  {fig:{k:"bell",mean:8,sd:15,u:"%",dp:0,from:-4,to:-1,cap:"?"},t:"num",q:"Same stocks. Roughly what percent of years lose more than 7% (below −7%)?",a:16,post:"%",tol:0.5,hints:[[32,"That counts both tails. Only the bottom one is a loss."],[68,"That's the middle. The question asks about the bottom tail."]],why:"Outside ±1 SD is 32%, half on each side: 16%. About 1 year in 6."},
   {t:"read",html:"<p>Real markets have <b>fat tails</b>: crashes happen more often than the bell curve says. Use it as a rough guide, not a guarantee.</p>"},
   {t:"gen",n:3}
 ]},
@@ -2125,10 +2231,10 @@ var UNITS=[
 ]},
 
 {id:"stat-5",title:"Diversification",skill:"stat-div",steps:[
-  {t:"read",html:"<p>A portfolio's <b>return</b> is the weighted average of its parts.</p><p class='ex'>60% stocks at 8% + 40% bonds at 3% = 0.6 × 8 + 0.4 × 3 = 6%</p><p>But its <b>risk</b> is usually <b>less</b> than the weighted average, as long as the parts don't move in lockstep. Their bad days partly cancel out.</p>",
+  {fig:{k:"pie",parts:[["Stocks at 8%",60],["Bonds at 3%",40]],u:"%",center:"6%"},t:"read",html:"<p>A portfolio's <b>return</b> is the weighted average of its parts.</p><p class='ex'>60% stocks at 8% + 40% bonds at 3% = 0.6 × 8 + 0.4 × 3 = 6%</p><p>But its <b>risk</b> is usually <b>less</b> than the weighted average, as long as the parts don't move in lockstep. Their bad days partly cancel out.</p>",
     code:"const ret = w * rA + (1 - w) * rB;\nconst risk = Math.sqrt((w*sA)**2 + ((1-w)*sB)**2\n  + 2 * w * (1-w) * sA * sB * corr);"},
   {t:"read",html:"<p>Drag the mix and the correlation. Lower correlation, lower risk, same return.</p>",widget:"mix"},
-  {t:"num",q:"You hold 70% stocks returning 9% and 30% bonds returning 4%. What's the portfolio return?",a:7.5,post:"%",tol:0.01,hints:[[6.5,"That's a plain average. Weight them: 0.7 × 9 + 0.3 × 4."],[13,"Weight the returns; don't add them."]],why:"0.7 × 9 + 0.3 × 4 = 6.3 + 1.2 = 7.5%"},
+  {fig:{k:"pie",parts:[["Stocks at 9%",70],["Bonds at 4%",30]],u:"%",center:"?"},t:"num",q:"You hold 70% stocks returning 9% and 30% bonds returning 4%. What's the portfolio return?",a:7.5,post:"%",tol:0.01,hints:[[6.5,"That's a plain average. Weight them: 0.7 × 9 + 0.3 × 4."],[13,"Weight the returns; don't add them."]],why:"0.7 × 9 + 0.3 × 4 = 6.3 + 1.2 = 7.5%"},
   {t:"num",q:"25 unrelated stocks, each with SD 30%, equally weighted. Portfolio SD? (30 ÷ √25)",a:6,post:"%",hints:[[30,"Unrelated risks partly cancel: divide by √25 = 5."],[1.2,"Divide by the square root of 25, which is 5."]],why:"30 ÷ 5 = 6%. That's why index funds hold hundreds of stocks."},
   {t:"gen",n:3}
 ]}
@@ -2137,21 +2243,21 @@ var UNITS=[
 {id:"tvm",title:"Time value of money",blurb:"The capstone: what future money is worth today, NPV and IRR.",lessons:[
 
 {id:"tvm-1",title:"A dollar today vs. tomorrow",skill:"tvm-pv",steps:[
-  {t:"read",html:"<p>A dollar today is worth more than a dollar next year, because today's dollar can be invested and grow.</p><p>The <b>discount rate</b> is what you could earn instead. To compare amounts at different times, bring them all back to today:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p><p>That's Unit 2's formula run backwards.</p>",
+  {fig:{k:"chain",nodes:["PV today","FV later"],ops:["× (1 + r)ⁿ"],back:"÷ (1 + r)ⁿ: discounting"},t:"read",html:"<p>A dollar today is worth more than a dollar next year, because today's dollar can be invested and grow.</p><p>The <b>discount rate</b> is what you could earn instead. To compare amounts at different times, bring them all back to today:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p><p>That's Unit 2's formula run backwards.</p>",
     code:"const pv = fv / Math.pow(1 + r, n);"},
   {t:"read",html:"<p>Drag the sliders: the further away the money, and the higher the rate, the less it's worth today.</p>",widget:"discount"},
   {t:"choice",q:"Which is worth more: $1,000 today, or $1,040 in a year? You could earn 5% on money you have now.",opts:["$1,000 today","$1,040 next year","They're worth the same"],a:0,
     fb:{1:"Invest $1,000 at 5% and you'd have $1,050 next year, more than $1,040.",2:"$1,040 ÷ 1.05 = $990.48 in today's dollars, less than $1,000."},why:"$1,040 next year is worth $990.48 today."},
-  {t:"num",q:"What's $50,000 in 10 years worth today, at 7%? (1.07<sup>10</sup> ≈ 1.967)",a:25419.42,pre:"$",tol:30,hints:[[98350,"That grows it forward. Divide by the factor."],[15000,"Discounting compounds: divide by 1.967."]],why:"50,000 ÷ 1.967 ≈ $25,419"},
+  {fig:{k:"chain",nodes:["today: ?","$50,000"],ops:["10 yrs at 7%"],back:"÷ 1.967"},t:"num",q:"What's $50,000 in 10 years worth today, at 7%? (1.07<sup>10</sup> ≈ 1.967)",a:25419.42,pre:"$",tol:30,hints:[[98350,"That grows it forward. Divide by the factor."],[15000,"Discounting compounds: divide by 1.967."]],why:"50,000 ÷ 1.967 ≈ $25,419"},
   {t:"gen",n:3}
 ]},
 
 {id:"tvm-2",title:"Valuing a stream of payments",skill:"tvm-stream",steps:[
   {t:"read",html:"<p>Many payments? Discount each one back to today and add them up: Unit 5's Σ meets Unit 9.</p><p><span class='f'>PV = Σ C<sub>t</sub> ÷ (1 + r)<sup>t</sup></span></p><p>At 10%, the factors 1 ÷ 1.1<sup>t</sup> are 0.909, 0.826, 0.751 for years 1, 2, 3.</p>",
     code:"const pv = flows.reduce((s, c, t) => s + c / Math.pow(1 + r, t + 1), 0);"},
-  {t:"num",q:"At 10% (factors 0.909, 0.826, 0.751), what's receiving $1,000 at the end of each of the next 3 years worth today?",a:2486,pre:"$",tol:2,hints:[[3000,"That ignores timing. Multiply each $1,000 by its factor."],[2253,"Each year gets its own factor: 0.909 + 0.826 + 0.751."]],why:"1,000 × (0.909 + 0.826 + 0.751) = $2,486"},
+  {fig:{k:"flows",v:[0,1000,1000,1000],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"At 10% (factors 0.909, 0.826, 0.751), what's receiving $1,000 at the end of each of the next 3 years worth today?",a:2486,pre:"$",tol:2,hints:[[3000,"That ignores timing. Multiply each $1,000 by its factor."],[2253,"Each year gets its own factor: 0.909 + 0.826 + 0.751."]],why:"1,000 × (0.909 + 0.826 + 0.751) = $2,486"},
   {t:"read",html:"<p>Two shortcuts:</p><p><b>Annuity</b> (same payment for n years): PV = payment × annuity factor.<br><b>Perpetuity</b> (same payment forever): <span class='f'>PV = payment ÷ r</span></p>"},
-  {t:"num",q:"A preferred share pays $3 a year forever. At 6%, what's it worth today?",a:50,pre:"$",hints:[[0.18,"Divide by the rate: 3 ÷ 0.06."],[0.5,"Use the rate as a decimal: 0.06."]],why:"3 ÷ 0.06 = $50"},
+  {fig:{k:"flows",v:[3,3,3,3,3,3],l:["Yr 1","Yr 2","Yr 3","Yr 4","…","forever"],u:"$",dp:0},t:"num",q:"A preferred share pays $3 a year forever. At 6%, what's it worth today?",a:50,pre:"$",hints:[[0.18,"Divide by the rate: 3 ÷ 0.06."],[0.5,"Use the rate as a decimal: 0.06."]],why:"3 ÷ 0.06 = $50"},
   {t:"gen",n:3}
 ]},
 
@@ -2159,7 +2265,7 @@ var UNITS=[
   {t:"read",html:"<p><b>NPV</b> (net present value) is what a project is worth in today's dollars:</p><p><span class='f'>NPV = PV of what you get − what you pay</span></p><p>NPV &gt; 0: it adds value, so do it. NPV &lt; 0: it destroys value, so skip it.</p>",
     code:"const npv = -cost + flows.reduce((s, c, t) => s + c / (1 + r) ** (t + 1), 0);\nconst doIt = npv > 0;"},
   {t:"read",html:"<p>A project: pay $10,000 now, get $3,000 a year for 5 years. Drag the discount rate. The NPV hits 0 at about 15%. Remember that number.</p>",widget:"npv"},
-  {t:"num",q:"Invest $5,000 now for $2,000 a year for 3 years. At 10% (factors 0.909, 0.826, 0.751), what's the NPV?",a:-28,pre:"$",tol:2,
+  {fig:{k:"flows",v:[-5000,2000,2000,2000],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"Invest $5,000 now for $2,000 a year for 3 years. At 10% (factors 0.909, 0.826, 0.751), what's the NPV?",a:-28,pre:"$",tol:2,
     hints:[[1000,"That ignores discounting. Multiply each $2,000 by its factor."],[4972,"That's the PV of the inflows. Subtract the $5,000 cost."]],why:"2,000 × 2.486 − 5,000 = 4,972 − 5,000 = −$28. Just barely not worth it at 10%."},
   {t:"choice",q:"Same project at a 5% discount rate instead. What happens to the NPV?",opts:["It rises, and turns positive","It falls further","No change"],a:0,
     fb:{1:"A lower rate makes future cash flows worth more.",2:"NPV depends on the rate."},why:"At 5% the inflows are worth $5,446, so NPV ≈ +$446."},
@@ -2169,7 +2275,7 @@ var UNITS=[
 {id:"tvm-4",title:"Internal rate of return",skill:"tvm-irr",steps:[
   {t:"read",html:"<p>The <b>IRR</b> (internal rate of return) is the discount rate that makes NPV exactly 0. It's the project's own yearly return.</p><p>For the $10,000 → $3,000 × 5 project, it's about 15.2%.</p><p>Rule: do it if the IRR beats what your money could earn elsewhere (your <b>hurdle rate</b>).</p>",
     code:"// no formula: search for the rate where npv(r) === 0\nlet lo = 0, hi = 1;\nfor (let i = 0; i < 50; i++) {\n  const mid = (lo + hi) / 2;\n  npv(mid) > 0 ? lo = mid : hi = mid;\n}\n// lo ≈ IRR (binary search, from Unit 4!)"},
-  {t:"num",q:"Invest $8,000, get $8,800 back in one year. What's the IRR?",a:10,post:"%",hints:[[800,"That's the dollar gain. Divide by $8,000."],[9.09,"Divide by what you put in: $8,000."]],why:"800 ÷ 8,000 = 10%"},
+  {fig:{k:"flows",v:[-8000,8800],l:["Now","Yr 1"],u:"$",dp:0},t:"num",q:"Invest $8,000, get $8,800 back in one year. What's the IRR?",a:10,post:"%",hints:[[800,"That's the dollar gain. Divide by $8,000."],[9.09,"Divide by what you put in: $8,000."]],why:"800 ÷ 8,000 = 10%"},
   {t:"choice",q:"Invest $10,000, get $20,110 back in 5 years. Which is the IRR? (1.15<sup>5</sup> ≈ 2.011)",opts:["15%","20%","101%","10%"],a:0,
     fb:{1:"That spreads the 101% gain evenly over 5 years. The IRR compounds.",2:"That's the total gain over 5 years, not the yearly rate."},why:"10,000 × 1.15<sup>5</sup> ≈ 20,110"},
   {t:"choice",q:"A project's IRR is 9%. You could otherwise pay off a loan charging 11%. Do the project?",opts:["No: paying off the loan earns more","Yes: 9% is a good return","Yes: any positive IRR is worth it"],a:0,
@@ -2191,7 +2297,7 @@ var UNITS=[
 {id:"tax",title:"Taxes and registered accounts",blurb:"Brackets, deductions, RRSP vs. TFSA, and tax drag (Canadian accounts).",lessons:[
 
 {id:"tax-1",title:"Marginal vs. average tax rate",skill:"tax-marginal",steps:[
-  {t:"read",html:"<p>Income tax uses <b>brackets</b>, and each rate applies only to the <b>slice</b> of income inside its bracket.</p><p>This unit uses simple <b>example</b> brackets, not real ones (real rates change every year, and there are federal and provincial ones):</p><p class='ex'>20% on the first $50,000<br>30% on $50,000 to $100,000<br>40% above $100,000</p>",
+  {fig:{k:"bars",items:[["First $50k",20],["$50k–$100k",30,"fc2"],["Above $100k",40,"fbad"]],u:"%",dp:0,lw:100,note:"Example brackets. Each rate taxes only its own slice."},t:"read",html:"<p>Income tax uses <b>brackets</b>, and each rate applies only to the <b>slice</b> of income inside its bracket.</p><p>This unit uses simple <b>example</b> brackets, not real ones (real rates change every year, and there are federal and provincial ones):</p><p class='ex'>20% on the first $50,000<br>30% on $50,000 to $100,000<br>40% above $100,000</p>",
     code:"const brackets = [[50000, 0.2], [100000, 0.3], [Infinity, 0.4]];\nlet tax = 0, lo = 0;\nfor (const [hi, rate] of brackets) {\n  if (income > lo) tax += (Math.min(income, hi) - lo) * rate;\n  lo = hi;\n}"},
   {t:"read",html:"<p>Drag the income. The <b>marginal</b> rate is what the next dollar pays. The <b>average</b> rate is total tax ÷ income, and it's always lower.</p>",widget:"brackets"},
   {t:"num",q:"With the example brackets, how much tax is owed on $75,000?",a:17500,pre:"$",hints:[[22500,"That charges 30% on all of it. The first $50,000 is at 20%."],[15000,"Only the first $50,000 is at 20%. The next $25,000 is at 30%."]],why:"50,000 × 0.2 + 25,000 × 0.3 = 10,000 + 7,500 = $17,500"},
@@ -2202,7 +2308,7 @@ var UNITS=[
 ]},
 
 {id:"tax-2",title:"Deductions vs. credits",skill:"tax-deduct",steps:[
-  {t:"read",html:"<p>A <b>deduction</b> lowers your <b>taxable income</b>. It saves tax at your marginal rate.</p><p class='ex'>$2,000 deduction at a 30% marginal rate → saves $600</p><p>A <b>credit</b> comes straight off your <b>tax</b>.</p><p class='ex'>$500 credit → saves $500</p>",code:"const deductionSaves = deduction * marginalRate;\nconst creditSaves = credit;"},
+  {fig:{k:"bars",items:[["$2,000 deduction",600],["$500 credit",500,"fc2"]],u:"$",dp:0,lw:116,note:"Tax saved at a 30% marginal rate"},t:"read",html:"<p>A <b>deduction</b> lowers your <b>taxable income</b>. It saves tax at your marginal rate.</p><p class='ex'>$2,000 deduction at a 30% marginal rate → saves $600</p><p>A <b>credit</b> comes straight off your <b>tax</b>.</p><p class='ex'>$500 credit → saves $500</p>",code:"const deductionSaves = deduction * marginalRate;\nconst creditSaves = credit;"},
   {t:"num",q:"Your marginal rate is 40%. A $3,000 deduction saves how much tax?",a:1200,pre:"$",hints:[[3000,"A deduction cuts income, not tax. It saves 40% of 3,000."],[1800,"That's what it still costs you. The saving is 40%."]],why:"0.4 × 3,000 = $1,200"},
   {t:"choice",q:"Marginal rate 20%. Which saves more: a $2,000 deduction or a $500 credit?",opts:["The $500 credit","The $2,000 deduction","They save the same"],a:0,
     fb:{1:"The deduction saves 20% × 2,000 = $400. The credit saves $500.",2:"$400 vs $500."},why:"Deduction: $400. Credit: $500."},
@@ -2213,15 +2319,15 @@ var UNITS=[
   {t:"read",html:"<p>Two Canadian accounts let investments grow without yearly tax:</p><p><b>RRSP</b>: contributions are <b>deducted</b> now. Withdrawals are <b>taxed</b> as income later. Room is 18% of last year's earned income, up to a yearly maximum.</p><p><b>TFSA</b>: no deduction going in. Growth and withdrawals are <b>tax-free</b>. Room builds every year from age 18, and what you withdraw comes back as room the next year.</p>"},
   {t:"read",html:"<p>Compare $1,000 of pre-tax income, a tax rate t, and growth factor G:</p><p class='ex'>TFSA: 1,000 × (1 − t) × G<br>RRSP: 1,000 × G × (1 − t)</p><p>Multiplication doesn't care about order, so <b>with the same tax rate now and later, they come out identical</b>. The RRSP wins if your rate in retirement is lower; the TFSA wins if it's higher.</p>",
     code:"const tfsa = income * (1 - tNow) * growth;\nconst rrsp = income * growth * (1 - tLater);\n// tNow === tLater → tfsa === rrsp"},
-  {t:"num",q:"$5,000 of income, 30% tax now, invested in a TFSA that grows ×3.207 over 20 years. What can you withdraw tax-free?",a:11224.5,pre:"$",tol:5,hints:[[16035,"The TFSA takes after-tax money: invest $3,500, not $5,000."]],why:"5,000 × 0.7 × 3.207 = $11,224.50"},
-  {t:"num",q:"Same $5,000 into an RRSP instead (no tax now), grows ×3.207, and you pay 20% tax on withdrawal in retirement. What do you keep?",a:12828,pre:"$",tol:5,hints:[[16035,"RRSP withdrawals are taxed: take off 20%."],[11224.5,"That's the TFSA result. Here the tax is 20% at the end."]],why:"5,000 × 3.207 × 0.8 = $12,828: more, because the tax rate dropped from 30% to 20%."},
+  {fig:{k:"chain",nodes:["$5,000","$3,500","?"],ops:["− 30% tax","× 3.207"]},t:"num",q:"$5,000 of income, 30% tax now, invested in a TFSA that grows ×3.207 over 20 years. What can you withdraw tax-free?",a:11224.5,pre:"$",tol:5,hints:[[16035,"The TFSA takes after-tax money: invest $3,500, not $5,000."]],why:"5,000 × 0.7 × 3.207 = $11,224.50"},
+  {fig:{k:"chain",nodes:["$5,000","?","?"],ops:["× 3.207","− 20% tax"]},t:"num",q:"Same $5,000 into an RRSP instead (no tax now), grows ×3.207, and you pay 20% tax on withdrawal in retirement. What do you keep?",a:12828,pre:"$",tol:5,hints:[[16035,"RRSP withdrawals are taxed: take off 20%."],[11224.5,"That's the TFSA result. Here the tax is 20% at the end."]],why:"5,000 × 3.207 × 0.8 = $12,828: more, because the tax rate dropped from 30% to 20%."},
   {t:"read",html:"<p>There's also the <b>FHSA</b>, for a first home: deductible going in like an RRSP, and tax-free coming out like a TFSA when used for a qualifying home purchase.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"tax-4",title:"Taxes on investment income",skill:"tax-invest",steps:[
   {t:"read",html:"<p>Outside a registered account, different investment income is taxed differently:</p><p><b>Interest</b> is fully taxed at your marginal rate.<br><b>Capital gains</b>: currently only <b>half</b> of a gain is taxable (the inclusion rate), and only when you sell.<br><b>Canadian dividends</b> get a dividend tax credit, so they're taxed less than interest.</p><p>Rules like the inclusion rate can change, so check current ones before acting.</p>"},
-  {t:"num",q:"You sell for a $10,000 capital gain. Half is taxable, and your marginal rate is 40%. How much tax?",a:2000,pre:"$",hints:[[4000,"Only half the gain is taxable: 10,000 × 0.5 first."],[5000,"That's the taxable part. Multiply by 40%."]],why:"10,000 × 0.5 × 0.4 = $2,000"},
+  {fig:{k:"chain",nodes:["$10,000 gain","$5,000","?"],ops:["× ½ taxable","× 40%"]},t:"num",q:"You sell for a $10,000 capital gain. Half is taxable, and your marginal rate is 40%. How much tax?",a:2000,pre:"$",hints:[[4000,"Only half the gain is taxable: 10,000 × 0.5 first."],[5000,"That's the taxable part. Multiply by 40%."]],why:"10,000 × 0.5 × 0.4 = $2,000"},
   {t:"num",q:"$1,000 of interest at the same 40% rate. What do you keep?",a:600,pre:"$",hints:[[800,"Interest isn't like capital gains: all of it is taxed."],[400,"That's the tax. Keep the rest."]],why:"1,000 × 0.6 = $600"},
   {t:"gen",n:3}
 ]},
@@ -2239,7 +2345,7 @@ var UNITS=[
 {id:"bond",title:"Bonds and yields",blurb:"Coupons, prices, yields, and why bond prices fall when rates rise.",lessons:[
 
 {id:"bond-1",title:"How a bond works",skill:"bond-basics",steps:[
-  {t:"read",html:"<p>A <b>bond</b> is a loan you make to a government or company.</p><p><b>Face value</b>: what you get back at the end (often $1,000).<br><b>Maturity</b>: when that happens.<br><b>Coupon rate</b>: the yearly interest, as a % of face value.</p><p class='ex'>$1,000 bond, 4% coupon, 5 years:<br>$40 a year for 5 years, then $1,000 back.</p>",
+  {fig:{k:"flows",v:[-1000,40,40,40,40,1040],l:["Buy","Yr 1","Yr 2","Yr 3","Yr 4","Yr 5"],u:"$",dp:0},t:"read",html:"<p>A <b>bond</b> is a loan you make to a government or company.</p><p><b>Face value</b>: what you get back at the end (often $1,000).<br><b>Maturity</b>: when that happens.<br><b>Coupon rate</b>: the yearly interest, as a % of face value.</p><p class='ex'>$1,000 bond, 4% coupon, 5 years:<br>$40 a year for 5 years, then $1,000 back.</p>",
     code:"const coupon = face * couponRate; // 1000 * 0.04 = 40\nconst flows = [40, 40, 40, 40, 1040];"},
   {t:"num",q:"A $5,000 bond has a 3% coupon. How much interest does it pay per year?",a:150,pre:"$",hints:[[15000,"3% = 0.03."],[75,"That's a half-year payment."]],why:"5,000 × 0.03 = $150"},
   {t:"num",q:"Canadian bonds usually pay twice a year. How much is each payment on a $1,000 bond with a 5% coupon?",a:25,pre:"$",hints:[[50,"That's the yearly total. Each payment is half."]],why:"1,000 × 0.05 ÷ 2 = $25"},
@@ -2249,7 +2355,7 @@ var UNITS=[
 {id:"bond-2",title:"Pricing a bond",skill:"bond-price",steps:[
   {t:"read",html:"<p>A bond's price is the <b>present value</b> of everything it pays: Unit 9 again.</p><p><span class='f'>price = coupon × annuity factor + face × discount factor</span></p><p>The discount rate is the <b>market yield</b>: what new, similar bonds pay right now.</p>",
     code:"const price = coupon * (1 - (1 + y) ** -n) / y + face * (1 + y) ** -n;"},
-  {t:"num",q:"A 5-year $1,000 bond pays a 5% coupon. Market yield is 4%: annuity factor 4.452, discount factor 0.8219. What's its price?",a:1044.5,pre:"$",tol:1,
+  {fig:{k:"flows",v:[0,50,50,50,50,1050],l:["Now","Yr 1","Yr 2","Yr 3","Yr 4","Yr 5"],u:"$",dp:0,note:"What's this stream worth today at 4%?"},t:"num",q:"A 5-year $1,000 bond pays a 5% coupon. Market yield is 4%: annuity factor 4.452, discount factor 0.8219. What's its price?",a:1044.5,pre:"$",tol:1,
     hints:[[222.6,"That's the coupons only. Add 1,000 × 0.8219."],[821.9,"That's the face value only. Add 50 × 4.452."],[1250,"That ignores the time value of money."]],why:"50 × 4.452 + 1,000 × 0.8219 = 222.60 + 821.90 = $1,044.50"},
   {t:"read",html:"<p>It's above $1,000 because its 5% coupon beats the 4% new bonds pay. At a 6% market yield, the same bond is worth about $958.</p><p><b>Coupon above market yield → premium. Below → discount. Equal → par ($1,000).</b></p><p>Drag the yield and watch the price.</p>",widget:"bondprice"},
   {t:"gen",n:3}
@@ -2268,17 +2374,17 @@ var UNITS=[
   {t:"read",html:"<p><b>Current yield</b> = yearly coupon ÷ price. Simple, but it ignores the gain or loss at maturity.</p><p><b>Yield to maturity</b> (YTM) is the bond's IRR: the one rate that makes the PV of all its payments equal the price. That's the number quoted as a bond's yield.</p>",
     code:"const currentYield = coupon / price;\n// YTM: binary-search the rate where bondPrice(rate) === price"},
   {t:"num",q:"A bond pays $40 a year and costs $800. What's its current yield?",a:5,post:"%",hints:[[4,"Divide by the price you pay, $800, not the face value."],[0.05,"That's the decimal. × 100."]],why:"40 ÷ 800 = 5%"},
-  {t:"choice",q:"A zero-coupon bond pays $1,000 in 10 years and costs $508.35. What's its yield? (1.07<sup>10</sup> ≈ 1.967)",opts:["7%","9.7%","96.7%","5%"],a:0,
+  {fig:{k:"flows",v:[-508.35,0,0,0,0,0,0,0,0,0,1000],l:["Now","","","","","5","","","","","Yr 10"],u:"$",dp:0},t:"choice",q:"A zero-coupon bond pays $1,000 in 10 years and costs $508.35. What's its yield? (1.07<sup>10</sup> ≈ 1.967)",opts:["7%","9.7%","96.7%","5%"],a:0,
     fb:{1:"That spreads the gain evenly. The yield compounds.",2:"That's the total gain over 10 years."},why:"508.35 × 1.967 ≈ 1,000, so 7% a year."},
   {t:"gen",n:3}
 ]},
 
 {id:"bond-5",title:"Credit risk and the yield curve",skill:"bond-credit",steps:[
-  {t:"read",html:"<p>Riskier borrowers pay more. The extra yield over a government bond of the same maturity is the <b>credit spread</b>, quoted in <b>basis points</b> (1 bp = 0.01%).</p><p class='ex'>Government 3.5%, corporate 5% → spread 150 bp</p><p>A high yield isn't a free lunch: it's partly payment for the chance of default. Unit 7's expected value applies.</p>",
+  {fig:{k:"bars",items:[["Government",3.5],["Corporate",5,"fc2"]],u:"%",dp:1,lw:100,note:"Spread: 1.5 points = 150 bp"},t:"read",html:"<p>Riskier borrowers pay more. The extra yield over a government bond of the same maturity is the <b>credit spread</b>, quoted in <b>basis points</b> (1 bp = 0.01%).</p><p class='ex'>Government 3.5%, corporate 5% → spread 150 bp</p><p>A high yield isn't a free lunch: it's partly payment for the chance of default. Unit 7's expected value applies.</p>",
     code:"const expected = (1 - pDefault) * (1 + y) + pDefault * recovery - 1;"},
-  {t:"num",q:"A one-year bond promises 8%. There's a 3% chance of default, in which case you get back 40%. What's the expected return?",a:5.96,post:"%",tol:0.05,
+  {fig:{k:"tree",root:"$100 in",b:[["97%","paid: $108"],["3%","default: $40 back","fbox"]]},t:"num",q:"A one-year bond promises 8%. There's a 3% chance of default, in which case you get back 40%. What's the expected return?",a:5.96,post:"%",tol:0.05,
     hints:[[8,"Weight in the chance of default."],[5,"Default costs more than 3 points: you'd lose 60% of your money."]],why:"0.97 × 1.08 + 0.03 × 0.40 − 1 = 5.96%: about 2 points below the promised 8%."},
-  {t:"read",html:"<p>The <b>yield curve</b> plots yields against maturity. Normally it slopes <b>up</b>: lenders want more for tying money up longer. When short rates rise above long rates, it's <b>inverted</b>, which has often come before recessions.</p>"},
+  {fig:{k:"line",s:[[3,3.4,3.7,3.9,4],[4.5,4.2,3.9,3.7,3.6]],names:["Normal","Inverted"],x:["Short term","30 yrs"],u:"%",dp:1,lo:2.5,hi:5},t:"read",html:"<p>The <b>yield curve</b> plots yields against maturity. Normally it slopes <b>up</b>: lenders want more for tying money up longer. When short rates rise above long rates, it's <b>inverted</b>, which has often come before recessions.</p>"},
   {t:"gen",n:3}
 ]}
 
@@ -2290,16 +2396,16 @@ var UNITS=[
     code:"const option = { type: 'call', strike: 50, expiry: '2027-06-18', premium: 2.00 };"},
   {t:"choice",q:"You think a stock will fall. Which option would you buy?",opts:["A put","A call"],a:0,fb:{1:"A call pays when the stock rises."},why:"A put lets you sell at the strike, which is worth more the further the stock falls."},
   {t:"read",html:"<p>Options are quoted <b>per share</b>, but one contract covers <b>100 shares</b>.</p><p class='ex'>Quote $2.50 → one contract costs $250</p>"},
-  {t:"num",q:"A call is quoted at $1.80. What does one contract cost?",a:180,pre:"$",hints:[[1.8,"That's per share. A contract is 100 shares."],[18,"× 100, not × 10."]],why:"1.80 × 100 = $180"},
+  {fig:{k:"chain",nodes:["$1.80 a share","?"],ops:["× 100 shares"]},t:"num",q:"A call is quoted at $1.80. What does one contract cost?",a:180,pre:"$",hints:[[1.8,"That's per share. A contract is 100 shares."],[18,"× 100, not × 10."]],why:"1.80 × 100 = $180"},
   {t:"gen",n:3}
 ]},
 
 {id:"opt-2",title:"Payoff at expiry",skill:"opt-payoff",steps:[
   {t:"read",html:"<p>At expiry, an option is worth only what you'd get by using it:</p><p><span class='f'>call = max(stock − strike, 0)</span><br><span class='f'>put = max(strike − stock, 0)</span></p><p>The <b>max(…, 0)</b> is the whole point: if using it would lose money, you don't, so it's worth $0. Your <b>profit</b> is that payoff minus the premium you paid.</p>",
     code:"const callPayoff = (S, K) => Math.max(S - K, 0);\nconst putPayoff  = (S, K) => Math.max(K - S, 0);\nconst profit = payoff - premium;"},
-  {t:"num",q:"You paid $3 for a call with a $50 strike. At expiry the stock is $58. What's your profit per share?",a:5,pre:"$",hints:[[8,"That's the payoff. Subtract the $3 premium."],[-3,"The stock is above the strike, so the call pays."]],why:"max(58 − 50, 0) − 3 = 8 − 3 = $5"},
+  {fig:{k:"payoff",type:"call","K":50,p:3,"S":58,lo:35,hi:70},t:"num",q:"You paid $3 for a call with a $50 strike. At expiry the stock is $58. What's your profit per share?",a:5,pre:"$",hints:[[8,"That's the payoff. Subtract the $3 premium."],[-3,"The stock is above the strike, so the call pays."]],why:"max(58 − 50, 0) − 3 = 8 − 3 = $5"},
   {t:"read",html:"<p>Drag the stock price. The line is your profit at expiry. Below the strike, a call loses only its premium, so the line is flat. The small dot where it crosses zero is the <b>break-even</b>. Then try Put.</p>",widget:"payoff"},
-  {t:"num",q:"A call with a $50 strike costs $3. What stock price at expiry breaks even?",a:53,pre:"$",hints:[[47,"That's for a put. A call needs the stock to rise."],[50,"At $50 the call is worth $0, so you've lost $3."]],why:"Strike + premium: 50 + 3 = $53"},
+  {fig:{k:"payoff",type:"call","K":50,p:3,lo:35,hi:70},t:"num",q:"A call with a $50 strike costs $3. What stock price at expiry breaks even?",a:53,pre:"$",hints:[[47,"That's for a put. A call needs the stock to rise."],[50,"At $50 the call is worth $0, so you've lost $3."]],why:"Strike + premium: 50 + 3 = $53"},
   {t:"gen",n:3}
 ]},
 
@@ -2313,19 +2419,19 @@ var UNITS=[
 ]},
 
 {id:"opt-4",title:"Options as insurance",skill:"opt-hedge",steps:[
-  {t:"read",html:"<p>Options can also <b>cut</b> risk.</p><p><b>Protective put</b>: own the stock and buy a put. If the stock crashes, you can still sell at the strike. It's insurance (Unit 7): you pay a premium for a floor.</p><p class='ex'>Own at $50, buy a $45 put for $1.50<br>Worst case: lose 50 − 45 + 1.50 = $6.50 a share</p>",
+  {fig:{k:"numline",lo:40,hi:55,ticks:[40,45,50,55],m:[[50,"bought $50"],[45,"floor $45","fdot2"]],jumps:[[50,45,"−$5"]],note:"Worst case: the $5 drop + $1.50 premium"},t:"read",html:"<p>Options can also <b>cut</b> risk.</p><p><b>Protective put</b>: own the stock and buy a put. If the stock crashes, you can still sell at the strike. It's insurance (Unit 7): you pay a premium for a floor.</p><p class='ex'>Own at $50, buy a $45 put for $1.50<br>Worst case: lose 50 − 45 + 1.50 = $6.50 a share</p>",
     code:"const maxLoss = buyPrice - putStrike + putPremium;"},
   {t:"num",q:"You own a stock at $80 and buy a $70 put for $2. What's the most you can lose per share by expiry?",a:12,pre:"$",hints:[[10,"Add the $2 premium you paid."],[2,"The put only protects below $70. You can still lose the first $10."],[80,"The put guarantees you can sell at $70."]],why:"80 − 70 + 2 = $12"},
   {t:"read",html:"<p><b>Covered call</b>: own the stock and <b>sell</b> a call. You collect the premium now, but if the stock soars past the strike, the buyer takes your shares at the strike. Income in exchange for capped upside.</p><p class='ex'>Own at $50, sell a $55 call for $1<br>Best case: 55 − 50 + 1 = $6 a share</p>"},
-  {t:"choice",q:"You sold a $55 covered call on a stock you bought at $50. It jumps to $70. What's your profit per share?",opts:["$6","$20","$21","$1"],a:0,fb:{1:"Your shares get called away at $55, so you miss the rise above it.",2:"You don't get the rise past $55.",3:"You also get the rise from $50 to $55."},why:"55 − 50 + 1 = $6. The other $15 of the jump goes to the call's buyer."},
+  {fig:{k:"numline",lo:45,hi:75,ticks:[45,55,65,75],m:[[50,"bought $50"],[55,"strike $55","fdot2"],[70,"stock $70"]]},t:"choice",q:"You sold a $55 covered call on a stock you bought at $50. It jumps to $70. What's your profit per share?",opts:["$6","$20","$21","$1"],a:0,fb:{1:"Your shares get called away at $55, so you miss the rise above it.",2:"You don't get the rise past $55.",3:"You also get the rise from $50 to $55."},why:"55 − 50 + 1 = $6. The other $15 of the jump goes to the call's buyer."},
   {t:"gen",n:3}
 ]},
 
 {id:"opt-5",title:"What an option is worth",skill:"opt-value",steps:[
-  {t:"read",html:"<p>Before expiry, an option's price has two parts:</p><p><b>Intrinsic value</b>: what you'd get using it right now.<br><b>Time value</b>: the rest, paying for the chance it gets better before expiry.</p><p class='ex'>Stock $55, $50-strike call at $7<br>Intrinsic 5, time value 2</p><p>Time value shrinks to zero by expiry. More time or a more volatile stock means more chance of a big move, so more time value.</p>",
+  {fig:{k:"split",parts:[["Intrinsic value",5,"fc1"],["Time value",2,"fc2"]],u:"$",dp:0,total:"Premium",nopct:true},t:"read",html:"<p>Before expiry, an option's price has two parts:</p><p><b>Intrinsic value</b>: what you'd get using it right now.<br><b>Time value</b>: the rest, paying for the chance it gets better before expiry.</p><p class='ex'>Stock $55, $50-strike call at $7<br>Intrinsic 5, time value 2</p><p>Time value shrinks to zero by expiry. More time or a more volatile stock means more chance of a big move, so more time value.</p>",
     code:"const intrinsic = Math.max(S - K, 0);\nconst timeValue = premium - intrinsic;"},
   {t:"num",q:"A stock is at $105. A $100-strike call costs $8. What's its time value?",a:3,pre:"$",hints:[[5,"That's intrinsic value: 105 − 100."],[8,"Subtract the intrinsic value."]],why:"8 − (105 − 100) = $3"},
-  {t:"read",html:"<p>A fair price is the <b>expected payoff</b> (Unit 7, ignoring interest). Options are a zero-sum bet between buyer and seller: what one gains the other loses, before fees.</p><p class='ex'>Stock $100: 50% → $120, 50% → $90<br>$100 call pays 20 or 0. Expected payoff: $10</p><p>This is a simplified model. Real option pricing (Black–Scholes) builds on the same idea with many possible prices.</p>"},
+  {fig:{k:"tree",root:"Stock $100",b:[["50%","$120: call pays $20"],["50%","$90: call pays $0"]]},t:"read",html:"<p>A fair price is the <b>expected payoff</b> (Unit 7, ignoring interest). Options are a zero-sum bet between buyer and seller: what one gains the other loses, before fees.</p><p class='ex'>Stock $100: 50% → $120, 50% → $90<br>$100 call pays 20 or 0. Expected payoff: $10</p><p>This is a simplified model. Real option pricing (Black–Scholes) builds on the same idea with many possible prices.</p>"},
   {t:"choice",q:"In that example, someone sells you the call for $14. Is it a good deal?",opts:["No: you expect to lose $4","Yes: you could make $20","It's fair"],a:0,fb:{1:"That's the best case, which happens only half the time.",2:"The expected payoff is $10, not $14."},why:"Expected payoff $10 − price $14 = −$4 per share."},
   {t:"gen",n:3}
 ]}
@@ -2334,15 +2440,15 @@ var UNITS=[
 {id:"fund",title:"Index funds and fees",blurb:"What funds are, what fees really cost over decades, benchmarks, and steady investing.",lessons:[
 
 {id:"fund-1",title:"What a fund is",skill:"fund-basics",steps:[
-  {t:"read",html:"<p>A <b>fund</b> pools many people's money and buys lots of investments. You own <b>units</b> of the fund.</p><p><span class='f'>value of one unit (NAV) = total assets ÷ units</span></p><p>An <b>index fund</b> doesn't pick: it buys everything in an index (say, a couple of hundred of the biggest Canadian companies), usually <b>weighted by size</b>.</p>",
+  {fig:{k:"pie",parts:[["Big Co",50],["Mid Co",30],["Small Co",20]],u:"%",center:"Index"},t:"read",html:"<p>A <b>fund</b> pools many people's money and buys lots of investments. You own <b>units</b> of the fund.</p><p><span class='f'>value of one unit (NAV) = total assets ÷ units</span></p><p>An <b>index fund</b> doesn't pick: it buys everything in an index (say, a couple of hundred of the biggest Canadian companies), usually <b>weighted by size</b>.</p>",
     code:"const nav = totalAssets / unitsOutstanding;\nconst weight = c => c.marketValue / sum(index.map(x => x.marketValue));"},
   {t:"num",q:"You invest $2,000 in a fund at $25 a unit. How many units do you get?",a:80,hints:[[50000,"Divide the money by the unit price."]],why:"2,000 ÷ 25 = 80 units"},
-  {t:"choice",q:"An index has two companies worth $300B and $100B. In a size-weighted index fund, how is $1,000 split?",opts:["$750 and $250","$500 and $500","$300 and $100"],a:0,fb:{1:"That's equal weighting. Index funds usually weight by size.",2:"That's only $400. Split $1,000 in a 3:1 ratio."},why:"300 ÷ 400 = 75%, so $750 and $250."},
+  {fig:{k:"pie",parts:[["Company A",300],["Company B",100]],u:"B",center:"$400B"},t:"choice",q:"An index has two companies worth $300B and $100B. In a size-weighted index fund, how is $1,000 split?",opts:["$750 and $250","$500 and $500","$300 and $100"],a:0,fb:{1:"That's equal weighting. Index funds usually weight by size.",2:"That's only $400. Split $1,000 in a 3:1 ratio."},why:"300 ÷ 400 = 75%, so $750 and $250."},
   {t:"gen",n:3}
 ]},
 
 {id:"fund-2",title:"The MER",skill:"fund-mer",steps:[
-  {t:"read",html:"<p>Funds charge a yearly fee called the <b>MER</b> (management expense ratio), a % of <b>your whole balance</b>. It's taken out quietly: you never see a bill, just a lower return.</p><p>Many Canadian mutual funds charge around <b>2%</b>. Broad index ETFs are often under <b>0.25%</b>. Check each fund's facts sheet.</p>",
+  {fig:{k:"split",parts:[["Your balance",98,"fc1"],["MER each year",2,"fc2"]],u:"%",dp:0,nopct:true},t:"read",html:"<p>Funds charge a yearly fee called the <b>MER</b> (management expense ratio), a % of <b>your whole balance</b>. It's taken out quietly: you never see a bill, just a lower return.</p><p>Many Canadian mutual funds charge around <b>2%</b>. Broad index ETFs are often under <b>0.25%</b>. Check each fund's facts sheet.</p>",
     code:"const yearlyFee = balance * mer;   // 50000 * 0.02 = 1000\nconst netReturn = grossReturn - mer;"},
   {t:"num",q:"You have $50,000 in a fund with a 2% MER. About what does it cost you this year?",a:1000,pre:"$",hints:[[100000,"2% = 0.02."],[100,"Check the decimal: 50,000 × 0.02."]],why:"50,000 × 0.02 = $1,000. The same money in a 0.2% fund: $100."},
   {t:"num",q:"You expect a 6% return before fees. What share of it does a 2% MER take?",a:33.33,post:"%",tol:0.05,hints:[[2,"Compare the fee to the return, not to your balance."]],why:"2 ÷ 6 = one third of your return, every year."},
@@ -2353,14 +2459,14 @@ var UNITS=[
   {t:"read",html:"<p>A fee doesn't just cost you the fee. The money it takes would also have grown, every year after.</p><p>Guess first: $10,000 at 6% for 30 years. How much of the final balance would a 2% MER cost?</p>"},
   {t:"choice",q:"Your guess: roughly what share of the final balance does the 2% MER cost?",opts:["About 44%","About 2%","About 6%"],a:0,fb:{1:"That's one year's fee.",2:"Much more: the lost growth compounds for 30 years."},why:"No fee: 1.06³⁰ ≈ 5.74×. With the fee: 1.04³⁰ ≈ 3.24×. 3.24 ÷ 5.74 ≈ 0.56, so about 44% is gone."},
   {t:"read",html:"<p>Drag the fee and the years. The gap between the lines is money you'd have had.</p>",widget:"fees",code:"const lost = 1 - ((1 + r - fee) / (1 + r)) ** years;"},
-  {t:"num",q:"$10,000 for 25 years at 6% before fees. With a 0.25% MER it grows 4.046×; with 2% it grows 2.666×. How much more do you end with in the low-fee fund?",a:13800,pre:"$",tol:5,hints:[[1380,"Check the zeros: 10,000 × 1.38."]],why:"10,000 × (4.046 − 2.666) = $13,800"},
+  {fig:{k:"bars",items:[["0.25% MER",40460],["2% MER",26660,"fc2"]],u:"$",dp:0},t:"num",q:"$10,000 for 25 years at 6% before fees. With a 0.25% MER it grows 4.046×; with 2% it grows 2.666×. How much more do you end with in the low-fee fund?",a:13800,pre:"$",tol:5,hints:[[1380,"Check the zeros: 10,000 × 1.38."]],why:"10,000 × (4.046 − 2.666) = $13,800"},
   {t:"gen",n:3}
 ]},
 
 {id:"fund-4",title:"Beating the benchmark",skill:"fund-bench",steps:[
   {t:"read",html:"<p>An <b>active</b> fund picks investments, trying to beat a <b>benchmark</b>: an index of the same kind of investments. A <b>passive</b> (index) fund just holds the index.</p><p>Simple arithmetic: active funds together own the market, so <b>before fees</b> their average dollar earns the market return. <b>After fees</b>, the average active dollar must trail a cheap index fund by the fee difference.</p>",
     code:"const excess = fundReturn - benchmarkReturn; // in percentage points"},
-  {t:"num",q:"The market returns 7%. The average active fund charges 2%; an index fund charges 0.1%. By how much does the average active dollar trail?",a:1.9,post:"%",tol:0.01,hints:[[2,"The index fund has a small fee too."]],why:"(7 − 0.1) − (7 − 2) = 1.9 points a year"},
+  {fig:{k:"bars",items:[["Market",7,"fmuted"],["Index fund",6.9],["Avg. active",5,"fc2"]],u:"%",dp:1},t:"num",q:"The market returns 7%. The average active fund charges 2%; an index fund charges 0.1%. By how much does the average active dollar trail?",a:1.9,post:"%",tol:0.01,hints:[[2,"The index fund has a small fee too."]],why:"(7 − 0.1) − (7 − 2) = 1.9 points a year"},
   {t:"read",html:"<p>Some active funds do beat their index, but it's hard to tell skill from luck ahead of time. Long-running studies, like S&amp;P's SPIVA reports, find that most active funds trail their index over 10 to 15 years.</p>"},
   {t:"choice",q:"A fund beat its index three years in a row. What does that tell you?",opts:["Not much: short streaks often come from luck","It will keep beating it","It's a safe investment"],a:0,fb:{1:"With thousands of funds, many have lucky streaks by chance (Unit 7).",2:"Beating an index says nothing about risk."},why:"With enough funds, some beat the index for years just by chance. Past returns don't guarantee future ones."},
   {t:"gen",n:3}
@@ -2372,7 +2478,7 @@ var UNITS=[
   {t:"num",q:"You invest $600 at $20 a unit, then $600 at $30. What's your average cost per unit?",a:24,pre:"$",hints:[[25,"That's the average price. You bought more units at $20."]],why:"30 + 20 = 50 units for $1,200: $24 each."},
   {t:"read",html:"<p>Over time, whatever grows fastest becomes a bigger slice, and your risk drifts. <b>Rebalancing</b> moves money back to your target mix, which means selling some of what rose and buying what lagged.</p>",
     code:"const move = stocks - target * (stocks + bonds);"},
-  {t:"num",q:"Your target is 60% stocks. You have $7,000 in stocks and $3,000 in bonds. How much should you move to bonds?",a:1000,pre:"$",hints:[[4000,"Aim for 60% of the $10,000 total in stocks."],[2800,"Take 60% of the total, not of the stocks."]],why:"60% of 10,000 = 6,000. 7,000 − 6,000 = $1,000"},
+  {fig:{k:"pie",parts:[["Stocks",7000],["Bonds",3000]],u:"$",dp:0,center:"Now",note:"Target: 60% stocks, 40% bonds"},t:"num",q:"Your target is 60% stocks. You have $7,000 in stocks and $3,000 in bonds. How much should you move to bonds?",a:1000,pre:"$",hints:[[4000,"Aim for 60% of the $10,000 total in stocks."],[2800,"Take 60% of the total, not of the stocks."]],why:"60% of 10,000 = 6,000. 7,000 − 6,000 = $1,000"},
   {t:"gen",n:3}
 ]}
 
@@ -2380,7 +2486,7 @@ var UNITS=[
 {id:"mort",title:"Mortgages",blurb:"Down payments, monthly payments, where each payment goes, renewals, and paying it off faster.",lessons:[
 
 {id:"mort-1",title:"How a mortgage works",skill:"mort-basics",steps:[
-  {t:"read",html:"<p>A <b>mortgage</b> is a loan to buy a home, with the home as security.</p><p><b>Down payment</b>: the part you pay up front.<br><b>Principal</b>: what you borrow.<br><b>Amortization</b>: how long until it's fully paid (often 25 years).<br><b>Term</b>: how long your rate and contract last (often 5 years). Then you <b>renew</b>.</p><p class='ex'>$500,000 home, 20% down<br>Down payment $100,000, borrow $400,000</p>",
+  {fig:{k:"split",parts:[["Down payment",100000,"fc2"],["Mortgage",400000,"fc1"]],u:"$",dp:0,total:"Home price"},t:"read",html:"<p>A <b>mortgage</b> is a loan to buy a home, with the home as security.</p><p><b>Down payment</b>: the part you pay up front.<br><b>Principal</b>: what you borrow.<br><b>Amortization</b>: how long until it's fully paid (often 25 years).<br><b>Term</b>: how long your rate and contract last (often 5 years). Then you <b>renew</b>.</p><p class='ex'>$500,000 home, 20% down<br>Down payment $100,000, borrow $400,000</p>",
     code:"const down = price * downPct;\nconst principal = price - down;"},
   {t:"num",q:"A $650,000 home with 10% down. How much do you borrow?",a:585000,pre:"$",hints:[[65000,"That's the down payment. You borrow the rest."]],why:"650,000 × 0.9 = $585,000"},
   {t:"read",html:"<p>In Canada, putting <b>less than 20%</b> down currently means you need <b>mortgage default insurance</b>. Its premium is usually added to the loan. The rules change, so check the current ones (CMHC has a summary).</p><p>These lessons use a simple monthly rate. Canadian fixed-rate mortgages compound twice a year, so real payments differ by a little.</p>"},
@@ -2396,7 +2502,7 @@ var UNITS=[
 ]},
 
 {id:"mort-3",title:"Where the payment goes",skill:"mort-amort",steps:[
-  {t:"read",html:"<p>Each month, interest is charged on what you still owe. Your payment covers that interest first; the rest pays down the loan.</p><p class='ex'>Owe $400,000 at 5%: interest this month 400,000 × 0.05 ÷ 12 = $1,666.67<br>Payment $2,338.36 → only $671.69 pays down the loan</p><p>As the balance shrinks, so does the interest, and more of each payment goes to principal.</p>",
+  {fig:{k:"split",parts:[["Interest",1666.67,"fc2"],["Principal",671.69,"fc1"]],u:"$",total:"First payment"},t:"read",html:"<p>Each month, interest is charged on what you still owe. Your payment covers that interest first; the rest pays down the loan.</p><p class='ex'>Owe $400,000 at 5%: interest this month 400,000 × 0.05 ÷ 12 = $1,666.67<br>Payment $2,338.36 → only $671.69 pays down the loan</p><p>As the balance shrinks, so does the interest, and more of each payment goes to principal.</p>",
     code:"for (let m = 0; m < n; m++) {\n  const interest = balance * i;\n  balance -= payment - interest;\n}"},
   {t:"read",html:"<p>Each bar is one year: interest in orange, principal in blue.</p>",widget:"amort"},
   {t:"num",q:"You owe $300,000 at 4%. How much interest is charged in the first month?",a:1000,pre:"$",hints:[[12000,"That's a full year. Divide by 12."]],why:"300,000 × 0.04 ÷ 12 = $1,000"},
@@ -2404,7 +2510,7 @@ var UNITS=[
 ]},
 
 {id:"mort-4",title:"Renewals and rate changes",skill:"mort-renew",steps:[
-  {t:"read",html:"<p>At the end of each term you renew at the rate on offer then. The payment is worked out again for what you still owe and the years left.</p><p class='ex'>$400,000 at 5%, 25 years. After 5 years you still owe $354,321.<br>Renew at 6% for 20 years → $2,538 a month (+$200)<br>Renew at 4% → $2,147 (−$191)</p>",
+  {fig:{k:"bars",items:[["Before renewal",2338],["Renew at 6%",2538,"fc2"],["Renew at 4%",2147,"fgood"]],u:"$",dp:0,lw:110},t:"read",html:"<p>At the end of each term you renew at the rate on offer then. The payment is worked out again for what you still owe and the years left.</p><p class='ex'>$400,000 at 5%, 25 years. After 5 years you still owe $354,321.<br>Renew at 6% for 20 years → $2,538 a month (+$200)<br>Renew at 4% → $2,147 (−$191)</p>",
     code:"const newPayment = payment(balanceAtRenewal, newRate, yearsLeft);"},
   {t:"num",q:"Your payment goes from $2,338 to $2,538 at renewal. What's the percent change?",a:8.55,post:"%",tol:0.05,hints:[[7.88,"Divide by the old payment, $2,338."],[200,"That's the dollar change."]],why:"200 ÷ 2,338 ≈ +8.55%"},
   {t:"read",html:"<p><b>Fixed rate</b>: set for the whole term, so you know your payment.<br><b>Variable rate</b>: moves with the lender's prime rate during the term. Sometimes cheaper, but less certain.</p><p>Lenders also check you could afford a higher rate (the <b>stress test</b>) before approving you.</p>"},
@@ -2423,7 +2529,7 @@ var UNITS=[
 {id:"ret",title:"Retirement planning",blurb:"How much is enough, the 4% rule, making money last, saving for it, and CPP/OAS timing.",lessons:[
 
 {id:"ret-1",title:"How much do you need?",skill:"ret-need",steps:[
-  {t:"read",html:"<p>Start with what you'll <b>spend</b> each year, in today's dollars. A common rule of thumb is 60–80% of your pre-retirement income: no more saving for retirement, often no mortgage, no work costs.</p><p>Then subtract <b>guaranteed income</b>: CPP, OAS, any workplace pension. Your savings fill the <b>gap</b>.</p><p class='ex'>Spend $60,000 − CPP and OAS $25,000 = $35,000 a year from savings</p>",
+  {fig:{k:"split",parts:[["CPP and OAS",25000,"fc2"],["From savings",35000,"fc1"]],u:"$",dp:0,total:"Yearly spending"},t:"read",html:"<p>Start with what you'll <b>spend</b> each year, in today's dollars. A common rule of thumb is 60–80% of your pre-retirement income: no more saving for retirement, often no mortgage, no work costs.</p><p>Then subtract <b>guaranteed income</b>: CPP, OAS, any workplace pension. Your savings fill the <b>gap</b>.</p><p class='ex'>Spend $60,000 − CPP and OAS $25,000 = $35,000 a year from savings</p>",
     code:"const gap = spending - (cpp + oas + pension);"},
   {t:"num",q:"You want to spend $70,000 a year. A pension, CPP and OAS will pay $40,000. How much a year must come from savings?",a:30000,pre:"$",hints:[[110000,"Guaranteed income covers part of it. Subtract."]],why:"70,000 − 40,000 = $30,000"},
   {t:"read",html:"<p>Use <b>today's dollars</b> and <b>real returns</b> (after inflation, Unit 2) throughout. Then $35,000 means what $35,000 buys today, whenever you spend it.</p>"},
@@ -2431,7 +2537,7 @@ var UNITS=[
 ]},
 
 {id:"ret-2",title:"The 4% rule",skill:"ret-rule",steps:[
-  {t:"read",html:"<p>Studies of US market history found that withdrawing <b>4% of your starting balance</b> in year one, then raising that dollar amount with inflation, lasted 30 years in nearly every period tested.</p><p>Flip it around: <span class='f'>nest egg ≈ yearly gap ÷ 0.04 = gap × 25</span></p><p class='ex'>$35,000 gap × 25 = $875,000</p>",
+  {fig:{k:"chain",nodes:["$35,000 a year","$875,000"],ops:["× 25"]},t:"read",html:"<p>Studies of US market history found that withdrawing <b>4% of your starting balance</b> in year one, then raising that dollar amount with inflation, lasted 30 years in nearly every period tested.</p><p>Flip it around: <span class='f'>nest egg ≈ yearly gap ÷ 0.04 = gap × 25</span></p><p class='ex'>$35,000 gap × 25 = $875,000</p>",
     code:"const nestEgg = gap / 0.04;  // = gap * 25"},
   {t:"num",q:"You need $40,000 a year from savings. By the 4% rule, what nest egg is that?",a:1000000,pre:"$",hints:[[160000,"Divide by 0.04, don't multiply by 4."]],why:"40,000 × 25 = $1,000,000"},
   {t:"read",html:"<p>It's a <b>guide, not a guarantee</b>: it's based on one country's past, over 30 years. Retiring early (40+ years), high fees (Unit 13), or a bad first few years may call for 3–3.5%. Being flexible, spending a bit less after bad years, helps a lot.</p>"},
@@ -2441,13 +2547,13 @@ var UNITS=[
 {id:"ret-3",title:"Will the money last?",skill:"ret-last",steps:[
   {t:"read",html:"<p>Each year your savings grow, then you withdraw. If the withdrawal is bigger than the growth, the balance shrinks, and faster each year.</p><p>Drag the spending and the real return.</p>",widget:"nestegg",
     code:"while (balance > 0) { balance = balance * (1 + r) - spend; years++; }"},
-  {t:"num",q:"$1,000,000 earns 2% after inflation; you withdraw $40,000 at year end. What's left after year one?",a:980000,pre:"$",hints:[[960000,"Add the 2% growth ($20,000) first."]],why:"1,000,000 × 1.02 − 40,000 = $980,000"},
+  {fig:{k:"chain",nodes:["$1,000,000","after growth","?"],ops:["+ 2%","− $40,000"]},t:"num",q:"$1,000,000 earns 2% after inflation; you withdraw $40,000 at year end. What's left after year one?",a:980000,pre:"$",hints:[[960000,"Add the 2% growth ($20,000) first."]],why:"1,000,000 × 1.02 − 40,000 = $980,000"},
   {t:"read",html:"<p><b>Sequence risk</b>: the order of returns matters once you're withdrawing. A crash in your first years forces you to sell low to live, from your biggest balance. Many retirees keep 1–2 years of spending in cash or bonds to avoid selling stocks in a crash.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"ret-4",title:"Getting there",skill:"ret-save",steps:[
-  {t:"read",html:"<p>Saving the same amount each year is a geometric series (Unit 5). At 5% real for 30 years, each $1 a year grows to about <b>$66.44</b>.</p><p class='ex'>Target $875,000 ÷ 66.44 ≈ $13,170 a year (about $1,100 a month)</p>",
+  {fig:{k:"split",parts:[["You put in",395100,"fc1"],["Growth",479900,"fc2"]],u:"$",dp:0,total:"Nest egg"},t:"read",html:"<p>Saving the same amount each year is a geometric series (Unit 5). At 5% real for 30 years, each $1 a year grows to about <b>$66.44</b>.</p><p class='ex'>Target $875,000 ÷ 66.44 ≈ $13,170 a year (about $1,100 a month)</p>",
     code:"const factor = ((1 + r) ** n - 1) / r;\nconst yearlySaving = target / factor;"},
   {t:"num",q:"You want $1,000,000 in 30 years at 5%. Each $1 a year grows to $66.44. How much a year must you save?",a:15051.17,pre:"$",tol:2,hints:[[33333.33,"That ignores growth. Divide by the factor, 66.44."]],why:"1,000,000 ÷ 66.44 ≈ $15,051 a year"},
   {t:"choice",q:"Which helps the most: saving 10% more a year, or starting 10 years earlier?",opts:["Starting 10 years earlier","Saving 10% more","They're about the same"],a:0,fb:{1:"10% more gives 10% more. 10 more years of compounding nearly doubles it.",2:"Compounding makes early years far more powerful."},why:"At 5%, 40 years gives 120.8× a year's savings vs 66.4× for 30: about 1.8×."},
@@ -2460,6 +2566,63 @@ var UNITS=[
   {t:"read",html:"<p>Drag the start age. Compare the total collected by each age.</p>",widget:"cpp"},
   {t:"num",q:"CPP at 65 would be $1,000 a month. What would it be starting at 70?",a:1420,pre:"$",hints:[[1035,"Count months: 60 months × 0.7%."],[420,"That's the increase. Add it to $1,000."]],why:"60 × 0.7% = 42% more: $1,420"},
   {t:"choice",q:"Waiting from 65 to 70 catches up around age 82. Who tends to benefit most from waiting?",opts:["Someone healthy who expects to live long and can afford to wait","Someone in poor health","Someone who needs the money now"],a:0,fb:{1:"If you may not reach the catch-up age, starting earlier often pays more in total.",2:"Waiting only helps if you can cover the gap without it."},why:"Delaying is like buying more inflation-protected lifetime income. It pays off the longer you live."},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"fs",title:"Reading financial statements",blurb:"Income statement, balance sheet and cash flow, then EPS, P/E and the ratios investors compare.",lessons:[
+
+{id:"fs-1",title:"The income statement",skill:"fs-income",steps:[
+  {t:"read",html:"<p>The <b>income statement</b> shows a company's profit over a period (a quarter or a year). It runs top to bottom, taking costs away from sales:</p>",
+    fig:{k:"wf",items:[["Revenue",1000],["Cost of goods",-600],["Expenses",-250],["Interest",-10],["Tax",-35]],total:"Net income",u:"$",dp:0,note:"An example coffee chain, $ millions"},
+    code:"const gross = revenue - cogs;\nconst operating = gross - expenses;\nconst net = (operating - interest) * (1 - taxRate);"},
+  {t:"read",html:"<p>The same numbers as a statement. Each <b>profit</b> line is what's left after one more kind of cost:</p>",
+    fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",1000],["Cost of goods sold",-600,"sub neg"],["Gross profit",400,"total"],["Operating expenses",-250,"sub neg"],["Operating income",150,"total"],["Interest",-10,"sub neg"],["Tax",-35,"sub neg"],["Net income",105,"total hl"]]}},
+  {t:"num",q:"What's the <b>gross margin</b> (gross profit ÷ revenue)?",a:40,post:"%",fig:{k:"split",parts:[["Gross profit",400,"fc1"],["Cost of goods sold",600,"fc2"]],u:"$",dp:0,total:"Revenue",nopct:true},hints:[[60,"That's the cost share. Use gross profit: 400."],[0.4,"That's the decimal. × 100."]],why:"400 ÷ 1,000 = 40%"},
+  {t:"read",html:"<p>Margins let you compare companies of any size. Drag the sliders: how much does each dollar of sales end up as profit?</p>",widget:"income"},
+  {t:"num",q:"Same company: net income $105M on revenue of $1,000M. What's the <b>net margin</b>?",a:10.5,post:"%",tol:0.01,hints:[[40,"That's the gross margin. Use net income."],[15,"That's the operating margin. Use the bottom line: net income."]],why:"105 ÷ 1,000 = 10.5%: about 10 cents of profit per dollar of sales."},
+  {t:"gen",n:3}
+]},
+
+{id:"fs-2",title:"The balance sheet",skill:"fs-balance",steps:[
+  {t:"read",html:"<p>The <b>balance sheet</b> is a snapshot on one day: what the company owns and how it was paid for.</p><p><span class='f'>assets = liabilities + equity</span></p><p><b>Liabilities</b>: what it owes. <b>Equity</b>: what belongs to the shareholders.</p>",
+    fig:{k:"split",parts:[["Liabilities (owed)",700,"fc2"],["Equity (shareholders')",500,"fc1"]],u:"$",dp:0,total:"Assets (owned)",note:"$ millions"},
+    code:"assert(assets === liabilities + equity); // it always balances"},
+  {t:"read",html:"<p><b>Current</b> means due or usable within a year. The <b>current ratio</b> asks: can it pay the bills due this year?</p>",
+    fig:{k:"table",title:"Balance sheet ($M)",rows:[["Assets","","head"],["Cash",100,"sub"],["Owed by customers",150,"sub"],["Inventory",150,"sub"],["Current assets",400,"total"],["Buildings and equipment",800,"sub"],["Total assets",1200,"total hl"],["Liabilities and equity","","head"],["Current liabilities",250,"sub"],["Long-term debt",450,"sub"],["Shareholders' equity",500,"sub"],["Total",1200,"total hl"]]}},
+  {t:"num",q:"From that balance sheet: current assets $400M, current liabilities $250M. What's the current ratio?",a:1.6,tol:0.01,hints:[[0.63,"Flip it: current assets ÷ current liabilities."],[150,"Divide, don't subtract."]],why:"400 ÷ 250 = 1.6: it has $1.60 of short-term assets per $1 of short-term bills."},
+  {t:"num",q:"Long-term debt is $450M and equity $500M. What's the debt-to-equity ratio?",a:0.9,tol:0.01,fig:{k:"pie",parts:[["Debt",450,"fc2"],["Equity",500,"fc1"]],u:"$",dp:0,center:"Funding"},hints:[[1.11,"Debt on top: 450 ÷ 500."]],why:"450 ÷ 500 = 0.9. More debt means bigger swings in profit, and more risk (like leverage in Unit 12)."},
+  {t:"gen",n:3}
+]},
+
+{id:"fs-3",title:"Cash isn't profit",skill:"fs-cash",steps:[
+  {t:"read",html:"<p>Profit isn't cash. A sale on credit counts as revenue before any money arrives, and <b>depreciation</b> spreads a machine's cost over years, though the cash left on the day it was bought.</p><p>The <b>cash flow statement</b> tracks real money in three sections: <b>operating</b> (the business), <b>investing</b> (long-term assets), <b>financing</b> (lenders and shareholders).</p>",
+    fig:{k:"wf",items:[["Net income",105],["Depreciation",60],["Owed to it",-25]],total:"Operating cash",u:"$",dp:0}},
+  {t:"read",html:"<p><b>Free cash flow</b> is the cash left after keeping the business going: operating cash flow minus capital spending (<b>capex</b>). It's what can pay dividends, cut debt or buy back shares.</p>",
+    code:"const freeCashFlow = operatingCashFlow - capex;"},
+  {t:"num",q:"Operating cash flow is $140M and capex is $90M. What's the free cash flow, in $ millions?",a:50,pre:"$",post:"M",fig:{k:"wf",items:[["Operating",140],["Capex",-90]],total:"Free cash",u:"$",dp:0,ask:true},hints:[[230,"Capex uses cash: subtract it."]],why:"140 − 90 = $50M"},
+  {t:"choice",q:"A company reports rising profits, but its operating cash flow keeps falling. What's a likely reason?",opts:["Customers are slow to pay, so sales haven't turned into cash","It's paying less tax","Its share price fell"],a:0,fb:{1:"Paying less tax would increase cash.",2:"The share price doesn't appear in the company's cash flow."},why:"Profit can be booked before customers pay. Growing unpaid bills are a warning sign worth checking."},
+  {t:"gen",n:3}
+]},
+
+{id:"fs-4",title:"EPS and P/E",skill:"fs-pe",steps:[
+  {t:"read",html:"<p><b>Earnings per share</b> (EPS) splits net income across the shares: what each share earned.</p><p class='ex'>$105M ÷ 50M shares = $2.10 a share</p><p>The <b>P/E ratio</b> = price ÷ EPS: how many dollars you pay for each $1 of yearly profit (Unit 3 rearranged it).</p>",
+    fig:{k:"chain",nodes:["$105M","$2.10","P/E 20"],ops:["÷ 50M shares","$42 ÷ $2.10"]},
+    code:"const eps = netIncome / shares;\nconst pe = price / eps;\nconst earningsYield = 1 / pe;"},
+  {t:"num",q:"A stock trades at $60 and earns $4 a share. What's its P/E?",a:15,tol:0.01,hints:[[0.07,"Price on top: 60 ÷ 4."]],why:"60 ÷ 4 = 15"},
+  {t:"read",html:"<p>Flip P/E and you get the <b>earnings yield</b>: P/E 20 → 1 ÷ 20 = 5%. That lets you compare a stock's profits with a bond's yield (Unit 11).</p><p>A high P/E isn't automatically bad: buyers expect profits to grow. But if growth disappoints, a high-P/E stock can fall hard.</p>",
+    fig:{k:"bars",items:[["P/E 10",10],["P/E 20",5,"fc2"],["P/E 40",2.5,"fbad"]],u:"%",dp:1,note:"Earnings yield: profit per $100 of share price"}},
+  {t:"choice",q:"Stock A has a P/E of 10; stock B has a P/E of 40. What does that tell you?",opts:["Buyers pay more for each $1 of B's profit, likely expecting faster growth","B is four times the size of A","A is definitely the better buy"],a:0,fb:{1:"P/E is per dollar of profit; it says nothing about size.",2:"A may be cheap for a reason, like shrinking profits."},why:"P/E compares price with current profit. It reflects expectations, not a verdict."},
+  {t:"gen",n:3}
+]},
+
+{id:"fs-5",title:"Comparing companies",skill:"fs-ratios",steps:[
+  {t:"read",html:"<p><b>Return on equity</b> (ROE) = net income ÷ shareholders' equity: how much profit the owners' money earns each year.</p><p class='ex'>$105M ÷ $500M = 21%</p><p>Watch the debt: borrowing shrinks equity and can push ROE up while adding risk.</p>",
+    fig:{k:"bars",items:[["Coffee chain",21],["Utility",9,"fc2"],["Bank",12,"fgood"]],u:"%",dp:0,note:"Example ROEs. Compare within an industry."},code:"const roe = netIncome / equity;"},
+  {t:"read",html:"<p><b>Dividend yield</b> = yearly dividend ÷ share price.<br><b>Payout ratio</b> = dividend ÷ EPS: the share of profit paid out. The rest is reinvested.</p>",
+    fig:{k:"split",parts:[["Paid as dividends",0.6,"fc2"],["Reinvested",1.5,"fc1"]],u:"$",total:"EPS",note:"Coffee chain: $0.60 dividend on $2.10 EPS"}},
+  {t:"num",q:"The coffee chain pays $0.60 a share; its EPS is $2.10. What's the payout ratio?",a:28.57,post:"%",tol:0.05,hints:[[71.43,"That's the share it keeps. Payout = dividend ÷ EPS."],[350,"Dividend on top: 0.60 ÷ 2.10."]],why:"0.60 ÷ 2.10 ≈ 28.6%"},
+  {t:"choice",q:"A company's payout ratio is 120%. What does that mean?",opts:["It pays more in dividends than it earns, which can't last","It's very profitable","Its dividend is guaranteed to grow"],a:0,fb:{1:"Payout says nothing about how big the profit is.",2:"Paying out more than you earn usually means the dividend is at risk."},why:"Over 100%, the dividend comes from savings or borrowing. A cut is likely unless profits rise."},
   {t:"gen",n:3}
 ]}
 
