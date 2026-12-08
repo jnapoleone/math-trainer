@@ -113,7 +113,7 @@ h1,h2,h3{margin:0;line-height:1.25}
 .f{display:inline-block;background:var(--soft);border-radius:10px;padding:6px 12px;font-weight:650;font-variant-numeric:tabular-nums}
 .code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;margin:0 0 14px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}
 .code::before{content:"JavaScript";display:block;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin-bottom:4px}
-.nocode .code{display:none}
+.nocode .code{display:none}.code.src::before{content:none}.nocode .code.src{display:block}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:18px}
 .opt[aria-checked="true"]{border-color:var(--brand);background:var(--soft)}
@@ -213,9 +213,9 @@ input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 <body>
 <div id="app"></div>
 <noscript>Math Trainer needs JavaScript.</noscript>
-<script src="js/content.js?v=21"></script>
-<script src="js/figs.js?v=21"></script>
-<script src="js/sync.js?v=21"></script>
-<script src="js/app.js?v=21"></script>
+<script src="js/content.js?v=22"></script>
+<script src="js/figs.js?v=22"></script>
+<script src="js/sync.js?v=22"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>

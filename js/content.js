@@ -2205,6 +2205,142 @@ var SKILLS={
       [["You'll end with "+c[0]+"% of your savings","It counts futures where money lasted, not how much is left."],["Returns will be "+c[0]+"% of average","It's the share of simulated futures that never ran out."]],
       "Success rate = paths that lasted ÷ all paths. It's only as good as the assumptions about returns and spending.");
   }
+]},
+
+"bigo-count":{name:"Counting steps",gens:[
+  function(){
+    var N=pick([50,100,250,1000,600]),v=pick([0,1,2]),src,a;
+    if(v===0){src="for (let i = 0; i < "+N+"; i++) {\n  total += prices[i];\n}";a=N}
+    else if(v===1){src="for (let i = 1; i <= "+N+"; i++) {\n  total += prices[i - 1];\n}";a=N}
+    else{src="for (let i = 0; i < "+N+"; i += 2) {\n  total += prices[i];\n}";a=N/2}
+    return{t:"num",q:"How many times does <b>total += …</b> run?",src:src,a:a,
+      hints:v===2?[[N,"i goes up by 2 each time, so it skips every other number."]]:[[N-1,"Count carefully: "+(v===0?"0 up to "+(N-1):"1 up to "+N)+" is "+N+" values."],[N+1,"Count carefully: "+(v===0?"0 up to "+(N-1):"1 up to "+N)+" is "+N+" values."]],
+      why:v===2?"i = 0, 2, 4, … up to "+(N-2)+": "+a+" times.":"It runs once per value of i: "+N+" times."};
+  },
+  function(){
+    var A=pick([5,10,20,50,100]),B=pick([4,10,30,100,1000]),a=A*B;
+    return{t:"num",q:"How many times does <b>count++</b> run?",src:"for (let i = 0; i < "+A+"; i++) {\n  for (let j = 0; j < "+B+"; j++) {\n    count++;\n  }\n}",a:a,
+      hints:[[A+B,"The inner loop runs all "+B+" times for <b>each</b> of the "+A+" outer passes: multiply."]],why:A+" × "+fmt(B)+" = "+fmt(a)+". Nested loops multiply."};
+  },
+  function(){
+    var n=pick([5,6,8,10,12,20,100]),a=n*(n-1)/2;
+    return{t:"num",q:"The inner loop only goes up to i. How many times does <b>count++</b> run?",src:"for (let i = 0; i < "+n+"; i++) {\n  for (let j = 0; j < i; j++) {\n    count++;\n  }\n}",a:a,
+      fig:n<=12?{k:"tiles",items:(function(){var o=[];for(var i=0;i<Math.min(n,7);i++)o.push(String(i));if(n>7)o.push("…");return o})(),cap:"count++ runs 0, 1, 2, … times as i grows"}:null,
+      hints:[[n*n,"j stops at i, so it's less than the full "+n+" × "+n+"."],[n*n/2,"Close: the sum is 0 + 1 + … + "+(n-1)+" = "+n+" × "+(n-1)+" ÷ 2."],[n*(n+1)/2,"i only goes up to "+(n-1)+", so add 0 + 1 + … + "+(n-1)+"."]],
+      why:"0 + 1 + 2 + … + "+(n-1)+" = "+n+" × "+(n-1)+" ÷ 2 = "+fmt(a)+" (Unit 5). About half of n², still O(n²)."};
+  },
+  function(){
+    var k=pick([4,5,6,8,10,12]),N=Math.pow(2,k);
+    return{t:"num",q:"i doubles each time. How many times does the loop body run?",src:"for (let i = 1; i < "+N+"; i *= 2) {\n  steps++;\n}",a:k,
+      fig:{k:"tiles",items:["1","2","4","8","…"],ops:["× 2","× 2","× 2","× 2"]},
+      hints:[[N,"i doubles, so it reaches "+fmt(N)+" quickly. List the values: 1, 2, 4, 8, …"],[N/2,"i doubles each time; it doesn't count up by 1."],[k+1,"i must stay below "+fmt(N)+", so "+fmt(N)+" itself doesn't run."]],
+      why:"i = 1, 2, 4, … , "+fmt(N/2)+": that's "+k+" values, because 2"+sup(k)+" = "+fmt(N)+". log₂ "+fmt(N)+" = "+k+"."};
+  },
+  function(){
+    var A=pick([100,500,1000]),B=pick([100,200,1000]),a=A+B;
+    return{t:"num",q:"Two loops, one after the other. How many times does <b>work()</b> run in total?",src:"for (let i = 0; i < "+A+"; i++) work();\nfor (let j = 0; j < "+B+"; j++) work();",a:a,
+      hints:[[A*B,"These loops aren't nested. One runs, then the other: add."]],why:fmt(A)+" + "+fmt(B)+" = "+fmt(a)+". Loops in a row add; nested loops multiply."};
+  }
+]},
+
+"bigo-rules":{name:"Big-O rules",gens:[
+  function(){
+    var L=[["3n² + 5n + 2","O(n²)"],["100n + 50","O(n)"],["n³ + 1,000n²","O(n³)"],["5 + 2 log n","O(log n)"],["2ⁿ + n⁵","O(2ⁿ)"],["n log n + 4n","O(n log n)"],["500","O(1)"],["n²/2 − n/2","O(n²)"],["7n + 3 log n","O(n)"]],c=pick(L),
+      all=["O(1)","O(log n)","O(n)","O(n log n)","O(n²)","O(n³)","O(2ⁿ)"],w=shuffle(all.filter(function(x){return x!==c[1]})).slice(0,2);
+    return choice("An algorithm takes "+c[0]+" steps. What's its Big-O?",c[1],w.map(function(x){return[x,"Keep only the term that grows fastest, and drop its constant."]}),
+      "For big n the fastest-growing term swamps the rest, and constant multipliers don't change the shape: "+c[0]+" is "+c[1]+".");
+  },
+  function(){
+    var S=[
+      ["for (const id of ids) {\n  if (list.indexOf(id) >= 0) found++;\n}","O(n²)","indexOf scans the whole list, O(n), and it runs n times. A Set makes each lookup O(1)."],
+      ["const seen = new Set(list);\nfor (const id of ids) {\n  if (seen.has(id)) found++;\n}","O(n)","Building the Set is O(n), and each has() is O(1) on average: n lookups, O(n) total."],
+      ["for (const x of a) sum += x;\nfor (const x of a) max = Math.max(max, x);","O(n)","Two loops in a row: n + n = 2n, which is O(n)."],
+      ["for (const x of a) {\n  for (const y of a) {\n    if (x + y === target) hits++;\n  }\n}","O(n²)","Every x is paired with every y: n × n."],
+      ["a.sort((x, y) => x - y);\nfor (const x of a) print(x);","O(n log n)","Sorting is O(n log n); the loop after it adds only n."],
+      ["return a[a.length - 1];","O(1)","Reading one array element takes the same time however long the array is."],
+      ["let lo = 0, hi = a.length - 1;\nwhile (lo <= hi) {\n  const mid = (lo + hi) >> 1;\n  if (a[mid] === x) return mid;\n  if (a[mid] < x) lo = mid + 1; else hi = mid - 1;\n}","O(log n)","Binary search halves the range each pass."]
+    ],c=pick(S),all=["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"],w=shuffle(all.filter(function(x){return x!==c[1]})).slice(0,2);
+    var s=choice("What's the Big-O of this code, for n items?",c[1],w.map(function(x){return[x,c[2]]}),c[2]);s.src=c[0];return s;
+  },
+  function(){
+    var A=pick([2,3,4,5]),B=pick([5,10,20,50]),n=pick([100,1000,10000]),a=A*n*n+B*n,top=r2(A*n*n/a*100);
+    return{t:"num",q:"An algorithm takes "+A+"n² + "+B+"n steps. How many steps is that for n = "+fmt(n)+"?",a:a,
+      fig:{k:"chain",nodes:["n = "+fmt(n),"?"],ops:[A+"n² + "+B+"n"]},
+      hints:[[A*n*n,"Don't forget the "+B+"n part: "+fmt(B*n)+"."],[A*n+B*n,"n² means n × n = "+fmt(n*n)+"."],[(A*n)*(A*n)+B*n,A+"n² is "+A+" × n², not ("+A+"n)²."]],
+      why:A+" × "+fmt(n*n)+" + "+B+" × "+fmt(n)+" = "+fmt(a)+". The n² part is "+fmt(top)+"% of it: that's why Big-O keeps only n²."};
+  }
+]},
+
+"bigo-log":{name:"Halving: log n",gens:[
+  function(){
+    var k=pick([5,7,8,10,12,14,16,20]),N=Math.pow(2,k);
+    return{t:"num",q:"Binary search halves the range each step. At most how many steps to find an item among "+fmt(N)+" sorted prices? (Keep halving until 1 is left.)",a:k,
+      fig:{k:"chain",nodes:[fmt(N),fmt(N/2),fmt(N/4),"…","1"],ops:["÷ 2","÷ 2","…","÷ 2"]},
+      hints:[[N,"That's checking them one by one. Each step halves what's left."],[N/2,"Halving once leaves "+fmt(N/2)+". Keep halving down to 1."]],why:"2"+sup(k)+" = "+fmt(N)+", so "+k+" halvings: log₂ "+fmt(N)+" = "+k+"."};
+  },
+  function(){
+    var c=pick([[1000,10,"a thousand"],[1000000,20,"a million"],[1000000000,30,"a billion"],[1000000000000,40,"a trillion"]]);
+    return{t:"num",q:"2¹⁰ = 1,024, about a thousand. About how many halvings does it take to get "+c[2]+" items down to 1?",a:c[1],tol:0.5,
+      hints:[[c[1]/10,"Each factor of about 1,000 is 10 halvings. "+c[2]+" is 1,000 × … how many times?"],[c[1]*2,"Each 1,000× is 10 halvings, not 20."]].filter(function(h){return Math.abs(h[0]-c[1])>0.5}),
+      why:"Each factor of 1,000 ≈ 2¹⁰ is 10 halvings. "+c[2]+" = 1,000"+sup(c[1]/10)+" → "+c[1]+" steps."};
+  },
+  function(){
+    var k=pick([10,15,20,25,30]),m=pick([2,4,8]),add=Math.round(Math.log(m)/Math.LN2),a=k+add;
+    return{t:"num",q:"A binary search over N items takes at most "+k+" steps. How many steps for "+m+" times as many items?",a:a,
+      hints:[[k*m,"Doubling the items adds just <b>one</b> step, it doesn't double the steps."],[k+m,m+" times as many is "+add+" doubling"+(add>1?"s":"")+": add "+add+"."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:m+"× = "+add+" doubling"+(add>1?"s":"")+", and each doubling adds one step: "+k+" + "+add+" = "+a+"."};
+  },
+  function(){
+    return choice("Binary search only works if the data is:","Sorted",
+      [["Small","It shines on huge data: a billion items in about 30 steps."],["Made of numbers","It works on anything you can put in order, like names or dates."]],
+      "It needs order: comparing with the middle item tells you which half to throw away.");
+  }
+]},
+
+"bigo-ladder":{name:"The growth ladder",gens:[
+  function(){
+    var k=pick([4,6,8,10,12]),n=Math.pow(2,k),c=pick([["O(log n)",k],["O(n log n)",n*k],["O(n²)",n*n],["O(n)",n]]),a=c[1];
+    return{t:"num",q:"About how many steps does an "+c[0]+" algorithm take for n = "+fmt(n)+"? (Use log₂, and log₂ "+fmt(n)+" = "+k+".)",a:a,
+      hints:[[n,"That's O(n). Use "+c[0]+"."],[n*n,"That's O(n²)."],[k,"That's O(log n)."],[n*k,"That's O(n log n)."]].filter(function(h){return h[0]!==a}),
+      why:c[0]+" at n = "+fmt(n)+": "+fmt(a)+" steps."};
+  },
+  function(){
+    var L=["O(1)","O(log n)","O(n)","O(n log n)","O(n²)","O(2ⁿ)"],idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort(),slow=pick([true,false]),right=L[slow?idx[2]:idx[0]];
+    return choice("For a very big n, which of these is "+(slow?"the slowest":"the fastest")+"?",right,idx.filter(function(i){return L[i]!==right}).map(function(i){return[L[i],"Ladder from fastest to slowest: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ)."]}),
+      "Fastest to slowest: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ).");
+  },
+  function(){
+    var c=pick([["O(n²)","100,000",1e10],["O(n²)","1,000,000",1e12],["O(n)","1,000,000,000",1e9],["O(n²)","10,000",1e8],["O(2ⁿ)","40",Math.pow(2,40)],["O(n³)","10,000",1e12],["O(n)","10,000,000",1e7]]),a=r2(c[2]/1e9);
+    return{t:"num",q:"A computer does about 1 billion simple steps a second. How many seconds does an "+c[0]+" algorithm take for n = "+c[1]+"?",a:a,tol:Math.max(0.01,a*0.01),post:" s",
+      hints:[[r2(c[2]),"That's the number of steps. Divide by 1 billion a second."]],why:c[0]+" at n = "+c[1]+" ≈ "+(c[2]>=1e6?fmt(c[2]/1e9,3)+" billion":fmt(c[2]))+" steps ÷ 1 billion a second = "+fmt(a)+" s"+(a>=3600?" (about "+fmt(a/3600,1)+" hours)":a>=60?" (about "+fmt(a/60,1)+" minutes)":"")+"."};
+  }
+]},
+
+"bigo-time":{name:"Predicting run time",gens:[
+  function(){
+    var c=pick([["O(n)",1],["O(n²)",2],["O(n³)",3]]),k=pick([2,3,10]),t=pick([2,3,5,0.5]),a=r2(t*Math.pow(k,c[1]));
+    return{t:"num",q:"An "+c[0]+" job takes "+fmt(t)+" seconds on 10,000 rows. About how long on "+fmt(10000*k)+" rows?",a:a,post:" s",
+      fig:{k:"chain",nodes:[fmt(t)+" s","?"],ops:["n × "+k]},
+      hints:[[r2(t*k),"That's O(n). For "+c[0]+", the time grows by "+k+sup(c[1])+"."],[r2(t*k*k),"That's O(n²): × "+k+"²."],[r2(t*k*k*k),"That's O(n³): × "+k+"³."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:k+" times the rows → "+k+(c[1]>1?sup(c[1])+" = "+Math.pow(k,c[1]):"")+" times the time: "+fmt(t)+" × "+Math.pow(k,c[1])+" = "+fmt(a)+" s."};
+  },
+  function(){
+    var T=pick([1,2,5,10]),k=pick([1,3,5,10]),a=T*Math.pow(2,k);
+    return{t:"num",q:"A brute-force search over every combination of stocks is O(2ⁿ). With 30 stocks it takes "+T+" s. How long with "+(30+k)+" stocks?",a:a,post:" s",
+      hints:[[T*(30+k)/30,"It's not proportional: each extra stock <b>doubles</b> the time."],[T*2*k,"Each extra stock doubles the time again: × 2"+sup(k)+"."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:k+" more stock"+(k>1?"s":"")+" → × 2"+sup(k)+" = "+fmt(Math.pow(2,k))+": "+T+" × "+fmt(Math.pow(2,k))+" = "+fmt(a)+" s"+(a>=3600?", about "+fmt(a/3600,1)+" hours":"")+"."};
+  },
+  function(){
+    var n=pick([5,8,10,16,20]),a=Math.pow(2,n);
+    return{t:"num",q:"Each of "+n+" stocks is either in or out of a portfolio. How many different portfolios are possible (counting the empty one)?",a:a,
+      fig:{k:"tiles",items:["in/out","in/out","in/out","…"],ops:["×","×","×"]},
+      hints:[[n*2,"Each stock doubles the count: multiply 2 by itself "+n+" times."],[n*n,"It's 2 to the power "+n+", not "+n+" squared."]],why:"2"+sup(n)+" = "+fmt(a)+". Add one stock and it doubles: exponential growth."};
+  },
+  function(){
+    return choice("Your O(n²) report crawls on 100,000 rows. What's usually the biggest win?","Change the algorithm, e.g. to O(n log n) with sorting or O(n) with a hash map",
+      [["Buy a computer twice as fast","That halves the time once. Going from O(n²) to O(n) here is about 100,000 times faster."],["Rewrite it in a faster language","That helps by a constant factor. A better growth rate wins by far more as n grows."]],
+      "Constant speed-ups help a little; a better growth rate helps more the bigger n gets.");
+  }
 ]}
 
 };
@@ -3285,6 +3421,61 @@ var UNITS=[
   {t:"num",q:"Without any withdrawals, what's $100,000 worth after −20% and then +20%?",a:96000,pre:"$",hints:[[100000,"−20% then +20% doesn't cancel: 0.8 × 1.2 = 0.96."]],why:"100,000 × 0.8 × 1.2 = $96,000, and the same in either order. Only withdrawals make the order matter: early losses force you to sell more at low prices."},
   {t:"choice",q:"A plan shows a 90% success rate. What does that mean?",opts:["In about 1 in 10 simulated futures, the money ran out","You'll end with 90% of your savings","You're guaranteed to be fine"],a:0,fb:{1:"It counts futures where the money lasted, not how much is left.",2:"1 in 10 simulated futures failed. And the model itself can be wrong."},why:"A success rate is only as good as its assumptions. Real people also adapt: spending a little less after a bad year raises the success rate a lot."},
   {t:"read",html:"<p>Using simulations well:</p><p>• Look at the <b>spread</b>, not one number: the median and the bad 1 in 10.<br>• Run enough paths that the error is small (lesson 3).<br>• Question the inputs. Returns that are too high, or volatility that's too low, give false comfort: <b>garbage in, garbage out</b>.<br>• Real markets have more extreme years than a bell curve predicts.</p>"},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"bigo",title:"Big-O and growth rates",blurb:"Count the steps your code takes, read Big-O, and predict how run time grows with the data.",lessons:[
+
+{id:"bigo-1",title:"Counting steps",skill:"bigo-count",steps:[
+  {t:"read",html:"<p>How fast is code? Seconds depend on the machine, so programmers count <b>steps</b>: how many times the work runs as the input size <b>n</b> grows.</p><p>One loop over n prices runs its body <b>n</b> times:</p>",
+    src:"for (let i = 0; i < n; i++) {\n  total += prices[i];\n}"},
+  {t:"read",html:"<p>Put a loop inside a loop and the inner body runs n times for <b>each</b> outer pass: <b>n × n = n²</b>. With n = 5 that's 25:</p>",
+    src:"for (let i = 0; i < n; i++) {\n  for (let j = 0; j < n; j++) {\n    compare(i, j);\n  }\n}",fig:{k:"grid",total:25,cols:5,n:25,cap:"5 × 5 = 25 runs of compare"}},
+  {t:"num",q:"Same nested loops with n = 8. How many times does compare run?",a:64,hints:[[16,"Nested loops multiply: 8 × 8."],[8,"The inner loop runs 8 times for each of the 8 outer passes."]],why:"8 × 8 = 64"},
+  {t:"read",html:"<p>Comparing every <b>pair</b> once (j only goes up to i) is about half that: 0 + 1 + 2 + … + (n − 1) = <span class='f'>n(n − 1) ÷ 2</span> (Unit 5).</p>",
+    src:"for (let i = 0; i < n; i++) {\n  for (let j = 0; j < i; j++) {\n    compare(i, j);\n  }\n}",fig:{k:"grid",total:25,cols:5,on:[5,10,11,15,16,17,20,21,22,23],cap:"n = 5: 10 of the 25 cells, below the diagonal"}},
+  {t:"num",q:"With n = 10, how many pairs does that loop compare?",a:45,hints:[[100,"j only goes up to i, so it's about half of 10 × 10."],[50,"Close: 10 × 9 ÷ 2."],[55,"i only reaches 9: 0 + 1 + … + 9."]],why:"10 × 9 ÷ 2 = 45"},
+  {t:"gen",n:3}
+]},
+
+{id:"bigo-2",title:"Big-O: keep the biggest term",skill:"bigo-rules",steps:[
+  {t:"read",html:"<p><b>Big-O</b> describes the <b>shape</b> of the growth, not the exact count. Two rules:</p><p>1. Keep only the fastest-growing term.<br>2. Drop constant multipliers.</p><p class='ex'>3n² + 5n + 2 → O(n²)</p><p>At n = 1,000, the n² part is almost everything:</p>",
+    fig:{k:"bars",items:[["3n²",3000000],["5n",5000],["2",2]],u:""}},
+  {t:"choice",q:"An algorithm takes 2n + 100 steps. What's its Big-O?",opts:["O(n)","O(1)","O(n²)"],a:0,fb:{1:"The 2n part keeps growing with n, so it isn't constant.",2:"There's no n × n term."},why:"Drop the constant 100 and the multiplier 2: O(n). Double n and the time roughly doubles."},
+  {t:"read",html:"<p>Combining pieces:</p><p>• Steps one <b>after</b> another <b>add</b>: O(n) + O(n²) = O(n²).<br>• Steps <b>inside</b> a loop <b>multiply</b>: n passes × O(log n) each = O(n log n).</p><p>Watch for hidden loops. <code>indexOf</code>, <code>includes</code> and <code>find</code> on an array scan it: they're O(n) each.</p>"},
+  {t:"choice",q:"What's the Big-O of this, for n ids and a list of n items?",src:"for (const id of ids) {\n  if (list.includes(id)) found++;\n}",opts:["O(n²)","O(n)","O(log n)"],a:0,fb:{1:"includes scans the list each time: that's a hidden loop inside the loop.",2:"includes doesn't halve anything; it checks items one by one."},why:"n passes × an O(n) scan = O(n²). Building a <code>new Set(list)</code> first makes each lookup O(1), so the whole thing is O(n)."},
+  {t:"gen",n:3}
+]},
+
+{id:"bigo-3",title:"Halving: log n",skill:"bigo-log",steps:[
+  {t:"read",html:"<p><b>Binary search</b> finds a value in sorted data by checking the middle and throwing away the half it can't be in.</p><p>Each step halves what's left, so the number of steps is how many times you can halve n: <b>log₂ n</b> (Unit 4).</p>",
+    fig:{k:"chain",nodes:["1,024","512","256","…","1"],ops:["÷ 2","÷ 2","…","÷ 2"]},
+    src:"let lo = 0, hi = a.length - 1;\nwhile (lo <= hi) {\n  const mid = (lo + hi) >> 1;\n  if (a[mid] === x) return mid;\n  if (a[mid] < x) lo = mid + 1;\n  else hi = mid - 1;\n}"},
+  {t:"num",q:"At most how many steps to search 1,024 sorted prices? (2¹⁰ = 1,024)",a:10,hints:[[1024,"That's checking each one. Binary search halves each step."],[512,"That's after one halving. Count halvings down to 1."]],why:"1,024 → 512 → … → 1 is 10 halvings: log₂ 1,024 = 10."},
+  {t:"read",html:"<p>That's why O(log n) is so good: <b>doubling</b> the data adds just <b>one</b> step.</p><p>Since 2¹⁰ ≈ 1,000: a thousand items take about 10 steps, a million about 20, a billion about 30.</p>",
+    fig:{k:"bars",items:[["1,000",10],["1 million",20],["1 billion",30]],u:" steps",lw:80}},
+  {t:"num",q:"A search over 1 million items takes 20 steps at most. How many for 4 million?",a:22,hints:[[80,"4× the data is 2 doublings, and each adds one step."],[24,"4 = 2², so it's 2 doublings, not 4."]],why:"4× = 2 doublings → 20 + 2 = 22 steps."},
+  {t:"gen",n:3}
+]},
+
+{id:"bigo-4",title:"The growth ladder",skill:"bigo-ladder",steps:[
+  {t:"read",html:"<p>The common growth rates, fastest code first:</p><p><span class='f'>O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)</span></p><p>• O(1): read one array item.<br>• O(n log n): a good sort.<br>• O(2ⁿ): try every combination.</p>",
+    fig:{k:"table",title:"Steps when n = 1,000",rows:[["O(1)",1],["O(log n)",10],["O(n)",1000],["O(n log n)",10000],["O(n²)",1000000],["O(2ⁿ)","a 302-digit number","neg"]],u:""}},
+  {t:"read",html:"<p>At a billion steps a second, see how long each takes. Slide n up:</p>",widget:"bigo"},
+  {t:"num",q:"About how many seconds does an O(n²) algorithm take on 100,000 items, at 1 billion steps a second?",a:10,post:" s",hints:[[0.0001,"That's O(n). Square n first: 100,000² = 10 billion."],[100000,"That's the n. O(n²) is 10,000,000,000 steps."]],why:"100,000² = 10¹⁰ steps ÷ 10⁹ a second = 10 s. O(n log n) would take about 0.002 s."},
+  {t:"choice",q:"For a large n, which is fastest?",opts:["O(n log n)","O(n²)","O(2ⁿ)"],a:0,fb:{1:"n² grows faster than n log n, so it's slower.",2:"2ⁿ is the slowest of all here."},why:"Lower on the ladder means fewer steps as n grows."},
+  {t:"gen",n:3}
+]},
+
+{id:"bigo-5",title:"Predicting run time",skill:"bigo-time",steps:[
+  {t:"read",html:"<p>Big-O tells you what happens when the data grows. If n gets <b>k</b> times bigger:</p><p>• O(n): k times the time.<br>• O(n²): k² times.<br>• O(log n): barely changes.<br>• O(2ⁿ): each extra item <b>doubles</b> it.</p>",
+    fig:{k:"bars",items:[["O(log n)",1.33],["O(n)",10],["O(n²)",100]],u:"×",lw:80,note:"How much longer it takes when the data grows 10× (n from 1,000 to 10,000)"}},
+  {t:"num",q:"An O(n²) report takes 3 seconds for 10,000 rows. About how long for 100,000 rows?",a:300,post:" s",hints:[[30,"That's O(n). 10× the rows → 10² = 100× the time."],[3,"It grows with n²."]],why:"10× the rows → 100× the time: 3 × 100 = 300 s, 5 minutes. That's how code that was fine in testing crawls in production."},
+  {t:"read",html:"<p>Exponential growth is what compounding is (Unit 2): each step multiplies. Money growing that way is great; an algorithm growing that way is a disaster.</p><p>Trying every portfolio of n stocks (each in or out) means <b>2ⁿ</b> portfolios:</p>",
+    fig:{k:"bars",items:[["10 stocks",1024],["20 stocks",1048576],["30 stocks",1073741824]],u:"",lw:70,vw:100}},
+  {t:"num",q:"How many portfolios for 40 stocks, roughly? Each 10 stocks multiplies by about 1,000. (Answer in trillions.)",a:1.1,post:" trillion",tol:0.15,hints:[[1100,"30 stocks is already about a billion. 10 more multiply that by about 1,000: a trillion."],[40,"It's 2⁴⁰: 2 multiplied by itself 40 times."]],why:"2⁴⁰ = 1,099,511,627,776 ≈ 1.1 trillion. At a billion a second, 18 minutes; 50 stocks would take 13 days. So optimisers use smarter maths instead of checking everything."},
   {t:"gen",n:3}
 ]}
 

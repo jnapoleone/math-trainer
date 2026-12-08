@@ -22,6 +22,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 18, Valuing a stock:** what a share is worth · growing dividends · what return to demand · discounted cash flow · multiples and a margin of safety
 **Unit 19, Bayes and updating beliefs:** conditional probability · false positives · Bayes' rule · updating with odds · skill or luck?
 **Unit 20, Monte Carlo simulation:** estimate by simulating · random numbers in code · how many runs? · simulating an investment · will the money last?
+**Unit 21, Big-O and growth rates:** counting steps · keep the biggest term · halving: log n · the growth ladder · predicting run time
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

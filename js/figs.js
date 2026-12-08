@@ -28,7 +28,7 @@ var FIGS={
   /* 10×10 grid: n squares in colour 1, then n2 in colour 2 */
   grid:function(f){
     var N=f.total||100,C=f.cols||10,pitch=Math.min(20,300/C),g=pitch>10?3:1.5,sz=pitch-g,x0=(W-(C*pitch-g))/2,h="",n=f.n||0,n2=f.n2||0;
-    for(var i=0;i<N;i++){var r=Math.floor(i/C),c=i%C,v=i<n?"fc1":i<n+n2?"fc2":"fempty";
+    for(var i=0;i<N;i++){var r=Math.floor(i/C),c=i%C,v=f.on?(f.on.indexOf(i)>=0?"fc1":"fempty"):i<n?"fc1":i<n+n2?"fc2":"fempty";
       h+=rect(x0+c*pitch,4+r*pitch,sz,sz,v,pitch>10?3:1)}
     var H=4+Math.ceil(N/C)*pitch;
     if(f.cap){h+=t(W/2,H+14,esc(f.cap),"flbl","middle");H+=22}
@@ -46,7 +46,7 @@ var FIGS={
   },
   /* horizontal bars: items [label, value, cls] */
   bars:function(f){
-    var it=f.items,rowh=34,lw=f.lw||96,vw=74,x0=lw+4,bw=W-x0-vw,mx=f.max||Math.max.apply(null,it.map(function(i){return Math.abs(i[1])}))||1,
+    var it=f.items,rowh=34,lw=f.lw||96,vw=f.vw||74,x0=lw+4,bw=W-x0-vw,mx=f.max||Math.max.apply(null,it.map(function(i){return Math.abs(i[1])}))||1,
       neg=it.some(function(i){return i[1]<0}),z=neg?x0+bw*(f.zero||0.4):x0,h="";
     if(neg)bw=bw-(z-x0);
     it.forEach(function(i,k){var y=6+k*rowh,len=bw*Math.abs(i[1])/mx*(neg&&i[1]<0?(z-x0)/bw:1);

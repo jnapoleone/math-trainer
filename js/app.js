@@ -60,6 +60,8 @@ function grade(id,ok){
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function on(sel,ev,fn,root){Array.prototype.forEach.call((root||app).querySelectorAll(sel),function(n){n.addEventListener(ev,fn)})}
 function codeBlock(code){return code?'<pre class="code"><code>'+esc(code)+'</code></pre>':""}
+/* src: code that is part of the question itself, shown even with the code view off */
+function srcBlock(src){return src?'<pre class="code src"><code>'+esc(src)+'</code></pre>':""}
 function ago(iso){
   if(!iso)return"";var s=(Date.now()-new Date(iso).getTime())/1000;
   if(s<60)return"just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" days ago";
@@ -179,9 +181,9 @@ function step(){
     +'<button class="icon codebtn" data-act="code" aria-pressed="'+(prefs.code?"true":"false")+'" aria-label="Show code">&lt;/&gt;</button></header>';
   h+='<main class="stage">';
   if(s.t==="read"){
-    h+='<div class="read">'+s.html+'</div>'+figBlock(s.fig)+(s.widget?'<div class="widget" id="widget"></div>':"")+codeBlock(s.code);
+    h+='<div class="read">'+s.html+'</div>'+srcBlock(s.src)+figBlock(s.fig)+(s.widget?'<div class="widget" id="widget"></div>':"")+codeBlock(s.code);
   }else{
-    h+='<div class="q">'+s.q+'</div>'+figBlock(s.fig)+codeBlock(s.code);
+    h+='<div class="q">'+s.q+'</div>'+srcBlock(s.src)+figBlock(s.fig)+codeBlock(s.code);
     if(s.t==="choice"){
       h+='<div class="opts" role="radiogroup">';
       s.opts.forEach(function(o,i){h+='<button class="opt" role="radio" aria-checked="false" data-i="'+i+'">'+o+'</button>'});
@@ -420,6 +422,23 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  bigo:function(root){
+    root.innerHTML='<label class="sl"><span class="sll">Input size n: <b id="bgnv"></b></span><input type="range" id="bgn" min="1" max="9" step="1" value="3"></label><div id="bgg"></div><p class="muted small">At 1 billion steps a second. Bars use a log scale: each notch is 10× more.</p>';
+    var L2=Math.log(2)/Math.LN10,C=[["O(1)",function(){return 0}],["O(log n)",function(e){return Math.log(e*Math.LN10/Math.LN2)/Math.LN10}],["O(n)",function(e){return e}],["O(n log n)",function(e){return e+Math.log(e/L2)/Math.LN10}],["O(n²)",function(e){return 2*e}],["O(2ⁿ)",function(e){return Math.pow(10,e)*L2}]];
+    function human(l){ /* l = log10 of seconds */
+      if(l>17.6)return"> age of universe";var s=Math.pow(10,l);
+      if(s<1e-6)return"< 1 µs";if(s<1e-3)return U.fmt(s*1e6,0)+" µs";if(s<1)return U.fmt(s*1e3,0)+" ms";if(s<60)return U.fmt(s,s<10?1:0)+" s";
+      if(s<3600)return U.fmt(s/60,0)+" min";if(s<86400)return U.fmt(s/3600,0)+" hours";if(s<3.15e7)return U.fmt(s/86400,0)+" days";
+      var y=s/3.15e7;return y<1e6?U.fmt(y,0)+" years":U.fmt(y/1e6,0)+" million years";}
+    function draw(){
+      var e=+root.querySelector("#bgn").value,n=Math.pow(10,e),h="",W=320,rowh=34,x0=86,bw=W-x0-124;
+      root.querySelector("#bgnv").textContent=e<=6?U.fmt(n):"10"+["","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹"][e]+" ("+["","","","","","","","10 million","100 million","1 billion"][e]+")";
+      C.forEach(function(c,k){var l=c[1](e),y=6+k*rowh,ls=l-9,w=Math.max(3,bw*Math.min(l,20)/20),slow=ls>Math.log(60)/Math.LN10;
+        h+='<text x="'+(x0-6)+'" y="'+(y+19)+'" class="flbl" text-anchor="end">'+c[0]+'</text><rect x="'+x0+'" y="'+(y+5)+'" width="'+w.toFixed(1)+'" height="20" rx="4" class="'+(slow?"fbad":"fc1")+'"/><text x="'+(W-2)+'" y="'+(y+20)+'" class="fval sm" text-anchor="end">'+human(ls)+'</text>'});
+      root.querySelector("#bgg").innerHTML='<svg class="chart fig" viewBox="0 0 320 '+(C.length*rowh+10)+'" role="img" aria-label="Run time for each growth rate">'+h+'</svg>';
+    }
+    root.querySelector("#bgn").addEventListener("input",draw);draw();
+  },
   mcdice:function(root){
     root.innerHTML='<div class="trio" id="mdt"></div><div id="mdg"></div>'
       +'<div class="row"><button class="btn" data-n="10">Roll 10</button><button class="btn" data-n="100">Roll 100</button><button class="btn" data-n="1000">Roll 1,000</button></div><button class="btn ghost" id="mdr">Start over</button>';
