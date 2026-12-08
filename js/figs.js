@@ -11,7 +11,7 @@ function fm(v,u,dp){
   else s=f2(a,dp==null?2:dp)+(u||"");
   return (neg?"−":"")+s;
 }
-function fs(v,u,dp){return u==="$"&&Math.abs(v)>=10000?(v<0?"−":"")+"$"+f2(Math.abs(v)/1000,1)+"k":fm(v,u,dp)}
+function fs(v,u,dp){if(u==="$"&&Math.abs(v)>=1e6)return (v<0?"−":"")+"$"+f2(Math.abs(v)/1e6,1)+"M";return u==="$"&&Math.abs(v)>=10000?(v<0?"−":"")+"$"+f2(Math.abs(v)/1000,1)+"k":fm(v,u,dp)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function svg(h,body,label){return '<svg class="chart fig" viewBox="0 0 '+W+' '+h+'" role="img" aria-label="'+esc(label||"Figure")+'">'+body+'</svg>'}
 function t(x,y,s,cls,anchor){return '<text x="'+r1(x)+'" y="'+r1(y)+'" class="'+(cls||"lbl")+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+s+'</text>'}
@@ -194,7 +194,7 @@ var FIGS={
     for(z=-3.2;z<=3.2;z+=0.05)pts.push([px(z),py(z)]);
     h+=pl(pts,"fl1")+line(x0,y0,x1,y0,"faxis");
     [-2,-1,0,1,2].forEach(function(z){h+=line(px(z),y0,px(z),y0+4,"faxis")+t(px(z),y0+16,fm(m+z*s,f.u,f.dp),"flbl sm","middle")});
-    if(f.cap)h+=t(px((Math.max(lo,-3)+Math.min(hi,3))/2),y0-24,esc(f.cap),"fin","middle");
+    if(f.cap)h+=t(px((Math.max(lo,-3)+Math.min(hi,3))/2),y0-24,esc(f.cap),"fval","middle");
     return svg(y0+22,h,f.label||"Bell curve");
   },
   /* list of tiles, e.g. series terms: items [text], hl index */
@@ -205,6 +205,31 @@ var FIGS={
       if(f.ops&&i<n-1)h+=t(x+bw+gap/2,f.grow?60:31,esc(f.ops[i]),"fop sm","middle")});
     if(f.cap)h+=t(W/2,f.grow?120:66,esc(f.cap),"flbl","middle");
     return svg(f.grow?(f.cap?128:108):(f.cap?74:52),h,f.label||"Sequence");
+  },
+  /* histogram: items [label, value, cls], vertical columns; hl index; vals:false hides the numbers */
+  hist:function(f){
+    var it=f.items,n=it.length,gap=n>8?2:6,cw=(W-16-(n-1)*gap)/n,mx=f.max||Math.max.apply(null,it.map(function(i){return i[1]}))||1,y0=132,top=20,h="",show=f.vals!==false&&n<=12;
+    it.forEach(function(i,k){var x=8+k*(cw+gap),hh=(y0-top)*i[1]/mx;
+      h+=rect(x,y0-hh,cw,hh,i[2]||(k===f.hl?"fc2":"fc1"),3);
+      if(show)h+=t(x+cw/2,y0-hh-5,fm(i[1],f.u,f.dp),"fval sm","middle");
+      if(n<=12||k%Math.ceil(n/8)===0)h+=t(x+cw/2,y0+15,esc(i[0]),"flbl sm","middle")});
+    h+=line(4,y0,W-4,y0,"faxis");
+    var H=y0+22;if(f.cap){h+=t(W/2,H+10,esc(f.cap),"flbl","middle");H+=20}
+    return svg(H,h,f.label||f.cap||"Histogram");
+  },
+  /* many simulated paths: s [[ys], …], bad [indexes drawn red], hl [ys] drawn bold, ref [value, label], x [left, right] */
+  paths:function(f){
+    var S=f.s,all=[].concat.apply([],S),lo=f.lo!=null?f.lo:Math.min(0,Math.min.apply(null,all)),hi=f.hi!=null?f.hi:Math.max.apply(null,all),
+      x0=50,x1=W-12,y0=f.h?f.h-22:150,y1=12,h="",bad=f.bad||[];
+    function px(i,n){return x0+(x1-x0)*i/(n-1)}function py(v){v=Math.max(lo,Math.min(hi,v));return y0-(y0-y1)*(v-lo)/((hi-lo)||1)}
+    h+=line(x0,y0,x1,y0,"faxis")+line(x0,y0,x0,y1,"faxis");
+    h+=t(x0-4,py(hi)+4,fs(hi,f.u,f.dp),"flbl sm","end")+t(x0-4,py(lo)+4,fs(lo,f.u,f.dp),"flbl sm","end");
+    S.forEach(function(ys,k){h+=pl(ys.map(function(v,i){return[px(i,ys.length),py(v)]}),"fpath"+(bad.indexOf(k)>=0?" bad":""))});
+    if(f.ref)h+=line(x0,py(f.ref[0]),x1,py(f.ref[0]),"fbase")+(Math.min(Math.abs(py(f.ref[0])-py(lo)),Math.abs(py(f.ref[0])-py(hi)))>14?t(x0-4,py(f.ref[0])+4,fs(f.ref[0],f.u,f.dp),"flbl sm","end"):"")+(f.ref[1]?t(x1,py(f.ref[0])-5,esc(f.ref[1]),"fval sm","end"):"");
+    if(f.hl)h+=pl(f.hl.map(function(v,i){return[px(i,f.hl.length),py(v)]}),"fl1");
+    if(f.x)h+=t(x0,y0+15,esc(f.x[0]),"flbl sm")+t(x1,y0+15,esc(f.x[1]),"flbl sm","end");
+    var H=y0+22;if(f.cap){h+=t(W/2,H+10,esc(f.cap),"flbl","middle");H+=20}
+    return svg(H,h,f.label||f.cap||"Simulated paths");
   }
 };
 function render(f){

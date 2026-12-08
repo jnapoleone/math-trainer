@@ -420,6 +420,45 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  mcdice:function(root){
+    root.innerHTML='<div class="trio" id="mdt"></div><div id="mdg"></div>'
+      +'<div class="row"><button class="btn" data-n="10">Roll 10</button><button class="btn" data-n="100">Roll 100</button><button class="btn" data-n="1000">Roll 1,000</button></div><button class="btn ghost" id="mdr">Start over</button>';
+    var c=[],n=0,i;for(i=0;i<11;i++)c.push(0);
+    function draw(){
+      root.querySelector("#mdg").innerHTML=MT.fig({k:"hist",items:c.map(function(v,k){return[String(k+2),n?v/n*100:0]}),u:"%",dp:0,hl:5,max:n?Math.max(20,Math.max.apply(null,c)/n*100):20,vals:false,cap:"Share of rolls giving each total of two dice"});
+      root.querySelector("#mdt").innerHTML='<span><b>'+U.fmt(n)+'</b>rolls</span><span><b>'+(n?U.fmt(c[5]/n*100,1)+"%":"—")+'</b>sevens so far</span><span><b>16.7%</b>exact answer</span>';
+    }
+    Array.prototype.forEach.call(root.querySelectorAll("[data-n]"),function(b){b.addEventListener("click",function(){
+      for(var j=0;j<+b.dataset.n;j++){c[Math.floor(Math.random()*6)+Math.floor(Math.random()*6)]++;n++}draw()})});
+    root.querySelector("#mdr").addEventListener("click",function(){for(i=0;i<11;i++)c[i]=0;n=0;draw()});
+    draw();
+  },
+  mcfan:function(root){
+    root.innerHTML='<div class="trio" id="mft"></div><div id="mfg"></div>'+slider("mfr","Average return:",0,12,0.5,7,"%")+slider("mfv","Ups and downs (volatility):",0,30,1,15,"%")+slider("mfy","Years:",5,40,1,30)+'<button class="btn" id="mfa">Run again</button><p class="muted small">$10,000 invested, 500 simulated futures. 40 are drawn; the bold line is the median.</p>';
+    function rn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+    function draw(){
+      var r=val(root,"mfr")/100,v=val(root,"mfv")/100,Y=val(root,"mfy"),P=[],ends=[],k,y,med=[];
+      for(k=0;k<500;k++){var p=[10000],x=10000;for(y=0;y<Y;y++){x*=Math.max(0.05,1+r+v*rn());p.push(x)}P.push(p);ends.push(x)}
+      for(y=0;y<=Y;y++){var col=P.map(function(p){return p[y]}).sort(function(a,b){return a-b});med.push(col[250])}
+      ends.sort(function(a,b){return a-b});
+      var hi=Math.max(ends[Math.floor(ends.length*0.95)],20000),st=Math.pow(10,Math.floor(Math.log(hi)/Math.LN10));hi=Math.ceil(hi/st*2)/2*st;var loss=ends.filter(function(e){return e<10000}).length/5;
+      root.querySelector("#mfg").innerHTML=MT.fig({k:"paths",s:P.slice(0,40),hl:med,lo:0,hi:hi,u:"$",ref:[10000],x:["Now",Y+" years"]});
+      root.querySelector("#mft").innerHTML='<span><b>$'+U.fmt(ends[250],0)+'</b>median result</span><span><b>$'+U.fmt(ends[50],0)+'</b>worst 1 in 10</span><span><b>'+U.fmt(loss,1)+'%</b>end below $10k</span>';
+    }
+    bind(root,["mfr","mfv","mfy"],draw);root.querySelector("#mfa").addEventListener("click",draw);
+  },
+  mcret:function(root){
+    root.innerHTML='<div class="trio" id="mrt"></div><div id="mrg"></div>'+slider("mrw","Spend a year ($k):",20,80,1,40)+slider("mrr","Average real return:",0,8,0.5,5,"%")+slider("mrv","Ups and downs (volatility):",0,20,1,12,"%")+'<button class="btn" id="mra">Run again</button><p class="muted small">$1,000,000 at the start, 30 years, 500 simulated futures. Red paths ran out of money.</p>';
+    function rn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+    function draw(){
+      var w=val(root,"mrw")*1000,r=val(root,"mrr")/100,v=val(root,"mrv")/100,P=[],ok=0,ends=[],bad=[],k,y;
+      for(k=0;k<500;k++){var x=1e6,p=[x];for(y=0;y<30;y++){x=Math.max(0,(x-w)*(1+r+v*rn()));if(x<1)x=0;p.push(x)}P.push(p);ends.push(x);if(x>0)ok++;else if(k<40)bad.push(k)}
+      ends.sort(function(a,b){return a-b});
+      root.querySelector("#mrg").innerHTML=MT.fig({k:"paths",s:P.slice(0,40),bad:bad,lo:0,hi:3e6,u:"$",ref:[1e6],x:["Retire","30 years"]});
+      root.querySelector("#mrt").innerHTML='<span><b class="'+(ok>=450?"pos":ok<375?"neg":"")+'">'+U.fmt(ok/5,1)+'%</b>never ran out</span><span><b>'+(ends[250]>=1e6?"$"+U.fmt(ends[250]/1e6,2)+"M":"$"+U.fmt(ends[250]/1000,0)+"k")+'</b>median left</span><span><b>'+(w/10000).toFixed(1)+'%</b>spending rate</span>';
+    }
+    bind(root,["mrw","mrr","mrv"],draw);root.querySelector("#mra").addEventListener("click",draw);
+  },
   bayes:function(root){
     root.innerHTML='<div class="trio" id="byt"></div><div id="byg"></div>'+slider("byb","Base rate (really fraud):",1,50,1,10,"%")+slider("bys","Flags real fraud:",50,100,1,90,"%")+slider("byf","Flags honest by mistake:",0,30,1,10,"%");
     bind(root,["byb","bys","byf"],function(){
