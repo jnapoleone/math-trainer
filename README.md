@@ -20,6 +20,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 16, Reading financial statements:** the income statement · the balance sheet · cash isn't profit · EPS and P/E · comparing companies
 **Unit 17, Exponents and e:** exponent rules · roots: averaging growth · compounding more often · where e comes from · ln undoes e
 **Unit 18, Valuing a stock:** what a share is worth · growing dividends · what return to demand · discounted cash flow · multiples and a margin of safety
+**Unit 19, Bayes and updating beliefs:** conditional probability · false positives · Bayes' rule · updating with odds · skill or luck?
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

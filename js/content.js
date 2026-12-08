@@ -1949,6 +1949,112 @@ var SKILLS={
       [["Because prices always rise eventually","They don't, and that's not the point."],["To pay less tax","A margin of safety is about estimation error, not tax."]],
       "Valuations rest on guesses. Buying well below your estimate leaves room for being wrong.");
   }
+]},
+"bayes-cond":{name:"Conditional probability",gens:[
+  function(){
+    var N,k,A,d,B;do{N=pick([200,400,500,1000]);k=pick([10,20,25,40]);A=N*k/100;d=pick([5,10,20,25]);B=A*d/100}while(B%1);var a=d;
+    return{t:"num",q:"Of "+fmt(N)+" loans, "+fmt(A)+" went to new businesses, and "+fmt(B)+" of those defaulted. Given a loan went to a new business, what's the chance it defaulted?",a:a,post:"%",tol:0.01,
+      fig:{k:"table",title:"Loans",rows:[["All loans",N],["To new businesses",A,"sub"],["… and defaulted",B,"sub hl"]],u:""},
+      hints:[[r2(B/N*100),"Given means you only look at the "+fmt(A)+" new-business loans. Divide by "+fmt(A)+"."],[r2(A/N*100),"That's the share that went to new businesses."]],why:fmt(B)+" ÷ "+fmt(A)+" = "+a+"%"};
+  },
+  function(){
+    var c=pick([[30,12],[40,8],[25,10],[50,15],[20,6]]);
+    return{t:"num",q:"In a group of 100 people, "+c[0]+" invest in stocks, and "+c[1]+" of those also own bonds. Pick one of the stock investors at random. What's the chance they own bonds?",a:r2(c[1]/c[0]*100),post:"%",tol:0.01,
+      fig:{k:"grid",n:c[1],n2:c[0]-c[1],cap:c[0]+" stock investors: "+c[1]+" also own bonds"},
+      hints:[[c[1],"That's out of all 100. Only count the "+c[0]+" stock investors."]],why:c[1]+" ÷ "+c[0]+" = "+fmt(r2(c[1]/c[0]*100))+"%"};
+  },
+  function(){
+    return choice("Most lottery winners bought a ticket. Does that mean most ticket buyers win?","No: P(ticket | winner) is not P(winner | ticket)",
+      [["Yes: the two are the same","Flipping the condition changes the answer completely."],["Only for big lotteries","It never holds: nearly everyone who wins bought a ticket, but almost nobody who buys one wins."]],
+      "P(A | B) and P(B | A) can be wildly different. Bayes' rule is how you flip them correctly.");
+  }
+]},
+
+"bayes-test":{name:"False positives",gens:[
+  function(){
+    var N=10000,b=pick([1,2,5,10]),s=pick([80,90,100]),f=pick([1,2,5,10]),sick=N*b/100,tp=sick*s/100,fp=(N-sick)*f/100,a=r2(tp/(tp+fp)*100);
+    return{t:"num",q:"A fraud check flags "+s+"% of fraudulent transactions, and wrongly flags "+f+"% of honest ones. "+b+"% of transactions are fraud. A transaction is flagged. What's the chance it's really fraud?",a:a,post:"%",tol:0.05,
+      fig:{k:"tree2",root:"10,000 transactions",b:[[fmt(sick)+" fraud",[[fmt(tp)+" flagged","","fbox hl"],[fmt(sick-tp)+" missed"]]],[fmt(N-sick)+" honest",[["? flagged","","fbox"],["the rest"]]]]},
+      hints:[[s,"That's the chance of a flag given fraud. Flip it: flagged frauds ÷ all flags."],[r2(tp/N*100),"Divide by all flagged transactions, not all 10,000."],[r2(100-f),"That's the chance an honest one passes."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:"Fraud flagged: "+fmt(tp)+". Honest but flagged: "+f+"% of "+fmt(N-sick)+" = "+fmt(fp)+". "+fmt(tp)+" ÷ "+fmt(tp+fp)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var N=pick([1000,10000]),b=pick([1,2,5]),f=pick([2,5,10]),sick=N*b/100,a=(N-sick)*f/100;
+    return{t:"num",q:"Out of "+fmt(N)+" people, "+b+"% have a condition. A test wrongly flags "+f+"% of healthy people. How many healthy people test positive?",a:a,
+      fig:{k:"tree2",root:fmt(N)+" people",b:[[fmt(sick)+" have it",[["…"]]],[fmt(N-sick)+" healthy",[["? positive","","fbox hl"],["the rest"]]]]},
+      hints:[[N*f/100,"Only the "+fmt(N-sick)+" healthy people can be false positives."],[sick*f/100,"Use the healthy group, "+fmt(N-sick)+"."]],why:f+"% of "+fmt(N-sick)+" = "+fmt(a)};
+  },
+  function(){
+    return choice("A test is 99% accurate, but the thing it detects is very rare. A positive result most likely means:","Probably still a false alarm: the rare base rate swamps the accuracy",
+      [["99% chance it's real","99% is the chance of a positive given it's real, not the other way round."],["Exactly 50%","It depends on how rare the condition is."]],
+      "When the base rate is tiny, even a small false-positive rate produces more false alarms than real cases.");
+  }
+]},
+
+"bayes-rule":{name:"Bayes' rule",gens:[
+  function(){
+    var c=pick([[20,80,30],[10,90,20],[30,60,20],[5,80,10],[50,70,30],[25,80,40]]),p=c[0]/100,e=c[1]/100,n=c[2]/100,a=r2(p*e/(p*e+(1-p)*n)*100);
+    return{t:"num",q:c[0]+"% of startups succeed. "+c[1]+"% of successful ones had an experienced founder; "+c[2]+"% of failed ones did too. A startup has an experienced founder. What's its chance of success?",a:a,post:"%",tol:0.05,
+      fig:{k:"tree",root:"Startup",b:[[c[0]+"% succeed",c[1]+"% experienced"],[(100-c[0])+"% fail",c[2]+"% experienced"]]},
+      hints:[[c[1],"That's P(experienced | success). Flip it with Bayes."],[c[0],"That's the prior. The founder evidence should update it."],[r2(p*e*100),"That's P(success and experienced). Divide by everyone experienced: "+r2(p*e*100)+" + "+r2((1-p)*n*100)+"."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:r2(p*e)+" ÷ ("+r2(p*e)+" + "+r2((1-p)*n)+") = "+fmt(a)+"%"};
+  },
+  function(){
+    var pe=pick([0.06,0.08,0.1,0.12,0.2]),ph=pick([0.02,0.03,0.04,0.05]),eh=pick([0.6,0.8,0.9]);if(ph*eh>pe)pe=r2(ph*eh*2);var a=r2(eh*ph/pe*100);
+    return{t:"num",q:"P(E | H) = "+eh+", P(H) = "+ph+" and P(E) = "+pe+". What's P(H | E), as a percent? (Bayes: P(E | H) × P(H) ÷ P(E))",a:a,post:"%",tol:0.05,
+      fig:{k:"chain",nodes:[String(eh),r4(eh*ph)+"","?"],ops:["× "+ph,"÷ "+pe]},
+      hints:[[r2(eh*100),"That's P(E | H). Multiply by P(H), then divide by P(E)."],[r2(eh*pe/ph*100),"Multiply by P(H) and divide by P(E), not the other way round."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:eh+" × "+ph+" ÷ "+pe+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var c=pick([["evidence is likely whether or not it's true","It barely changes"],["evidence is much more likely if it's true","It goes up a lot"]]);
+    return choice("You see evidence where the "+c[0]+". What happens to your belief?",c[1],
+      [[c[1]==="It barely changes"?"It goes up a lot":"It barely changes","What matters is how much more likely the evidence is if the idea is true than if it isn't."],["It always becomes certain","One piece of evidence rarely makes anything certain."]],
+      "Evidence counts in proportion to how much better one explanation predicts it than the other.");
+  }
+]},
+
+"bayes-odds":{name:"Odds and updating",gens:[
+  function(){
+    var c=pick([[20,"1:4",0.25],[25,"1:3",0.33],[50,"1:1",1],[10,"1:9",0.11],[75,"3:1",3],[80,"4:1",4]]);
+    return choice("A "+c[0]+"% chance is what odds (for : against)?",c[1],[[c[1]==="1:4"?"1:5":"1:4","Odds compare for to against, not for to total."],[c[0]+":100","Odds compare the two sides: "+c[0]+" for, "+(100-c[0])+" against."],c[0]<50?["1:"+Math.round(100/c[0]),"That's 1 in "+Math.round(100/c[0])+" as a fraction of the total. Odds compare for to against."]:["1:"+Math.round(c[0]/(100-c[0])),"Put the bigger side first: "+c[0]+" for, "+(100-c[0])+" against."]],
+      c[0]+" for and "+(100-c[0])+" against = "+c[1]);
+  },
+  function(){
+    var k=pick([2,3,4,9]),m=pick([2,3,4,6]),a=r2(m/(m+k)*100);
+    return{t:"num",q:"Your prior odds are 1:"+k+". New evidence is "+m+" times as likely if the idea is true. What's your updated probability? (Posterior odds = prior odds × "+m+")",a:a,post:"%",tol:0.05,
+      fig:{k:"chain",nodes:["1:"+k,m+":"+k,"?"],ops:["× "+m,"to a %"]},
+      hints:[[r2(m/k*100),"Odds of "+m+":"+k+" mean "+m+" out of "+(m+k)+", not "+m+" ÷ "+k+"."],[r2(100/(1+k)),"That's the prior. Multiply the odds by "+m+" first."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:"1:"+k+" × "+m+" = "+m+":"+k+" → "+m+" ÷ "+(m+k)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var m=pick([2,3]),n=pick([2,3]),a=Math.pow(m,n);
+    return{t:"num",q:"You see "+n+" independent clues, each "+m+" times more likely if your idea is true. By what factor do your odds grow in total?",a:a,
+      fig:{k:"chain",nodes:(function(){var o=["prior"];for(var i=0;i<n;i++)o.push(i===n-1?"?":"…");return o})(),ops:(function(){var o=[];for(var i=0;i<n;i++)o.push("× "+m);return o})()},
+      hints:[[m*n,"Each clue multiplies the odds: "+m+(n===2?" × "+m:" × "+m+" × "+m)+"."]],why:m+"<sup>"+n+"</sup> = "+a+": evidence multiplies odds."};
+  }
+]},
+
+"bayes-money":{name:"Bayes with money",gens:[
+  function(){
+    var c=pick([[10,0.343,"70%",3],[20,0.343,"70%",3],[10,0.49,"70%",2],[5,0.512,"80%",3],[20,0.36,"60%",2]]),p=c[0]/100,luck=Math.pow(0.5,c[3]),a=r2(p*c[1]/(p*c[1]+(1-p)*luck)*100);
+    return{t:"num",q:c[0]+"% of fund managers are skilled. A skilled one beats the market "+c[2]+" of years; the rest, 50% by luck. A manager beat it "+c[3]+" years running (chance "+c[1]+" if skilled, "+luck+" if lucky). What's the chance they're skilled?",a:a,post:"%",tol:0.1,
+      fig:{k:"tree",root:"Manager",b:[[c[0]+"% skilled","streak: "+c[1]],[(100-c[0])+"% lucky","streak: "+luck]]},
+      hints:[[r2(c[1]*100),"That's P(streak | skilled). Weigh in how rare skilled managers are."],[c[0],"That's the prior. The streak should raise it."]],
+      why:r4(p*c[1])+" ÷ ("+r4(p*c[1])+" + "+r4((1-p)*luck)+") = "+fmt(a)+"%: better than "+c[0]+"%, but far from proof."};
+  },
+  function(){
+    var b=pick([1,2,5]),s=pick([60,70,80]),f=pick([10,20,30]),N=1000,w=N*b/100,tp=w*s/100,fp=(N-w)*f/100,a=r2(tp/(tp+fp)*100);
+    return{t:"num",q:"Of 1,000 startups, "+b+"% become big winners. Your screen picks "+s+"% of the winners, but also "+f+"% of the others. What share of the startups it picks become big winners?",a:a,post:"%",tol:0.05,
+      fig:{k:"tree2",root:"1,000 startups",b:[[fmt(w)+" winners",[[fmt(tp)+" picked","","fbox hl"],["missed"]]],[fmt(N-w)+" others",[["? picked"],["passed over"]]]]},
+      hints:[[s,"That's the chance a winner gets picked. Divide picked winners by everything picked."],[b,"The screen should raise the "+b+"% base rate a bit."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:fmt(tp)+" ÷ ("+fmt(tp)+" + "+fmt(fp)+") = "+fmt(a)+"%"};
+  },
+  function(){
+    return choice("A newsletter's last 5 stock tips all went up. What should you ask first?","How many tips and newsletters failed that you never heard about",
+      [["How to subscribe","Survivors look skilled by chance. Check the base rate first."],["Which stock to buy next","Five hits is weak evidence if thousands of newsletters are making picks."]],
+      "Survivorship bias: if many people guess, some will look brilliant by luck alone.");
+  }
 ]}
 
 };
@@ -2928,6 +3034,52 @@ var UNITS=[
     fig:{k:"bars",items:[["Your estimate",40],["Price",30,"fc2"]],u:"$",lw:100,note:"Margin of safety: $10 ÷ $40 = 25%"}},
   {t:"num",q:"You estimate a share at $80. It trades at $60. What's your margin of safety?",a:25,post:"%",hints:[[33.33,"Divide by your estimate ($80), not the price."],[20,"That's the dollar gap. As a percent of $80?"]],why:"(80 − 60) ÷ 80 = 25%"},
   {t:"read",html:"<p>That's how the units fit together: <b>percentages</b> and <b>compounding</b> to grow cash, <b>series</b> to sum it, <b>present value</b> to bring it back, <b>statements</b> to find it, and <b>probability</b> to remember you might be wrong.</p>"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"bayes",title:"Bayes and updating beliefs",blurb:"Conditional probability, false positives, Bayes' rule, odds, and telling skill from luck.",lessons:[
+
+{id:"bayes-1",title:"Conditional probability",skill:"bayes-cond",steps:[
+  {t:"read",html:"<p><b>P(A | B)</b> reads \"the chance of A <b>given</b> B\": out of the cases where B happened, how often did A?</p><p><span class='f'>P(A | B) = P(A and B) ÷ P(B)</span></p><p>In counts: zoom in on the B group, then count A inside it.</p>",
+    fig:{k:"grid",n:8,n2:32,cap:"40 own stocks (coloured): 8 of them also own bonds"},code:"const pAgivenB = countBoth / countB;"},
+  {t:"num",q:"From that picture: given someone owns stocks, what's the chance they also own bonds?",a:20,post:"%",hints:[[8,"That's out of all 100. Only count the 40 stock owners."],[40,"That's the share who own stocks."]],why:"8 ÷ 40 = 20%"},
+  {t:"choice",q:"Almost all NBA players are tall. Does that mean most tall people play in the NBA?",opts:["No: P(tall | NBA) isn't P(NBA | tall)","Yes","Only very tall people"],a:0,fb:{1:"Flipping the condition changes the question completely.",2:"Even among very tall people, almost none play in the NBA."},why:"The two directions can be wildly different. The next lessons show how to flip them correctly."},
+  {t:"gen",n:3}
+]},
+
+{id:"bayes-2",title:"False positives",skill:"bayes-test",steps:[
+  {t:"choice",q:"Guess first: 10% of transactions are fraud. A check flags 90% of fraud, and wrongly flags 10% of honest ones. A transaction is flagged. Chance it's fraud?",opts:["About 50%","About 90%","About 10%"],a:0,fb:{1:"90% is the chance of a flag given fraud. Here we know the flag and want the fraud.",2:"The flag is evidence. It should raise the 10%."},why:"Count it out on the next screen."},
+  {t:"read",html:"<p>Think in <b>counts</b>, not percents. Take 100 transactions:</p><p>10 are fraud → the check flags <b>9</b>.<br>90 are honest → it wrongly flags <b>9</b>.</p><p>18 flags, only 9 are fraud: <b>50%</b>.</p>",
+    fig:{k:"grid",n:9,n2:9,cap:"Blue: flagged fraud (9). Orange: flagged honest (9)"}},
+  {t:"read",html:"<p>Now make fraud rarer, as it really is. 1,000 transactions, 1% fraud, the check catches 90% and falsely flags 5%:</p>",
+    fig:{k:"tree2",root:"1,000",b:[["10 fraud",[["9 flagged","","fbox hl"],["1 missed"]]],["990 honest",[["≈50 flagged","","fbox"],["940 pass"]]]],note:"9 real out of about 59 flags: only about 15%"},
+    code:"const pFraudGivenFlag = truePos / (truePos + falsePos); // 9 / 59"},
+  {t:"read",html:"<p>The lesson: when something is rare, even a good test throws mostly false alarms. Always ask the <b>base rate</b> first. Drag the sliders:</p>",widget:"bayes"},
+  {t:"gen",n:3}
+]},
+
+{id:"bayes-3",title:"Bayes' rule",skill:"bayes-rule",steps:[
+  {t:"read",html:"<p>The counting trick, as a formula. H is the idea (hypothesis), E the evidence:</p><p><span class='f'>P(H | E) = P(E | H) × P(H) ÷ P(E)</span></p><p>P(H) is your <b>prior</b>, what you believed before. P(H | E) is the <b>posterior</b>, after the evidence. P(E) counts every way E can happen: through H and through not-H.</p>",
+    fig:{k:"tree",root:"Startup",b:[["20% succeed","80% experienced founder"],["80% fail","30% experienced founder"]]},code:"const pE = pEgivenH * pH + pEgivenNotH * (1 - pH);\nconst posterior = pEgivenH * pH / pE;"},
+  {t:"num",q:"From that tree: a startup has an experienced founder. What's its chance of success?",a:40,post:"%",tol:0.05,hints:[[80,"That's P(experienced | success). Flip it."],[16,"That's P(success and experienced). Divide by all experienced: 0.16 + 0.24."]],why:"0.2 × 0.8 = 0.16; 0.8 × 0.3 = 0.24. 0.16 ÷ 0.40 = 40%: up from 20%, but still less likely than not."},
+  {t:"gen",n:3}
+]},
+
+{id:"bayes-4",title:"Updating with odds",skill:"bayes-odds",steps:[
+  {t:"read",html:"<p>Bayes is simplest with <b>odds</b> (for : against). A 20% chance is 1:4.</p><p><span class='f'>new odds = old odds × likelihood ratio</span></p><p>The <b>likelihood ratio</b> is how many times more likely the evidence is if the idea is true than if it's false.</p><p class='ex'>Prior 1:4, evidence 3× likelier if true → 3:4 → 3 ÷ 7 ≈ 43%</p>",
+    fig:{k:"chain",nodes:["1:4","3:4","43%"],ops:["× 3","3 ÷ 7"]},code:"const postOdds = priorOdds * likelihoodRatio;\nconst p = postOdds / (1 + postOdds);"},
+  {t:"num",q:"Prior odds 1:9 (10%). Evidence is 4 times likelier if true. What's the updated probability?",a:30.77,post:"%",tol:0.05,hints:[[44.44,"Odds of 4:9 mean 4 out of 13."],[40,"Multiply the odds, not the probability."]],why:"1:9 × 4 = 4:9 → 4 ÷ 13 ≈ 30.8%"},
+  {t:"read",html:"<p>Each new independent clue multiplies the odds again, and yesterday's posterior becomes today's prior. That's how to change your mind steadily: not too much on one data point, not too little on many.</p>",
+    fig:{k:"line",s:[[10,25,50,75,90,96]],x:["Prior","5 clues"],u:"%",dp:0,lo:0,hi:100,marks:[[0,0,"10%"],[0,5,"96%"]],note:"Each clue is 3× likelier if true"}},
+  {t:"gen",n:3}
+]},
+
+{id:"bayes-5",title:"Skill or luck?",skill:"bayes-money",steps:[
+  {t:"read",html:"<p>A fund manager beat the market 3 years running. Skill?</p><p>Say 10% of managers are skilled and beat it 70% of years; the rest are coin flips at 50%.</p><p>Skilled: 0.7<sup>3</sup> = 0.343. Lucky: 0.5<sup>3</sup> = 0.125.</p>",
+    fig:{k:"tree",root:"Manager",b:[["10% skilled","3 wins: 0.343"],["90% lucky","3 wins: 0.125"]]}},
+  {t:"num",q:"What's the chance that manager is skilled? (0.1 × 0.343 = 0.0343; 0.9 × 0.125 = 0.1125)",a:23.37,post:"%",tol:0.1,hints:[[34.3,"That's P(3 wins | skilled). Divide 0.0343 by all ways to get 3 wins."],[30.49,"Divide by the total: 0.0343 + 0.1125."]],why:"0.0343 ÷ 0.1468 ≈ 23%. Better than 10%, but more likely luck than skill (Unit 13)."},
+  {t:"read",html:"<p>Where Bayes shows up with money:</p><p>• <b>Track records</b>: thousands of managers and newsletters guessing means some lucky streaks are guaranteed.<br>• <b>Credit and fraud</b>: rare events mean most alerts are false.<br>• <b>News</b>: one data point should nudge a belief, not flip it.</p><p>Always ask: what's the base rate, and how much likelier is this evidence if I'm right?</p>"},
   {t:"gen",n:3}
 ]}
 

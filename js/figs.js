@@ -27,13 +27,22 @@ var ARROW='<defs><marker id="fa" viewBox="0 0 10 10" refX="7" refY="5" markerUni
 var FIGS={
   /* 10×10 grid: n squares in colour 1, then n2 in colour 2 */
   grid:function(f){
-    var s=17,g=3,x0=(W-(10*s+9*g))/2,h="",n=f.n||0,n2=f.n2||0;
-    for(var i=0;i<100;i++){var r=Math.floor(i/10),c=i%10,v=i<n?"fc1":i<n+n2?"fc2":"fempty";
-      if(i>=n&&i<n+n2&&n+n2>100)v="fc2";
-      h+=rect(x0+c*(s+g),4+r*(s+g),s,s,v,3)}
-    var H=4+10*(s+g);
+    var N=f.total||100,C=f.cols||10,pitch=Math.min(20,300/C),g=pitch>10?3:1.5,sz=pitch-g,x0=(W-(C*pitch-g))/2,h="",n=f.n||0,n2=f.n2||0;
+    for(var i=0;i<N;i++){var r=Math.floor(i/C),c=i%C,v=i<n?"fc1":i<n+n2?"fc2":"fempty";
+      h+=rect(x0+c*pitch,4+r*pitch,sz,sz,v,pitch>10?3:1)}
+    var H=4+Math.ceil(N/C)*pitch;
     if(f.cap){h+=t(W/2,H+14,esc(f.cap),"flbl","middle");H+=22}
-    return svg(H+2,h,f.cap||(n+" out of 100"));
+    return svg(H+2,h,f.cap||(n+" out of "+N));
+  },
+  /* two-level frequency tree: root label, b [[label, [[leafLabel, count, cls], …]], …] */
+  tree2:function(f){
+    var leaves=[];f.b.forEach(function(b,i){b[1].forEach(function(l){leaves.push([i,l])})});
+    var rowh=40,H=leaves.length*rowh+8,h="",ry=H/2,mid=[];
+    f.b.forEach(function(b,i){var ys=[];leaves.forEach(function(L,k){if(L[0]===i)ys.push(4+k*rowh+rowh/2)});mid.push((ys[0]+ys[ys.length-1])/2)});
+    h+=rect(4,ry-18,74,36,"fbox",8)+tw(41,ry+(String(f.root).length*6.2>70?-3:5),f.root,70,"fval xs");
+    f.b.forEach(function(b,i){var y=mid[i];h+=line(78,ry,112,y,"fline2")+rect(112,y-18,92,36,"fbox",8)+tw(158,y+(String(b[0]).length*6.2>86?-3:5),b[0],86,"fval xs")});
+    leaves.forEach(function(L,k){var y=4+k*rowh+rowh/2,l=L[1];h+=line(204,mid[L[0]],226,y,"fline2")+rect(226,y-16,W-228,32,l[2]||"fbox",8)+tw(226+(W-228)/2,y+(String(l[0]).length*6.2>88?-3:5),l[0],88,"fval xs")});
+    return svg(H,h,f.label||"Frequency tree");
   },
   /* horizontal bars: items [label, value, cls] */
   bars:function(f){
@@ -162,7 +171,7 @@ var FIGS={
   tree:function(f){
     var n=f.b.length,H=Math.max(90,n*44+10),h='<circle cx="34" cy="'+H/2+'" r="7" class="fdot"/>';
     if(f.root)h+=t(34,H/2-14,esc(f.root),"flbl sm","middle");
-    f.b.forEach(function(b,i){var y=(i+0.5)*H/n;var my=(H/2+y)/2;h+=line(41,H/2,170,y,"fline2")+t(108,Math.abs(y-H/2)<4?my-6:y<H/2?my-9:my+17,esc(b[0]),"fop sm","middle")+rect(176,y-16,W-182,32,b[2]||"fbox",8)+t(176+(W-182)/2,y+5,esc(b[1]),"fval","middle")});
+    f.b.forEach(function(b,i){var y=(i+0.5)*H/n;var my=(H/2+y)/2;h+=line(41,H/2,170,y,"fline2")+t(100,Math.abs(y-H/2)<4?my-6:y<H/2?my-9:my+17,esc(b[0]),"fop sm","middle")+rect(176,y-17,W-182,34,b[2]||"fbox",8)+(String(b[1]).length*7.2>W-190?tw(176+(W-182)/2,y-2,b[1],W-190,"fval xs"):t(176+(W-182)/2,y+5,esc(b[1]),"fval","middle"))});
     return svg(H,h,f.label||"Probability tree");
   },
   /* donut: parts [label, value, cls] */

@@ -420,6 +420,14 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  bayes:function(root){
+    root.innerHTML='<div class="trio" id="byt"></div><div id="byg"></div>'+slider("byb","Base rate (really fraud):",1,50,1,10,"%")+slider("bys","Flags real fraud:",50,100,1,90,"%")+slider("byf","Flags honest by mistake:",0,30,1,10,"%");
+    bind(root,["byb","bys","byf"],function(){
+      var b=val(root,"byb")/100,s=val(root,"bys")/100,f=val(root,"byf")/100,tp=1000*b*s,fp=1000*(1-b)*f,post=tp+fp?tp/(tp+fp):0;
+      root.querySelector("#byg").innerHTML=MT.fig({k:"grid",total:1000,cols:40,n:Math.round(tp),n2:Math.round(fp),cap:"1,000 transactions: blue real, orange false"});
+      root.querySelector("#byt").innerHTML='<span><b>'+Math.round(tp)+'</b>real flags</span><span><b>'+Math.round(fp)+'</b>false alarms</span><span><b>'+U.fmt(post*100,1)+'%</b>of flags are real</span>';
+    });
+  },
   gordon:function(root){
     root.innerHTML='<div class="trio" id="gdt"></div><svg class="chart" viewBox="0 0 320 180" id="gdc" role="img" aria-label="Share value against dividend growth"></svg>'+slider("gdd","Next dividend ($):",0.5,5,0.02,2.08)+slider("gdr","Required return:",4,14,0.5,8,"%")+slider("gdg","Dividend growth:",0,7,0.25,4,"%");
     var svg=root.querySelector("#gdc"),W=260,H=140,x0=48,y0=150;
