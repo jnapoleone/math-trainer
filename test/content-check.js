@@ -36,5 +36,10 @@ Object.keys(SKILLS).forEach(id=>{
   if(!/^[a-z0-9][a-z0-9-]{0,40}$/.test(id))fail(id,"skill id must be lowercase letters, digits, dashes");
   SKILLS[id].gens.forEach((g,gi)=>{for(let k=0;k<400;k++){checkStep(g(),id+".g"+gi);n++}});
 });
+/* widgets: every name a step uses must exist in app.js, and no name may be defined twice (the later one silently wins) */
+const appSrc=require("fs").readFileSync(__dirname+"/../js/app.js","utf8"),wsrc=appSrc.slice(appSrc.indexOf("var WIDGETS={"));
+const wnames=(wsrc.match(/^  [a-z0-9]+:function\(root\)/gm)||[]).map(x=>x.trim().split(":")[0]),wset=new Set();
+wnames.forEach(w=>{if(wset.has(w))fail("widget "+w,"defined twice");wset.add(w)});
+UNITS.forEach(u=>u.lessons.forEach(l=>l.steps.forEach((s,i)=>{if(s.widget&&!wset.has(s.widget))fail(l.id+"."+i,"no widget "+s.widget)})));
 console.log(errors?errors+" problems":"OK: "+ids.size+" units/lessons, "+n+" generated problems checked, "+figs+" figures rendered");
 process.exit(errors?1:0);

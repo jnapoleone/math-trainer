@@ -24,6 +24,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 20, Monte Carlo simulation:** estimate by simulating · random numbers in code · how many runs? · simulating an investment · will the money last?
 **Unit 21, Big-O and growth rates:** counting steps · keep the biggest term · halving: log n · the growth ladder · predicting run time
 **Unit 22, Risk, return and the Sharpe ratio:** return and excess return · the Sharpe ratio · mixing with cash and leverage · drawdowns and recovery · using the Sharpe ratio well
+**Unit 23, Budgeting and debt payoff:** where the money goes · emergency and sinking funds · how long to pay off a debt · avalanche vs. snowball · pay down or invest?
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

@@ -422,6 +422,30 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  debtpay:function(root){
+    root.innerHTML='<div class="trio" id="pyt"></div><div id="pyg"></div>'+slider("pyb","Balance ($):",1000,30000,500,5000)+slider("pyr","Interest rate:",0,30,0.5,18,"%")+slider("pyp","Monthly payment ($):",25,1500,25,150);
+    bind(root,["pyb","pyr","pyp"],function(){
+      var B=val(root,"pyb"),r=val(root,"pyr")/1200,P=val(root,"pyp"),b=B,m=0,int=0,path=[B];
+      while(b>0.005&&m<600){var i=b*r;int+=i;b=b+i-P;m++;if(m%3===0||b<=0)path.push(Math.max(0,b));if(b>B*3)break}
+      var never=b>0.005;
+      root.querySelector("#pyg").innerHTML=MT.fig({k:"line",s:[path.length>1?path:[B,B]],u:"$",dp:0,lo:0,hi:Math.max.apply(null,path),x:["Now",never?"50 years":(m<24?m+" months":U.fmt(m/12,1)+" years")]});
+      root.querySelector("#pyt").innerHTML=never?'<span><b class="neg">Never</b>paid off</span><span><b>$'+U.fmt(B*r,2)+'</b>interest a month</span><span><b class="neg">$'+U.fmt(P,0)+'</b>your payment</span>'
+        :'<span><b>'+m+'</b>months</span><span><b>$'+U.fmt(int,0)+'</b>total interest</span><span><b>$'+U.fmt(B+int,0)+'</b>total paid</span>';
+    });
+  },
+  aval:function(root){
+    root.innerHTML='<div id="avg"></div>'+slider("avx","Extra each month ($):",0,600,50,200)+'<p class="muted small">Card $4,000 at 22% (min $100). Car loan $12,000 at 7% (min $300). Line of credit $1,500 at 11% (min $50).</p>';
+    function sim(extra,order){var d=[[4000,22,100],[12000,7,300],[1500,11,50]],m=0,int=0;
+      while(d.some(function(x){return x[0]>0.005})&&m<600){m++;var pool=extra;
+        d.forEach(function(x){if(x[0]>0){var i=x[0]*x[1]/1200;x[0]+=i;int+=i}});
+        d.forEach(function(x){if(x[0]<=0){pool+=x[2];return}var p=Math.min(x[2],x[0]);x[0]-=p;pool+=x[2]-p});
+        order.forEach(function(k){var x=d[k];if(x[0]<=0||pool<=0)return;var p=Math.min(pool,x[0]);x[0]-=p;pool-=p})}
+      return[m,int]}
+    bind(root,["avx"],function(){
+      var X=val(root,"avx"),a=sim(X,[0,2,1]),s=sim(X,[2,0,1]);
+      root.querySelector("#avg").innerHTML=MT.fig({k:"bars",items:[["Avalanche",Math.round(a[1]),"fgood"],["Snowball",Math.round(s[1]),"fc2"]],u:"$",dp:0,lw:84,note:"Total interest. Debt-free in "+a[0]+" months (avalanche) vs "+s[0]+" (snowball)."});
+    });
+  },
   rrmix:function(root){
     root.innerHTML='<div class="trio" id="rxt"></div><div id="rxg"></div>'+slider("rxw","In the stock fund:",0,200,10,100,"%")+'<p class="muted small">Stock fund: expected 8%, volatility 16%. GICs and borrowing: 3%. Over 100% means borrowing to invest. Bad year: return − 2 × volatility, about 1 year in 40.</p>';
     bind(root,["rxw"],function(){
