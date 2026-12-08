@@ -415,6 +415,26 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  nestegg:function(root){
+    root.innerHTML='<div class="trio" id="net"></div><svg class="chart" viewBox="0 0 320 180" id="nec" role="img" aria-label="Retirement savings balance over 40 years"></svg>'+slider("nes","Spend a year ($k):",20,80,1,40)+slider("ner","Real return:",0,6,0.5,2,"%")+'<p class="muted small">Starting with $1,000,000.</p>';
+    var svg=root.querySelector("#nec"),W=270,H=145,x0=44,y0=160,X=1000000;
+    bind(root,["nes","ner"],function(){
+      var w=val(root,"nes")*1000,r=val(root,"ner")/100,b=X,pts=[[x0,y0-H*b/(2*X)]],last=null;
+      for(var y=1;y<=40;y++){b=b*(1+r)-w;if(b<=0&&last===null)last=y;b=Math.max(b,0);pts.push([x0+W*y/40,y0-H*Math.min(b,2*X)/(2*X)])}
+      svg.innerHTML='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+y0+'" y2="'+y0+'" class="axis"/><line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+(y0-H/2)+'" y2="'+(y0-H/2)+'" class="base"/><text x="'+(x0-4)+'" y="'+(y0-H/2+4)+'" class="lbl" text-anchor="end">$1M</text><text x="'+(x0-4)+'" y="'+(y0-H+4)+'" class="lbl" text-anchor="end">$2M</text>'
+        +'<polyline class="l1" points="'+poly(pts)+'"/><text x="'+x0+'" y="174" class="lbl">Retire</text><text x="'+(x0+W)+'" y="174" class="lbl" text-anchor="end">40 yrs</text>';
+      root.querySelector("#net").innerHTML='<span><b>'+U.fmt(w/X*100,1)+'%</b>withdrawal rate</span><span><b>'+(last?last+" yrs":"40+ yrs")+'</b>money lasts</span><span><b>'+U.money(Math.round(b/1000)*1000)+'</b>left at 40 yrs</span>';
+    });
+  },
+  cpp:function(root){
+    root.innerHTML='<div class="trio" id="cpt"></div><div class="bars" id="cpb"></div>'+slider("cpa","Start CPP at age:",60,70,1,65)+'<p class="muted small">$1,000 a month at 65. Totals ignore inflation increases and investment returns.</p>';
+    bind(root,["cpa"],function(){
+      var a=val(root,"cpa"),m=1000*(a<65?1-0.006*(65-a)*12:1+0.007*(a-65)*12),h="",ages=[75,85,95],T=ages.map(function(x){return Math.max(0,(x-a)*12*m)}),mx=(95-60)*12*1420;
+      ages.forEach(function(x,k){h+='<div class="barrow"><span>Total by '+x+'</span><i style="width:'+(T[k]/mx*100)+'%"></i><b>$'+U.fmt(T[k]/1000,0)+'k</b></div>'});
+      root.querySelector("#cpb").innerHTML=h;
+      root.querySelector("#cpt").innerHTML='<span><b>'+U.money(Math.round(m))+'</b>a month</span><span><b>'+U.signed(Math.round((m/1000-1)*100))+'</b>vs. at 65</span><span><b>'+U.money(Math.round(m*12))+'</b>a year</span>';
+    });
+  },
   amort:function(root){
     root.innerHTML='<div class="trio" id="amt"></div><svg class="chart" viewBox="0 0 320 180" id="amc" role="img" aria-label="Interest and principal paid each year"></svg><div class="legend"><span class="k2">Interest</span><span class="k1">Principal</span></div>'
       +slider("aml","Loan ($k):",100,1000,50,400)+slider("amr","Rate:",1,9,0.25,5,"%")+slider("amy","Years:",10,30,1,25);

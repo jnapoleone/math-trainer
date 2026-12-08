@@ -1546,6 +1546,96 @@ var SKILLS={
     return{t:"num",q:"Your mortgage lets you prepay up to "+x+"% of the original "+money(P)+" each year without a penalty. What's the most you can put down in a lump sum this year?",a:a,pre:"$",
       hints:[[P*x,x+"% = "+x/100+"."]],why:fmt(P)+" × "+x/100+" = "+money(a)};
   }
+]},
+"ret-need":{name:"How much you need",gens:[
+  function(){
+    var I=pick([60000,80000,100000,120000]),p=pick([60,70,75,80]),a=I*p/100;
+    return{t:"num",q:"You earn "+money(I)+" a year. A common rule of thumb says you'll need "+p+"% of that in retirement. How much a year is that?",a:a,pre:"$",
+      hints:[[I-a,"That's the part you won't need. "+p+"% of "+money(I)+" is what you will."],[I*p,p+"% = "+p/100+"."]],why:fmt(I)+" × "+p/100+" = "+money(a)};
+  },
+  function(){
+    var S=pick([50000,60000,70000,80000]),G=pick([20000,25000,30000,35000]),a=S-G;
+    return{t:"num",q:"You want to spend "+money(S)+" a year in retirement. CPP, OAS and pensions will pay "+money(G)+". How much a year must come from your savings?",a:a,pre:"$",
+      hints:[[S+G,"Government income covers part of it. Subtract."],[G,"That's the guaranteed part. The gap is the rest."]],why:fmt(S)+" − "+fmt(G)+" = "+money(a)};
+  },
+  function(){
+    return choice("Why plan retirement spending in today's dollars and use a real (after-inflation) return?","So prices 30 years from now don't distort the numbers",
+      [["Because inflation stops when you retire","Prices keep rising in retirement too."],["Because real returns are always higher","Real returns are lower: nominal minus inflation (Unit 2)."]],
+      "Working in today's dollars with real returns lets you compare plans with prices you know.");
+  }
+]},
+
+"ret-rule":{name:"The 4% rule",gens:[
+  function(){
+    var G=pick([20000,30000,35000,40000,50000]),a=G*25;
+    return{t:"num",q:"You need "+money(G)+" a year from savings. Using the 4% rule, how big a nest egg do you need?",a:a,pre:"$",
+      hints:[[G*4,"Divide by 4%, not multiply: "+fmt(G)+" ÷ 0.04."],[G/4*100,"Dividing by 0.04 is the same as × 25."]].filter(function(h){return h[0]!==a}),why:fmt(G)+" ÷ 0.04 = "+fmt(G)+" × 25 = "+money(a)};
+  },
+  function(){
+    var X=pick([500000,750000,800000,1000000,1200000]),w=pick([3,3.5,4,5]),a=X*w/100;
+    return{t:"num",q:"You retire with "+money(X)+" and plan to withdraw "+w+"% in the first year. How much is that?",a:a,pre:"$",
+      hints:[[X*w,w+"% = "+w/100+"."]],why:fmt(X)+" × "+w/100+" = "+money(a)};
+  },
+  function(){
+    return choice("What does the 4% rule actually say?","Withdraw 4% of your starting balance, then raise that dollar amount with inflation each year",
+      [["Withdraw 4% of whatever your balance is each year","That's a different method: your income would swing with the market."],["Your money is guaranteed to last forever","It held up over about 30 years in most of past US market history. It's a guide, not a guarantee."]],
+      "It comes from studies of US market history over 30-year retirements. Longer retirements or poor early returns may need less.");
+  }
+]},
+
+"ret-last":{name:"Will it last?",gens:[
+  function(){
+    var X=pick([400000,500000,600000,800000,1000000]),W=pick([20000,25000,40000,50000]),a=X/W;
+    return{t:"num",q:"You have "+money(X)+" and spend "+money(W)+" a year. If it earns exactly inflation (0% real return), how many years does it last?",a:a,
+      hints:[[r2(W/X),"Flip it: savings ÷ spending."]],why:fmt(X)+" ÷ "+fmt(W)+" = "+fmt(a)+" years"};
+  },
+  function(){
+    var X=pick([500000,800000,1000000]),r=pick([2,3,4]),W=pick([30000,40000,50000]),a=X*(1+r/100)-W;
+    return{t:"num",q:"You start the year with "+money(X)+". It earns "+r+"% and you withdraw "+money(W)+" at year end. What's left?",a:a,pre:"$",
+      hints:[[X-W,"Add the "+r+"% growth first."],[X*(1+r/100),"Subtract the withdrawal."]],why:fmt(X)+" × "+(1+r/100)+" − "+fmt(W)+" = "+money(a)};
+  },
+  function(){
+    return choice("Two retirees get the same average return over 30 years. One has a crash in year 1, the other in year 25. Who's worse off?","The one with the early crash",
+      [["The one with the late crash","By year 25 most of the withdrawing is done. An early crash hits the biggest balance, and you're selling low to live on."],["Neither: same average, same result","With withdrawals, the order of returns matters (sequence risk)."]],
+      "Withdrawing during an early crash locks in losses on a big balance. That's sequence-of-returns risk.");
+  }
+]},
+
+"ret-save":{name:"Saving for it",gens:[
+  function(){
+    var c=pick([[5,30,66.439],[5,25,47.727],[6,30,79.058],[4,30,56.085],[5,35,90.32]]),S=pick([5000,10000,12000,15000]),a=r2(S*c[2]);
+    return{t:"num",q:"You save "+money(S)+" a year for "+c[1]+" years at "+c[0]+"%. Each $1 a year grows to $"+c[2]+". What's your nest egg?",a:a,pre:"$",tol:5,
+      hints:[[S*c[1],"That's only what you put in. Growth adds the rest: use the factor."]],why:fmt(S)+" × "+c[2]+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[5,30,66.439],[6,30,79.058],[4,30,56.085],[5,25,47.727]]),T=pick([500000,750000,1000000]),a=r2(T/c[2]);
+    return{t:"num",q:"You want "+money(T)+" in "+c[1]+" years at "+c[0]+"%. Each $1 a year grows to $"+c[2]+". How much must you save each year?",a:a,pre:"$",tol:2,
+      hints:[[r2(T/c[1]),"That ignores growth. Divide by the factor."],[r2(T*c[2]),"Divide the target by the factor, don't multiply."]],why:fmt(T)+" ÷ "+c[2]+" = "+money(a)};
+  },
+  function(){
+    var S=pick([5000,10000]);
+    return choice("Saving "+money(S)+" a year at 5%: what does starting 10 years earlier (40 years instead of 30) do?","Roughly doubles the nest egg",
+      [["Adds about a third","You add a third more contributions, but the early ones compound longest."],["Makes no difference","Ten more years of compounding is huge (Unit 2)."]],
+      "At 5%: 30 years gives 66.4× a year's savings; 40 years gives 120.8×.");
+  }
+]},
+
+"ret-cpp":{name:"CPP and OAS timing",gens:[
+  function(){
+    var A=pick([800,1000,1200,1300]),age=pick([60,61,62,63,64]),mo=(65-age)*12,a=r2(A*(1-0.006*mo));
+    return{t:"num",q:"Your CPP would be "+money(A)+" a month at 65. It's currently cut 0.6% for each month you start before 65. What do you get starting at "+age+"?",a:a,pre:"$",tol:0.05,
+      hints:[[r2(A*(1-0.006*(65-age))),"Count months, not years: "+mo+" months early."],[r2(A*0.006*mo),"That's the cut. Subtract it from "+money(A)+"."]],why:mo+" × 0.6% = "+fmt(r2(0.6*mo))+"% less: "+fmt(A)+" × "+r4(1-0.006*mo)+" = "+money(a)};
+  },
+  function(){
+    var A=pick([800,1000,1200,1300]),age=pick([66,67,68,69,70]),mo=(age-65)*12,a=r2(A*(1+0.007*mo));
+    return{t:"num",q:"Your CPP would be "+money(A)+" a month at 65. It's currently raised 0.7% for each month you wait after 65. What do you get starting at "+age+"?",a:a,pre:"$",tol:0.05,
+      hints:[[r2(A*(1+0.007*(age-65))),"Count months: "+mo+" months late."],[r2(A*0.007*mo),"That's the increase. Add it to "+money(A)+"."]],why:mo+" × 0.7% = "+fmt(r2(0.7*mo))+"% more: "+fmt(A)+" × "+r4(1+0.007*mo)+" = "+money(a)};
+  },
+  function(){
+    var A=pick([1000,1200]),c=pick([[66,12],[67,24],[68,36],[70,60]]),gain=r2(A*0.007*c[1]),a=r2(A*c[1]/gain/12);
+    return{t:"num",q:"CPP at 65 would be "+money(A)+" a month. Waiting until "+c[0]+" gives "+money(gain)+" more a month, but you miss "+c[1]+" payments. How many years after starting does waiting catch up?",a:a,post:" yrs",tol:0.1,
+      hints:[[r2(A*c[1]/gain),"That's in months. ÷ 12."]],why:"Missed "+fmt(A*c[1])+" ÷ "+fmt(gain)+" a month = "+fmt(r2(A*c[1]/gain))+" months ≈ "+fmt(a)+" years, so around age "+Math.round(c[0]+a)+" (ignoring investment returns and inflation indexing)."};
+  }
 ]}
 
 };
@@ -2326,6 +2416,50 @@ var UNITS=[
   {t:"num",q:"$200 extra a month cuts total interest from $301,508 to $250,098. How much do you save?",a:51410,pre:"$",hints:[[250098,"That's what you still pay. Subtract it from the original."]],why:"301,508 − 250,098 = $51,410, and you're done about 3.5 years sooner."},
   {t:"read",html:"<p><b>Accelerated biweekly</b>: half your monthly payment every two weeks. 26 half-payments = 13 monthly payments a year, so one extra payment sneaks in.</p><p>Most mortgages also allow lump-sum <b>prepayments</b> up to a limit each year without a penalty. Check yours.</p>"},
   {t:"choice",q:"Your mortgage is at 5%. You have $10,000 spare. Prepaying is like earning what return on it, risk-free?",opts:["5%, before tax","0%: it's just spending","25%"],a:0,fb:{1:"Each dollar prepaid saves 5% interest a year for as long as it would have been owed.",2:"It saves the mortgage rate, not more."},why:"Paying off a 5% debt saves 5% a year, guaranteed, and that saving isn't taxed. Compare that with what the money could earn elsewhere after tax (Unit 10)."},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"ret",title:"Retirement planning",blurb:"How much is enough, the 4% rule, making money last, saving for it, and CPP/OAS timing.",lessons:[
+
+{id:"ret-1",title:"How much do you need?",skill:"ret-need",steps:[
+  {t:"read",html:"<p>Start with what you'll <b>spend</b> each year, in today's dollars. A common rule of thumb is 60–80% of your pre-retirement income: no more saving for retirement, often no mortgage, no work costs.</p><p>Then subtract <b>guaranteed income</b>: CPP, OAS, any workplace pension. Your savings fill the <b>gap</b>.</p><p class='ex'>Spend $60,000 − CPP and OAS $25,000 = $35,000 a year from savings</p>",
+    code:"const gap = spending - (cpp + oas + pension);"},
+  {t:"num",q:"You want to spend $70,000 a year. A pension, CPP and OAS will pay $40,000. How much a year must come from savings?",a:30000,pre:"$",hints:[[110000,"Guaranteed income covers part of it. Subtract."]],why:"70,000 − 40,000 = $30,000"},
+  {t:"read",html:"<p>Use <b>today's dollars</b> and <b>real returns</b> (after inflation, Unit 2) throughout. Then $35,000 means what $35,000 buys today, whenever you spend it.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"ret-2",title:"The 4% rule",skill:"ret-rule",steps:[
+  {t:"read",html:"<p>Studies of US market history found that withdrawing <b>4% of your starting balance</b> in year one, then raising that dollar amount with inflation, lasted 30 years in nearly every period tested.</p><p>Flip it around: <span class='f'>nest egg ≈ yearly gap ÷ 0.04 = gap × 25</span></p><p class='ex'>$35,000 gap × 25 = $875,000</p>",
+    code:"const nestEgg = gap / 0.04;  // = gap * 25"},
+  {t:"num",q:"You need $40,000 a year from savings. By the 4% rule, what nest egg is that?",a:1000000,pre:"$",hints:[[160000,"Divide by 0.04, don't multiply by 4."]],why:"40,000 × 25 = $1,000,000"},
+  {t:"read",html:"<p>It's a <b>guide, not a guarantee</b>: it's based on one country's past, over 30 years. Retiring early (40+ years), high fees (Unit 13), or a bad first few years may call for 3–3.5%. Being flexible, spending a bit less after bad years, helps a lot.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"ret-3",title:"Will the money last?",skill:"ret-last",steps:[
+  {t:"read",html:"<p>Each year your savings grow, then you withdraw. If the withdrawal is bigger than the growth, the balance shrinks, and faster each year.</p><p>Drag the spending and the real return.</p>",widget:"nestegg",
+    code:"while (balance > 0) { balance = balance * (1 + r) - spend; years++; }"},
+  {t:"num",q:"$1,000,000 earns 2% after inflation; you withdraw $40,000 at year end. What's left after year one?",a:980000,pre:"$",hints:[[960000,"Add the 2% growth ($20,000) first."]],why:"1,000,000 × 1.02 − 40,000 = $980,000"},
+  {t:"read",html:"<p><b>Sequence risk</b>: the order of returns matters once you're withdrawing. A crash in your first years forces you to sell low to live, from your biggest balance. Many retirees keep 1–2 years of spending in cash or bonds to avoid selling stocks in a crash.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"ret-4",title:"Getting there",skill:"ret-save",steps:[
+  {t:"read",html:"<p>Saving the same amount each year is a geometric series (Unit 5). At 5% real for 30 years, each $1 a year grows to about <b>$66.44</b>.</p><p class='ex'>Target $875,000 ÷ 66.44 ≈ $13,170 a year (about $1,100 a month)</p>",
+    code:"const factor = ((1 + r) ** n - 1) / r;\nconst yearlySaving = target / factor;"},
+  {t:"num",q:"You want $1,000,000 in 30 years at 5%. Each $1 a year grows to $66.44. How much a year must you save?",a:15051.17,pre:"$",tol:2,hints:[[33333.33,"That ignores growth. Divide by the factor, 66.44."]],why:"1,000,000 ÷ 66.44 ≈ $15,051 a year"},
+  {t:"choice",q:"Which helps the most: saving 10% more a year, or starting 10 years earlier?",opts:["Starting 10 years earlier","Saving 10% more","They're about the same"],a:0,fb:{1:"10% more gives 10% more. 10 more years of compounding nearly doubles it.",2:"Compounding makes early years far more powerful."},why:"At 5%, 40 years gives 120.8× a year's savings vs 66.4× for 30: about 1.8×."},
+  {t:"gen",n:3}
+]},
+
+{id:"ret-5",title:"CPP, OAS and timing",skill:"ret-cpp",steps:[
+  {t:"read",html:"<p><b>CPP</b> can start any time from 60 to 70. Under current rules, each month before 65 cuts it by <b>0.6%</b> (36% less at 60). Each month after 65 raises it by <b>0.7%</b> (42% more at 70), for life, rising with inflation.</p><p><b>OAS</b> starts at 65 and can be delayed to 70 for 0.6% more per month. It's reduced at higher incomes.</p><p>Rules and amounts change: check Canada.ca for current details and your own estimate.</p>",
+    code:"const cpp = at65 * (startAge < 65 ? 1 - 0.006 * monthsEarly : 1 + 0.007 * monthsLate);"},
+  {t:"read",html:"<p>Drag the start age. Compare the total collected by each age.</p>",widget:"cpp"},
+  {t:"num",q:"CPP at 65 would be $1,000 a month. What would it be starting at 70?",a:1420,pre:"$",hints:[[1035,"Count months: 60 months × 0.7%."],[420,"That's the increase. Add it to $1,000."]],why:"60 × 0.7% = 42% more: $1,420"},
+  {t:"choice",q:"Waiting from 65 to 70 catches up around age 82. Who tends to benefit most from waiting?",opts:["Someone healthy who expects to live long and can afford to wait","Someone in poor health","Someone who needs the money now"],a:0,fb:{1:"If you may not reach the catch-up age, starting earlier often pays more in total.",2:"Waiting only helps if you can cover the gap without it."},why:"Delaying is like buying more inflation-protected lifetime income. It pays off the longer you live."},
   {t:"gen",n:3}
 ]}
 
