@@ -23,6 +23,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 19, Bayes and updating beliefs:** conditional probability · false positives · Bayes' rule · updating with odds · skill or luck?
 **Unit 20, Monte Carlo simulation:** estimate by simulating · random numbers in code · how many runs? · simulating an investment · will the money last?
 **Unit 21, Big-O and growth rates:** counting steps · keep the biggest term · halving: log n · the growth ladder · predicting run time
+**Unit 22, Risk, return and the Sharpe ratio:** return and excess return · the Sharpe ratio · mixing with cash and leverage · drawdowns and recovery · using the Sharpe ratio well
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

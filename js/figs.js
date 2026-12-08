@@ -230,6 +230,19 @@ var FIGS={
     if(f.x)h+=t(x0,y0+15,esc(f.x[0]),"flbl sm")+t(x1,y0+15,esc(f.x[1]),"flbl sm","end");
     var H=y0+22;if(f.cap){h+=t(W/2,H+10,esc(f.cap),"flbl","middle");H+=20}
     return svg(H,h,f.label||f.cap||"Simulated paths");
+  },
+  /* risk-return chart: pts [[label, risk %, return %, cls]], line [[risk, ret], [risk, ret]] drawn dashed, xmax, ymax */
+  rr:function(f){
+    var xm=f.xmax||25,ym=f.ymax||12,x0=40,x1=W-14,y0=150,y1=12,h=ARROW;
+    function px(v){return x0+(x1-x0)*v/xm}function py(v){return y0-(y0-y1)*v/ym}
+    h+=line(x0,y0,x1,y0,"faxis")+line(x0,y0,x0,y1,"faxis");
+    h+=t(x0-4,py(ym)+4,ym+"%","flbl sm","end")+t(x0-4,y0+4,"0%","flbl sm","end")+t(x1,y0+15,xm+"%","flbl sm","end")+t((x0+x1)/2,y0+15,"Risk (volatility) →","flbl sm","middle");
+    h+=t(x0+4,y1+2,"↑ Return","flbl sm");
+    if(f.line)h+=line(px(f.line[0][0]),py(f.line[0][1]),px(f.line[1][0]),py(f.line[1][1]),"fbase");
+    f.pts.forEach(function(p){var x=px(p[1]),y=py(p[2]),right=x>W-90;
+      h+='<circle cx="'+r1(x)+'" cy="'+r1(y)+'" r="6" class="'+(p[3]||"fdot")+'"/>'+t(right?x-10:x+10,y+4,esc(p[0]),"fval sm",right?"end":null)});
+    var H=y0+22;if(f.cap){h+=t(W/2,H+8,esc(f.cap),"flbl","middle");H+=20}
+    return svg(H,h,f.label||f.cap||"Risk and return");
   }
 };
 function render(f){

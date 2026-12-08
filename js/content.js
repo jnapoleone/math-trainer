@@ -2341,6 +2341,144 @@ var SKILLS={
       [["Buy a computer twice as fast","That halves the time once. Going from O(n²) to O(n) here is about 100,000 times faster."],["Rewrite it in a faster language","That helps by a constant factor. A better growth rate wins by far more as n grows."]],
       "Constant speed-ups help a little; a better growth rate helps more the bigger n gets.");
   }
+]},
+
+"rr-excess":{name:"Return and excess return",gens:[
+  function(){
+    var P0=pick([40,50,80,100,120,200]),ch=pick([-10,-5,5,8,10,15]),dy=pick([2,3,4]),P1=r2(P0*(1+ch/100)),D=r2(P0*dy/100),a=r2(ch+dy);
+    return{t:"num",q:"You buy a share at "+money(P0)+", collect "+money(D)+" in dividends, and a year later it's worth "+money(P1)+". What's your total return?",a:a,post:"%",
+      fig:{k:"wf",items:[["Bought",P0],["Price change",r2(P1-P0)],["Dividends",D]],u:"$",total:"End",ask:true},
+      hints:[[ch,"That's only the price change. Add the "+money(D)+" dividend too."],[dy,"That's only the dividend. Add the price change."]],why:"("+money(P1)+" − "+money(P0)+" + "+money(D)+") ÷ "+money(P0)+" = "+signed(a)};
+  },
+  function(){
+    var R=pick([6,7,8,9,10,12,-4]),rf=pick([2,3,4,4.5]),a=r2(R-rf);
+    return{t:"num",q:"A fund returned "+R+"% last year. Risk-free GICs paid "+rf+"%. What was the fund's <b>excess return</b>?",a:a,post:"%",
+      hints:[[R,"Subtract what you'd have earned with no risk: "+rf+"%."],[r2(R+rf),"Subtract the risk-free rate, don't add it."]],why:R+"% − "+rf+"% = "+signed(a)+(a<0?": you took risk and did worse than a GIC.":": the reward for taking risk.")};
+  },
+  function(){
+    var c=pick([[8,3],[7,4],[9,2.5],[6,4.5],[10,3.5]]),y=pick([10,20,30]),a=r2(10000*(Math.pow(1+c[0]/100,y)-Math.pow(1+c[1]/100,y)));
+    return{t:"num",q:"Stocks are expected to earn "+c[0]+"% a year and GICs "+c[1]+"%. On $10,000 over "+y+" years, how much more does that premium add, if it shows up?",a:a,pre:"$",tol:Math.max(1,a*0.002),
+      hints:[[r2(10000*(c[0]-c[1])/100*y),"That's simple interest. Both grow with compounding (Unit 2): work out each, then subtract."]],
+      why:"10,000 × "+r2(1+c[0]/100)+sup(y)+" − 10,000 × "+r2(1+c[1]/100)+sup(y)+" ≈ "+money(a)+". That's the payoff for bearing the risk: it's expected, not promised."};
+  },
+  function(){
+    return choice("Why do stocks have a higher expected return than GICs?","Investors demand extra return for bearing the risk of losses",
+      [["Stock companies are more generous","Prices adjust until the expected return pays for the risk."],["Stocks are guaranteed to beat GICs","Over short periods they often don't. The premium is an expectation."]],
+      "That extra expected return is the <b>risk premium</b>. No risk, no premium.");
+  }
+]},
+
+"rr-sharpe":{name:"The Sharpe ratio",gens:[
+  function(){
+    var R=pick([6,7,8,9,10,12]),rf=pick([2,3,4]),s=pick([5,8,10,12,15,20]),a=r2((R-rf)/s);
+    return{t:"num",q:"A fund's average return is "+R+"%, with "+s+"% volatility. The risk-free rate is "+rf+"%. What's its Sharpe ratio?",a:a,tol:0.01,
+      fig:{k:"chain",nodes:[R+"% − "+rf+"%",(R-rf)+"%","?"],ops:["excess","÷ "+s+"%"]},
+      hints:[[r2(R/s),"Subtract the risk-free "+rf+"% first."],[r2((R-rf)*s),"Divide by the volatility, don't multiply."],[r2(s/(R-rf)),"Excess return on top, volatility on the bottom."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:"("+R+" − "+rf+") ÷ "+s+" = "+fmt(a)+": "+fmt(a)+" points of excess return per point of risk."};
+  },
+  function(){
+    var rf=3,A=[pick([7,8,9]),pick([8,10])],B=[pick([10,11,12,13]),pick([16,18,20])],sa=r2((A[0]-rf)/A[1]),sb=r2((B[0]-rf)/B[1]);
+    if(Math.abs(sa-sb)<0.05)B[1]=24,sb=r2((B[0]-rf)/B[1]);var best=sa>sb?"Fund A":"Fund B";
+    return choice("Risk-free rate "+rf+"%. Fund A: "+A[0]+"% return, "+A[1]+"% volatility. Fund B: "+B[0]+"% return, "+B[1]+"% volatility. Which has the better risk-adjusted return?",best,
+      [[best==="Fund A"?"Fund B":"Fund A","Work out the Sharpe ratios: A = "+fmt(sa)+", B = "+fmt(sb)+"."],["They're equal","Sharpe ratios: A = "+fmt(sa)+", B = "+fmt(sb)+"."]],
+      "Sharpe A = ("+A[0]+" − "+rf+") ÷ "+A[1]+" = "+fmt(sa)+"; B = ("+B[0]+" − "+rf+") ÷ "+B[1]+" = "+fmt(sb)+". Higher return isn't better if it costs more than its share of risk.");
+  },
+  function(){
+    var S=pick([0.3,0.4,0.5,0.6]),s=pick([10,15,20]),rf=pick([2,3,4]),a=r2(rf+S*s);
+    return{t:"num",q:"You expect a Sharpe ratio of "+S+" from a fund with "+s+"% volatility. The risk-free rate is "+rf+"%. What return do you expect?",a:a,post:"%",
+      fig:{k:"chain",nodes:[String(S),"?"],ops:["× "+s+"%, + "+rf+"%"]},
+      hints:[[r2(S*s),"That's the excess return. Add back the risk-free "+rf+"%."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:rf+"% + "+S+" × "+s+"% = "+fmt(a)+"%"};
+  },
+  function(){
+    return choice("A fund has a Sharpe ratio below zero. What does that mean?","It returned less than the risk-free rate",
+      [["It lost money","Not necessarily: it may have gained, just less than GICs."],["It had no volatility","Volatility is on the bottom of the ratio, and it's positive. A negative Sharpe comes from the top."]],
+      "Sharpe = (return − risk-free) ÷ volatility. Negative top: you took risk and earned less than the safe option.");
+  }
+]},
+
+"rr-mix":{name:"Mixing and leverage",gens:[
+  function(){
+    var w=pick([20,40,50,60,70,80]),Rs=pick([7,8,9]),rf=pick([2,3,4]),a=r2(w/100*Rs+(1-w/100)*rf);
+    return{t:"num",q:"You put "+w+"% in a stock fund expected to earn "+Rs+"% and the rest in GICs at "+rf+"%. What's the expected return of the mix?",a:a,post:"%",
+      fig:{k:"split",parts:[["Stocks at "+Rs+"%",w,"fc1"],["GICs at "+rf+"%",100-w,"fmuted"]],u:"%"},
+      hints:[[r2((Rs+rf)/2),"Weight each by how much you hold: "+w+"% and "+(100-w)+"%."],[r2(w/100*Rs),"Add the GIC part: "+(100-w)+"% × "+rf+"%."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:r2(w/100)+" × "+Rs+" + "+r2(1-w/100)+" × "+rf+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var w=pick([25,40,50,60,75]),s=pick([12,16,20]),a=r2(w/100*s);
+    return{t:"num",q:"A stock fund has "+s+"% volatility. You hold "+w+"% in it and "+(100-w)+"% in risk-free GICs. What's the volatility of the mix?",a:a,post:"%",
+      hints:[[s,"GICs don't move, so only the "+w+"% in stocks swings."],[r2(s*(1-w/100)),"Multiply by the share in stocks, "+w+"%."]],why:w+"% × "+s+"% = "+fmt(a)+"%. Cash scales risk down in a straight line."};
+  },
+  function(){
+    var L=pick([1.5,2]),Rs=pick([7,8,9]),rf=pick([2,3]),s=pick([15,16,20]),ask=pick(["ret","vol"]),a=ask==="ret"?r2(rf+L*(Rs-rf)):r2(L*s);
+    return{t:"num",q:"You borrow at "+rf+"% to hold "+(L*100)+"% of your money in a stock fund (expected "+Rs+"%, volatility "+s+"%). What's your expected "+(ask==="ret"?"return":"volatility")+"?",a:a,post:"%",
+      fig:{k:"rr",pts:[["GICs",0,rf,"fmuted"],["Stocks",s,Rs],[(L*100)+"%",L*s,r2(rf+L*(Rs-rf)),"fdot2"]].map(function(p,i){return i===2?[p[0]+" (?)",p[1],p[2],p[3]]:p}),line:[[0,rf],[L*s,r2(rf+L*(Rs-rf))]],xmax:Math.ceil(L*s/10)*10+5,ymax:Math.ceil((rf+L*(Rs-rf))/2)*2+2},
+      hints:ask==="ret"?[[r2(L*Rs),"You pay "+rf+"% on the borrowed part: "+rf+"% + "+L+" × ("+Rs+" − "+rf+")."],[Rs,"Leverage scales the excess return by "+L+"."]]:[[s,"Leverage scales the swings by "+L+" too."]],
+      why:ask==="ret"?rf+"% + "+L+" × ("+Rs+"% − "+rf+"%) = "+fmt(a)+"%":L+" × "+s+"% = "+fmt(a)+"%. Excess return and risk both scale by "+L+", so the Sharpe ratio stays the same."};
+  },
+  function(){
+    var c=pick([[50,20,10],[50,16,12],[60,20,10],[40,15,20]]),w=c[0]/100,a=r2(Math.sqrt(Math.pow(w*c[1],2)+Math.pow((1-w)*c[2],2)));
+    return{t:"num",q:"You hold "+c[0]+"% in fund X ("+c[1]+"% volatility) and "+(100-c[0])+"% in fund Y ("+c[2]+"% volatility). Their returns are uncorrelated. Volatility of the mix? (√((w₁σ₁)² + (w₂σ₂)²))",a:a,post:"%",tol:0.05,
+      hints:[[r2(w*c[1]+(1-w)*c[2]),"That's the weighted average: right only if they move together perfectly. Uncorrelated risks partly cancel (Unit 8)."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:"√(("+w+" × "+c[1]+")² + ("+r2(1-w)+" × "+c[2]+")²) = √("+r2(Math.pow(w*c[1],2))+" + "+r2(Math.pow((1-w)*c[2],2))+") = "+fmt(a)+"%. Less than the weighted average: that's diversification."};
+  },
+  function(){
+    return choice("You move half your stocks into cash. What happens to your Sharpe ratio?","It stays the same: excess return and risk both halve",
+      [["It doubles","Return falls along with risk."],["It halves","Risk halves too, so the ratio is unchanged."]],
+      "Mixing a portfolio with cash (or borrowing to lever it) slides along a straight line: the Sharpe ratio is the slope of that line.");
+  }
+]},
+
+"rr-dd":{name:"Drawdowns",gens:[
+  function(){
+    var L=pick([10,20,25,33.33,40,50,60,75]),a=r2(L/(100-L)*100);
+    return{t:"num",q:"A portfolio falls "+fmt(L)+"%. What gain does it need to get back to where it was?",a:a,post:"%",tol:0.05,
+      fig:{k:"chain",nodes:["$100","$"+fmt(r2(100-L)),"$100"],ops:["−"+fmt(L)+"%","+ ?"]},
+      hints:[[L,"The gain is measured from the lower amount, $"+fmt(r2(100-L))+", so it must be bigger."]],why:fmt(L)+" ÷ "+fmt(r2(100-L))+" = "+fmt(a)+"%"+(L>=50?". Big losses are brutal to recover from.":".")};
+  },
+  function(){
+    var V=pick([[100,120,90,110,130,104],[50,60,45,40,55,70],[200,240,180,150,210,260],[80,100,95,70,90,110],[100,110,121,85,95,130]]),peak=V[0],md=0;
+    V.forEach(function(v){peak=Math.max(peak,v);md=Math.max(md,(peak-v)/peak)});var a=r2(md*100),lo=Math.min.apply(null,V),hi=Math.max.apply(null,V);
+    return{t:"num",q:"A fund's value at the end of each year, in dollars: "+V.join(", ")+". What was its <b>maximum drawdown</b>, the biggest % drop from a high point to a later low?",a:a,post:"%",tol:0.05,
+      fig:{k:"line",s:[V],u:"$",dp:0,lo:0,hi:Math.ceil(hi/50)*50,x:["Year 0","Year "+(V.length-1)]},
+      hints:[[r2((hi-lo)/hi*100),"The low must come <b>after</b> the high."],[r2((V[0]-lo)/V[0]*100),"Measure from the highest point before the low, not the start."]].filter(function(h){return Math.abs(h[0]-a)>0.05}),
+      why:"Track the running high and the drop from it at each step. The biggest: "+fmt(a)+"%."};
+  },
+  function(){
+    var c=pick([[60,40],[100,80],[1000,700],[250,200]]),a=r2((c[0]-c[1])/c[0]*100);
+    return choice("A fund fell from $"+c[0]+" to $"+c[1]+", then recovered to $"+c[0]+". Which number best tells a nervous investor what the ride felt like?","The "+fmt(a)+"% maximum drawdown",
+      [["The 0% total return","True, but it hides the "+fmt(a)+"% fall along the way."],["The average yearly return","Averages smooth the bumps away."]],
+      "Volatility and averages miss how deep the hole got. Drawdown is the number people actually feel, and sell at.");
+  }
+]},
+
+"rr-use":{name:"Using the Sharpe ratio well",gens:[
+  function(){
+    var m=pick([2,3,4,5]),a=r2(m*Math.sqrt(12));
+    return{t:"num",q:"A fund's monthly returns have a volatility of "+m+"%. Roughly what's its yearly volatility? (Volatility grows with √time: √12 ≈ 3.46.)",a:a,post:"%",tol:0.1,
+      hints:[[m*12,"Volatility grows with the square root of time, not time: × √12."]],why:m+"% × √12 ≈ "+m+" × 3.46 = "+fmt(a)+"%"};
+  },
+  function(){
+    var S=pick([0.1,0.15,0.2,0.25]),a=r2(S*Math.sqrt(12));
+    return{t:"num",q:"A strategy's Sharpe ratio is "+S+" using monthly returns. What's its yearly Sharpe ratio? (√12 ≈ 3.46)",a:a,tol:0.02,
+      hints:[[r2(S*12),"Excess return grows × 12 but volatility × √12: the ratio grows × 12 ÷ √12 = √12."]],why:S+" × 3.46 ≈ "+fmt(a)+". Always check which period a Sharpe ratio uses."};
+  },
+  function(){
+    var y=pick([1,4,9,16,25]),a=r2(1/Math.sqrt(y));
+    return{t:"num",q:"Rough rule: a Sharpe ratio measured over Y years has a standard error of about 1 ÷ √Y. What is it for a "+y+"-year track record?",a:a,tol:0.01,
+      hints:[[r2(1/y),"Take the square root of "+y+" first."]],why:"1 ÷ √"+y+" = "+fmt(a)+(a>=0.3?". A measured Sharpe of 0.5 could easily be luck.":". It takes many years to tell a good Sharpe from luck (Unit 20).")};
+  },
+  function(){
+    return choice("A strategy earns a small steady profit every month for years, then loses 40% in one crash. Before the crash, its Sharpe ratio looked:","Excellent, because the risk hadn't shown up yet",
+      [["Terrible","Smooth months mean low measured volatility, so the Sharpe looked great."],["Exactly right","Volatility only counts swings that already happened. Rare big losses hide."]],
+      "Selling insurance-like bets looks smooth until it doesn't. Check drawdowns and what could go wrong, not just the Sharpe.");
+  },
+  function(){
+    return choice("You can borrow at the risk-free rate. Fund A has a higher Sharpe ratio but lower return than fund B. Which do you prefer?","Fund A: levered to B's risk, it would earn more",
+      [["Fund B: higher return wins","Leverage A to the same volatility as B and A comes out ahead."],["Neither: you can't compare them","The Sharpe ratio is exactly the tool for comparing them."]],
+      "Higher Sharpe means more return for each unit of risk. Leverage or cash then sets how much risk you take.");
+  }
 ]}
 
 };
@@ -3476,6 +3614,56 @@ var UNITS=[
   {t:"read",html:"<p>Exponential growth is what compounding is (Unit 2): each step multiplies. Money growing that way is great; an algorithm growing that way is a disaster.</p><p>Trying every portfolio of n stocks (each in or out) means <b>2ⁿ</b> portfolios:</p>",
     fig:{k:"bars",items:[["10 stocks",1024],["20 stocks",1048576],["30 stocks",1073741824]],u:"",lw:70,vw:100}},
   {t:"num",q:"How many portfolios for 40 stocks, roughly? Each 10 stocks multiplies by about 1,000. (Answer in trillions.)",a:1.1,post:" trillion",tol:0.15,hints:[[1100,"30 stocks is already about a billion. 10 more multiply that by about 1,000: a trillion."],[40,"It's 2⁴⁰: 2 multiplied by itself 40 times."]],why:"2⁴⁰ = 1,099,511,627,776 ≈ 1.1 trillion. At a billion a second, 18 minutes; 50 stocks would take 13 days. So optimisers use smarter maths instead of checking everything."},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"rr",title:"Risk, return and the Sharpe ratio",blurb:"Excess return, the Sharpe ratio, mixing with cash and leverage, drawdowns, and the traps in risk-adjusted numbers.",lessons:[
+
+{id:"rr-1",title:"Return and excess return",skill:"rr-excess",steps:[
+  {t:"read",html:"<p><b>Total return</b> counts the price change <b>and</b> the income:</p><p><span class='f'>(end − start + dividends) ÷ start</span></p><p>But 8% isn't impressive if a GIC paid 7%. What matters is the <b>excess return</b>: what you earned above the <b>risk-free rate</b>, the return you could get with no risk at all.</p>",
+    fig:{k:"split",parts:[["Risk-free rate",3,"fmuted"],["Excess return",5,"fc1"]],u:"%",nopct:true,total:"Fund's return"},code:"const total =\n  (end - start + dividends) / start;\nconst excess = total - riskFree;"},
+  {t:"num",q:"You buy a share at $50, collect $2 in dividends, and sell it a year later for $53. What's your total return?",a:10,post:"%",hints:[[6,"That's only the price change. Add the $2 dividend."],[4,"That's only the dividend. Add the $3 price gain."]],why:"(53 − 50 + 2) ÷ 50 = 10%"},
+  {t:"num",q:"That year, GICs paid 3%. What was the excess return?",a:7,post:"%",hints:[[10,"Subtract the risk-free 3%."],[13,"Subtract the risk-free rate, don't add it."]],why:"10% − 3% = 7%: the reward for taking the risk."},
+  {t:"choice",q:"Why do stocks have a higher expected return than GICs?",opts:["Investors demand extra return for bearing the risk of losses","Stocks are guaranteed to beat GICs","Companies are more generous than banks"],a:0,fb:{1:"Over months or even years, stocks often lose to GICs. The premium is an expectation.",2:"Prices adjust until the expected return pays for the risk."},why:"That extra expected return is the <b>risk premium</b>: no risk, no premium."},
+  {t:"gen",n:3}
+]},
+
+{id:"rr-2",title:"The Sharpe ratio",skill:"rr-sharpe",steps:[
+  {t:"read",html:"<p>Fund B earned more, but it also swung twice as much. Which is better? The <b>Sharpe ratio</b> measures excess return per unit of risk:</p><p><span class='f'>Sharpe = (return − risk-free) ÷ volatility</span></p><p class='ex'>Risk-free 3%. Fund A: 8% return, 10% volatility → (8 − 3) ÷ 10 = 0.5</p>",
+    fig:{k:"rr",pts:[["GICs",0,3,"fmuted"],["A",10,8],["B",20,12,"fdot2"]],xmax:25,ymax:14},code:"const sharpe =\n  (ret - riskFree) / volatility;"},
+  {t:"num",q:"Fund B: 12% return, 20% volatility, risk-free 3%. What's its Sharpe ratio?",a:0.45,tol:0.01,hints:[[0.6,"Subtract the risk-free 3% first."],[0.5,"That's fund A. B: (12 − 3) ÷ 20."]],why:"(12 − 3) ÷ 20 = 0.45: a bit less reward per unit of risk than A's 0.5."},
+  {t:"read",html:"<p>Rough guide for yearly Sharpe ratios:</p><p>• Below 0: worse than a GIC.<br>• Around 0.3 to 0.5: about what a broad stock index has delivered over long periods.<br>• Above 1 for many years: rare. Be curious, and a bit suspicious.</p>"},
+  {t:"choice",q:"Risk-free 3%. Fund C: 7% return, 8% volatility. Fund D: 11% return, 20% volatility. Better risk-adjusted?",opts:["Fund C","Fund D","They're equal"],a:0,fb:{1:"D's Sharpe is (11 − 3) ÷ 20 = 0.4. C's is (7 − 3) ÷ 8 = 0.5.",2:"C is 0.5 and D is 0.4."},why:"C: 4 ÷ 8 = 0.5. D: 8 ÷ 20 = 0.4. D pays more, but not enough for its extra risk."},
+  {t:"gen",n:3}
+]},
+
+{id:"rr-3",title:"Mixing with cash and leverage",skill:"rr-mix",steps:[
+  {t:"read",html:"<p>Mix a stock fund with GICs and both the excess return and the volatility shrink in proportion. Every mix sits on a straight line from GICs through the fund. Past 100% (borrowing to invest) the line keeps going.</p><p>The <b>slope</b> of that line is the Sharpe ratio, so cash and leverage don't change it. They only pick your spot on the line. Slide it:</p>",widget:"rrmix"},
+  {t:"num",q:"50% in a stock fund expected to earn 8%, 50% in GICs at 3%. Expected return of the mix?",a:5.5,post:"%",hints:[[8,"Only half is in stocks."],[4,"Add the GIC half: 0.5 × 3%."]],why:"0.5 × 8 + 0.5 × 3 = 5.5%. And the volatility halves too: 16% → 8%."},
+  {t:"read",html:"<p>Mixing two <b>risky</b> funds is different. If they don't move together, their swings partly cancel (Unit 8):</p><p><span class='f'>σ = √((w₁σ₁)² + (w₂σ₂)²)</span>  when uncorrelated</p><p class='ex'>50/50 of two 20%-volatility funds: √(10² + 10²) ≈ 14%, not 20%</p><p>Same return, less risk: a higher Sharpe ratio. That's why diversifying is the closest thing to a free lunch.</p>",
+    code:"// two uncorrelated funds\nconst vol = Math.sqrt(\n  (w1 * s1) ** 2 + (w2 * s2) ** 2\n);"},
+  {t:"choice",q:"You borrow to hold 200% in the stock fund. What happens to the Sharpe ratio?",opts:["It stays the same","It doubles","It halves"],a:0,fb:{1:"Excess return doubles, but so does volatility.",2:"Both the top and bottom double, so the ratio doesn't move."},why:"Leverage doubles the excess return and the volatility. Same Sharpe, much wilder ride: in a bad year you lose twice as much."},
+  {t:"gen",n:3}
+]},
+
+{id:"rr-4",title:"Drawdowns and recovery",skill:"rr-dd",steps:[
+  {t:"read",html:"<p>Volatility treats ups and downs the same. Investors don't. The <b>drawdown</b> (Unit 6) is the % drop from a high point, and losses are harder to undo than they look:</p><p><span class='f'>gain needed = loss ÷ (1 − loss)</span></p>",
+    fig:{k:"bars",items:[["Lose 10%",11.11],["Lose 25%",33.33],["Lose 50%",100],["Lose 75%",300,"fbad"]],u:"%",lw:80,note:"Gain needed to get back to even"}},
+  {t:"num",q:"A portfolio falls 40%. What gain does it need to get back to even?",a:66.67,post:"%",tol:0.05,hints:[[40,"The gain starts from the lower amount, 60, so it has to be bigger."]],why:"0.4 ÷ 0.6 = 66.67%. $100 → $60 → needs +$40 on $60."},
+  {t:"read",html:"<p>The <b>maximum drawdown</b> is the worst peak-to-later-low drop over the whole history. Track the highest value so far and the % drop from it:</p>",
+    fig:{k:"line",s:[[100,120,90,110,130,104]],u:"$",dp:0,lo:0,hi:150,x:["Year 0","Year 5"],marks:[[0,1,"$120"],[0,2,"$90"],[0,4,"$130"],[0,5,"$104"]]},
+    code:"let peak = values[0], maxDD = 0;\nfor (const v of values) {\n  peak = Math.max(peak, v);\n  const dd = (peak - v) / peak;\n  maxDD = Math.max(maxDD, dd);\n}"},
+  {t:"num",q:"What's the maximum drawdown in that chart?",a:25,post:"%",hints:[[30.77,"The low must come <b>after</b> the high: $130 came after the $90."],[20,"That's the drop from $130 to $104. Check $120 → $90 too."],[10,"Measure from the high before the low, $120, not the start."]],why:"$120 → $90 is 25%; $130 → $104 is 20%. The worst is 25%."},
+  {t:"gen",n:3}
+]},
+
+{id:"rr-5",title:"Using the Sharpe ratio well",skill:"rr-use",steps:[
+  {t:"read",html:"<p>Check the <b>period</b>. Returns add up over time, but volatility grows with the <b>square root</b> of time (like simulation error in Unit 20):</p><p><span class='f'>yearly volatility ≈ monthly × √12</span><br><span class='f'>yearly Sharpe ≈ monthly × √12</span></p><p>√12 ≈ 3.46.</p>",code:"const yearlyVol = monthlyVol * Math.sqrt(12);\nconst yearlySharpe = monthlySharpe * Math.sqrt(12);"},
+  {t:"num",q:"Monthly returns have 4% volatility. Roughly what's the yearly volatility?",a:13.86,post:"%",tol:0.1,hints:[[48,"Volatility grows with √12, not 12."]],why:"4% × 3.46 ≈ 13.9%"},
+  {t:"read",html:"<p>Three traps:</p><p>• <b>Short records</b>: a Sharpe ratio over Y years has a standard error of about 1 ÷ √Y. Over 4 years that's ±0.5, enough to make luck look like skill.<br>• <b>Hidden risk</b>: strategies that collect small gains and risk rare crashes look smooth, so their Sharpe looks great until the crash.<br>• <b>Fat tails</b>: real markets have more extreme days than volatility suggests (Unit 8).</p>"},
+  {t:"choice",q:"A strategy earns a steady 1% every month for three years, then loses 40% in a crash. Before the crash, its Sharpe ratio looked:",opts:["Excellent","Terrible","About average"],a:0,fb:{1:"Smooth months mean tiny measured volatility, so the ratio looked superb.",2:"With almost no swings, the ratio looked far above average."},why:"Volatility only sees swings that already happened. Ask what could go wrong, and check drawdowns, not just the Sharpe."},
   {t:"gen",n:3}
 ]}
 

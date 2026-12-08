@@ -422,6 +422,14 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  rrmix:function(root){
+    root.innerHTML='<div class="trio" id="rxt"></div><div id="rxg"></div>'+slider("rxw","In the stock fund:",0,200,10,100,"%")+'<p class="muted small">Stock fund: expected 8%, volatility 16%. GICs and borrowing: 3%. Over 100% means borrowing to invest. Bad year: return − 2 × volatility, about 1 year in 40.</p>';
+    bind(root,["rxw"],function(){
+      var w=val(root,"rxw")/100,R=3+w*5,s=16*w;
+      root.querySelector("#rxg").innerHTML=MT.fig({k:"rr",pts:Math.abs(s-16)<4?[["GICs",0,3,"fmuted"],["You: all stocks",s,R,"fdot2"]]:[["GICs",0,3,"fmuted"],["Stocks",16,8],["You",s,R,"fdot2"]],line:[[0,3],[34,13.625]],xmax:35,ymax:14});
+      root.querySelector("#rxt").innerHTML='<span><b>'+U.fmt(R,1)+'%</b>expected return</span><span><b>'+U.fmt(s,1)+'%</b>volatility</span><span><b class="'+(R-2*s<0?"neg":"")+'">'+(R-2*s<0?"−":"+")+U.fmt(Math.abs(R-2*s),1)+'%</b>bad year</span>';
+    });
+  },
   bigo:function(root){
     root.innerHTML='<label class="sl"><span class="sll">Input size n: <b id="bgnv"></b></span><input type="range" id="bgn" min="1" max="9" step="1" value="3"></label><div id="bgg"></div><p class="muted small">At 1 billion steps a second. Bars use a log scale: each notch is 10× more.</p>';
     var L2=Math.log(2)/Math.LN10,C=[["O(1)",function(){return 0}],["O(log n)",function(e){return Math.log(e*Math.LN10/Math.LN2)/Math.LN10}],["O(n)",function(e){return e}],["O(n log n)",function(e){return e+Math.log(e/L2)/Math.LN10}],["O(n²)",function(e){return 2*e}],["O(2ⁿ)",function(e){return Math.pow(10,e)*L2}]];
