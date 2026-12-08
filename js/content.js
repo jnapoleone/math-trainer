@@ -1455,6 +1455,97 @@ var SKILLS={
     return{t:"num",q:"Your target is "+t+"% stocks, "+(100-t)+"% bonds. You have "+money(S)+" in stocks and "+money(B)+" in bonds. How much should you move from stocks to bonds to rebalance?",a:a,pre:"$",
       hints:[[S-B,"Aim for "+t+"% of the $10,000 total in stocks."],[r2(S*t/100),"Take "+t+"% of the total, not of the stocks."]],why:t+"% of 10,000 = "+fmt(t*100)+". "+fmt(S)+" − "+fmt(t*100)+" = "+money(a)};
   }
+]},
+"mort-basics":{name:"Mortgage basics",gens:[
+  function(){
+    var P=pick([400000,500000,600000,750000,800000]),d=pick([5,10,15,20,25]),a=P*d/100;
+    return{t:"num",q:"A home costs "+money(P)+". You put "+d+"% down. How big is the down payment?",a:a,pre:"$",
+      hints:[[P-a,"That's the loan. The down payment is the "+d+"% you pay yourself."],[P*d,d+"% = "+d/100+"."]],why:fmt(P)+" × "+d/100+" = "+money(a)};
+  },
+  function(){
+    var P=pick([400000,500000,650000,800000]),d=pick([10,20,25]),a=P*(1-d/100);
+    return{t:"num",q:"A home costs "+money(P)+" and you put "+d+"% down. How much do you borrow?",a:a,pre:"$",
+      hints:[[P*d/100,"That's the down payment. You borrow the rest."]],why:fmt(P)+" × "+(1-d/100)+" = "+money(a)};
+  },
+  function(){
+    var t=pick([3,5]),am=pick([25,30]);
+    return choice("Your mortgage has a "+t+"-year term and a "+am+"-year amortization. What happens after "+t+" years?","You renew for a new term, at whatever rate is offered then",
+      [["The mortgage is paid off","The amortization ("+am+" years) is how long payoff takes. The term is just how long this rate lasts."],["Your payment stays the same until year "+am,"The payment can change at each renewal if rates have moved."]],
+      "Term: how long your rate and contract last. Amortization: how long until the loan is fully paid.");
+  }
+]},
+
+"mort-payment":{name:"Mortgage payments",gens:[
+  function(){
+    var c=pick([[3,25,474.21],[4,25,527.84],[5,25,584.59],[6,25,644.30],[7,25,706.78],[5,20,659.96],[5,30,536.82],[4,30,477.42]]),L=pick([200000,300000,400000,450000,600000]),a=r2(L/100000*c[2]);
+    return{t:"num",q:"At "+c[0]+"% over "+c[1]+" years, the monthly payment is "+money(c[2])+" per $100,000 borrowed. What's the payment on "+money(L)+"?",a:a,pre:"$",tol:0.05,
+      hints:[[r2(L/1000*c[2]),"Count the zeros: "+money(L)+" is "+L/100000+" × $100,000."],[c[2],"That's for $100,000. Scale it up."]],why:L/100000+" × "+fmt(c[2])+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[100000,5,25,584.59],[100000,4,25,527.84],[100000,6,25,644.30],[100000,5,30,536.82],[100000,5,20,659.96]]),a=Math.round(c[3]*12*c[2]-c[0]);
+    return{t:"num",q:"You borrow "+money(c[0])+" at "+c[1]+"% for "+c[2]+" years. The payment is "+money(c[3])+" a month. How much interest do you pay in total?",a:a,pre:"$",tol:2,
+      hints:[[Math.round(c[3]*12*c[2]),"That's everything you pay. Subtract the "+money(c[0])+" you borrowed."],[Math.round(c[3]*c[2]-c[0]),"There are 12 payments a year: × "+(12*c[2])+"."]],
+      why:fmt(c[3])+" × "+(12*c[2])+" − "+fmt(c[0])+" = "+money(a)};
+  },
+  function(){
+    return choice("You stretch a mortgage from 25 to 30 years. What happens?","Lower payments, more total interest",
+      [["Lower payments and less interest","You owe the money longer, so more interest piles up."],["Higher payments, less interest","That's what a shorter amortization does."]],
+      "At 5%, $100,000 over 25 years: $584.59 a month, $75,377 interest. Over 30: $536.82 a month, $93,256 interest.");
+  }
+]},
+
+"mort-amort":{name:"Where the payment goes",gens:[
+  function(){
+    var L=pick([200000,300000,400000,500000,600000]),r=pick([3,4,4.5,5,6]),a=r2(L*r/1200);
+    return{t:"num",q:"You owe "+money(L)+" at "+r+"% a year. How much interest is charged in the first month?",a:a,pre:"$",
+      hints:[[r2(L*r/100),"That's a full year. Divide by 12."]],why:fmt(L)+" × "+r/100+" ÷ 12 = "+money(a)};
+  },
+  function(){
+    var c=pick([[400000,5,2338.36],[300000,4,1583.51],[500000,6,3221.51],[200000,5,1169.18]]),I=r2(c[0]*c[1]/1200),a=r2(c[2]-I);
+    return{t:"num",q:"Your first payment is "+money(c[2])+". You owe "+money(c[0])+" at "+c[1]+"%, so "+money(I)+" of it is interest. How much pays down the loan?",a:a,pre:"$",tol:0.05,
+      hints:[[I,"That's the interest part. The rest reduces what you owe."]],why:fmt(c[2])+" − "+fmt(I)+" = "+money(a)+". Early on, most of the payment is interest."};
+  },
+  function(){
+    var c=pick([[400000,5,2338.36],[300000,4,1583.51],[200000,5,1169.18]]),I=r2(c[0]*c[1]/1200),a=r2(c[0]-(c[2]-I));
+    return{t:"num",q:"You owe "+money(c[0])+" at "+c[1]+"% and pay "+money(c[2])+" a month. What do you owe after the first payment?",a:a,pre:"$",tol:0.05,
+      hints:[[r2(c[0]-c[2]),"Part of the payment was interest ("+money(I)+"). Only the rest lowers the balance."]],why:"Interest "+fmt(I)+", so the balance drops by "+fmt(r2(c[2]-I))+": "+money(a)};
+  }
+]},
+
+"mort-renew":{name:"Renewals and rates",gens:[
+  function(){
+    var B=pick([200000,300000,350000,400000]),c=pick([[4,20,605.98],[5,20,659.96],[6,20,716.43],[7,20,775.30],[3,20,554.60]]),a=r2(B/100000*c[2]);
+    return{t:"num",q:"At renewal you still owe "+money(B)+", with 20 years left. You renew at "+c[0]+"%: "+money(c[2])+" a month per $100,000. What's your new payment?",a:a,pre:"$",tol:0.05,
+      hints:[[c[2],"That's per $100,000. You owe "+B/100000+" times that."]],why:B/100000+" × "+fmt(c[2])+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[2338,2538],[2000,2400],[1500,1800],[2500,2350],[3000,3600]]),a=r2((c[1]-c[0])/c[0]*100);
+    return{t:"num",q:"Your payment goes from "+money(c[0])+" to "+money(c[1])+" at renewal. What's the percent change? (Use − for a drop.)",a:a,post:"%",tol:0.05,
+      hints:[[r2((c[1]-c[0])/c[1]*100),"Divide by the old payment, "+money(c[0])+" (Unit 1)."],[c[1]-c[0],"That's the dollar change. As a percent of the old payment?"]],why:"("+fmt(c[1])+" − "+fmt(c[0])+") ÷ "+fmt(c[0])+" = "+signed(a)};
+  },
+  function(){
+    var g=pick([["You want to know exactly what you'll pay for the next 5 years","Fixed rate"],["You can handle payments that rise and fall with the central bank's rate","Variable rate"]]);
+    return choice(g[0]+". Which fits?",g[1],[[g[1]==="Fixed rate"?"Variable rate":"Fixed rate",g[1]==="Fixed rate"?"A variable rate moves with the market during the term.":"A fixed rate locks in, usually at a premium for certainty."]],
+      "Fixed: the rate is set for the term. Variable: it moves with the lender's prime rate.");
+  }
+]},
+
+"mort-prepay":{name:"Paying it off faster",gens:[
+  function(){
+    var c=pick([[301508,250098,200],[301508,273932,100],[75377,62524,50]]),a=c[0]-c[1];
+    return{t:"num",q:"Paying "+money(c[2])+" extra a month cuts total interest from "+money(c[0])+" to "+money(c[1])+". How much do you save?",a:a,pre:"$",
+      hints:[[c[1],"That's what you still pay. Subtract it from the original."]],why:fmt(c[0])+" − "+fmt(c[1])+" = "+money(a)};
+  },
+  function(){
+    var M=pick([1200,1500,2000,2338,2600,3000]),a=M;
+    return{t:"num",q:"Your monthly payment is "+money(M)+". With accelerated biweekly payments you pay half that ("+money(M/2)+") every two weeks: 26 times a year. How much extra do you pay per year compared with monthly?",a:a,pre:"$",
+      hints:[[0,"26 half-payments is 13 full payments, not 12."],[M/2,"26 × "+fmt(M/2)+" = "+fmt(13*M)+". Compare with 12 × "+fmt(M)+"."]],why:"26 × "+fmt(M/2)+" = "+fmt(13*M)+" vs 12 × "+fmt(M)+" = "+fmt(12*M)+": one extra payment, "+money(a)+", a year."};
+  },
+  function(){
+    var P=pick([300000,400000,500000]),x=pick([10,15,20]),a=P*x/100;
+    return{t:"num",q:"Your mortgage lets you prepay up to "+x+"% of the original "+money(P)+" each year without a penalty. What's the most you can put down in a lump sum this year?",a:a,pre:"$",
+      hints:[[P*x,x+"% = "+x/100+"."]],why:fmt(P)+" × "+x/100+" = "+money(a)};
+  }
 ]}
 
 };
@@ -2192,6 +2283,49 @@ var UNITS=[
   {t:"read",html:"<p>Over time, whatever grows fastest becomes a bigger slice, and your risk drifts. <b>Rebalancing</b> moves money back to your target mix, which means selling some of what rose and buying what lagged.</p>",
     code:"const move = stocks - target * (stocks + bonds);"},
   {t:"num",q:"Your target is 60% stocks. You have $7,000 in stocks and $3,000 in bonds. How much should you move to bonds?",a:1000,pre:"$",hints:[[4000,"Aim for 60% of the $10,000 total in stocks."],[2800,"Take 60% of the total, not of the stocks."]],why:"60% of 10,000 = 6,000. 7,000 − 6,000 = $1,000"},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"mort",title:"Mortgages",blurb:"Down payments, monthly payments, where each payment goes, renewals, and paying it off faster.",lessons:[
+
+{id:"mort-1",title:"How a mortgage works",skill:"mort-basics",steps:[
+  {t:"read",html:"<p>A <b>mortgage</b> is a loan to buy a home, with the home as security.</p><p><b>Down payment</b>: the part you pay up front.<br><b>Principal</b>: what you borrow.<br><b>Amortization</b>: how long until it's fully paid (often 25 years).<br><b>Term</b>: how long your rate and contract last (often 5 years). Then you <b>renew</b>.</p><p class='ex'>$500,000 home, 20% down<br>Down payment $100,000, borrow $400,000</p>",
+    code:"const down = price * downPct;\nconst principal = price - down;"},
+  {t:"num",q:"A $650,000 home with 10% down. How much do you borrow?",a:585000,pre:"$",hints:[[65000,"That's the down payment. You borrow the rest."]],why:"650,000 × 0.9 = $585,000"},
+  {t:"read",html:"<p>In Canada, putting <b>less than 20%</b> down currently means you need <b>mortgage default insurance</b>. Its premium is usually added to the loan. The rules change, so check the current ones (CMHC has a summary).</p><p>These lessons use a simple monthly rate. Canadian fixed-rate mortgages compound twice a year, so real payments differ by a little.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"mort-2",title:"The monthly payment",skill:"mort-payment",steps:[
+  {t:"read",html:"<p>A mortgage payment is the loan formula from Unit 5: the steady payment whose present value equals what you borrowed.</p><p><span class='f'>payment = P × i ÷ (1 − (1 + i)<sup>−n</sup>)</span></p><p>i is the monthly rate (yearly ÷ 12) and n is the number of months.</p><p class='ex'>$400,000 at 5% over 25 years → $2,338.36 a month</p>",
+    code:"const i = rate / 12, n = years * 12;\nconst payment = P * i / (1 - (1 + i) ** -n);"},
+  {t:"num",q:"That's 300 payments of $2,338.36 on a $400,000 loan. How much interest is that in total?",a:301508,pre:"$",tol:2,hints:[[701508,"That's everything you pay. Subtract the $400,000 borrowed."]],why:"2,338.36 × 300 − 400,000 ≈ $301,508: about three-quarters of what you borrowed, on top of it."},
+  {t:"choice",q:"Rates go from 5% to 6% on that $400,000, 25-year loan. Roughly how much does the payment change?",opts:["Up about $240 a month","Up about $4,000 a month","Up about $20 a month"],a:0,fb:{1:"That's 1% of the whole loan. Spread over 300 months it's far less.",2:"Too small: 1% of $400,000 is $4,000 a year in interest alone."},why:"$2,577.21 vs $2,338.36: about $239 more a month, about $72,000 more over 25 years."},
+  {t:"gen",n:3}
+]},
+
+{id:"mort-3",title:"Where the payment goes",skill:"mort-amort",steps:[
+  {t:"read",html:"<p>Each month, interest is charged on what you still owe. Your payment covers that interest first; the rest pays down the loan.</p><p class='ex'>Owe $400,000 at 5%: interest this month 400,000 × 0.05 ÷ 12 = $1,666.67<br>Payment $2,338.36 → only $671.69 pays down the loan</p><p>As the balance shrinks, so does the interest, and more of each payment goes to principal.</p>",
+    code:"for (let m = 0; m < n; m++) {\n  const interest = balance * i;\n  balance -= payment - interest;\n}"},
+  {t:"read",html:"<p>Each bar is one year: interest in orange, principal in blue.</p>",widget:"amort"},
+  {t:"num",q:"You owe $300,000 at 4%. How much interest is charged in the first month?",a:1000,pre:"$",hints:[[12000,"That's a full year. Divide by 12."]],why:"300,000 × 0.04 ÷ 12 = $1,000"},
+  {t:"gen",n:3}
+]},
+
+{id:"mort-4",title:"Renewals and rate changes",skill:"mort-renew",steps:[
+  {t:"read",html:"<p>At the end of each term you renew at the rate on offer then. The payment is worked out again for what you still owe and the years left.</p><p class='ex'>$400,000 at 5%, 25 years. After 5 years you still owe $354,321.<br>Renew at 6% for 20 years → $2,538 a month (+$200)<br>Renew at 4% → $2,147 (−$191)</p>",
+    code:"const newPayment = payment(balanceAtRenewal, newRate, yearsLeft);"},
+  {t:"num",q:"Your payment goes from $2,338 to $2,538 at renewal. What's the percent change?",a:8.55,post:"%",tol:0.05,hints:[[7.88,"Divide by the old payment, $2,338."],[200,"That's the dollar change."]],why:"200 ÷ 2,338 ≈ +8.55%"},
+  {t:"read",html:"<p><b>Fixed rate</b>: set for the whole term, so you know your payment.<br><b>Variable rate</b>: moves with the lender's prime rate during the term. Sometimes cheaper, but less certain.</p><p>Lenders also check you could afford a higher rate (the <b>stress test</b>) before approving you.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"mort-5",title:"Paying it off faster",skill:"mort-prepay",steps:[
+  {t:"read",html:"<p>Any extra payment goes straight to principal, so it stops interest building on that money for the rest of the loan.</p><p>Drag the extra monthly amount on a $400,000, 5%, 25-year mortgage.</p>",widget:"prepay"},
+  {t:"num",q:"$200 extra a month cuts total interest from $301,508 to $250,098. How much do you save?",a:51410,pre:"$",hints:[[250098,"That's what you still pay. Subtract it from the original."]],why:"301,508 − 250,098 = $51,410, and you're done about 3.5 years sooner."},
+  {t:"read",html:"<p><b>Accelerated biweekly</b>: half your monthly payment every two weeks. 26 half-payments = 13 monthly payments a year, so one extra payment sneaks in.</p><p>Most mortgages also allow lump-sum <b>prepayments</b> up to a limit each year without a penalty. Check yours.</p>"},
+  {t:"choice",q:"Your mortgage is at 5%. You have $10,000 spare. Prepaying is like earning what return on it, risk-free?",opts:["5%, before tax","0%: it's just spending","25%"],a:0,fb:{1:"Each dollar prepaid saves 5% interest a year for as long as it would have been owed.",2:"It saves the mortgage rate, not more."},why:"Paying off a 5% debt saves 5% a year, guaranteed, and that saving isn't taxed. Compare that with what the money could earn elsewhere after tax (Unit 10)."},
   {t:"gen",n:3}
 ]}
 

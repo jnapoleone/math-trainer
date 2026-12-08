@@ -415,6 +415,34 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  amort:function(root){
+    root.innerHTML='<div class="trio" id="amt"></div><svg class="chart" viewBox="0 0 320 180" id="amc" role="img" aria-label="Interest and principal paid each year"></svg><div class="legend"><span class="k2">Interest</span><span class="k1">Principal</span></div>'
+      +slider("aml","Loan ($k):",100,1000,50,400)+slider("amr","Rate:",1,9,0.25,5,"%")+slider("amy","Years:",10,30,1,25);
+    var svg=root.querySelector("#amc"),W=280,H=150,x0=30,y0=160;
+    bind(root,["aml","amr","amy"],function(){
+      var L=val(root,"aml")*1000,r=val(root,"amr")/100,n=val(root,"amy"),i=r/12,m=L*i/(1-Math.pow(1+i,-n*12)),b=L,TI=0,h='',bw=W/n;
+      for(var y=0;y<n;y++){var I=0;for(var k=0;k<12;k++){var it=b*i;I+=it;b-=m-it}TI+=I;
+        var hi=H*I/(12*m),hp=H-hi,x=x0+y*bw;
+        h+='<rect x="'+(x+1)+'" y="'+(y0-H)+'" width="'+(bw-2)+'" height="'+hi+'" class="bar2"/><rect x="'+(x+1)+'" y="'+(y0-H+hi)+'" width="'+(bw-2)+'" height="'+hp+'" class="bar1"/>'}
+      h+='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+y0+'" y2="'+y0+'" class="axis"/><text x="'+x0+'" y="174" class="lbl">Year 1</text><text x="'+(x0+W)+'" y="174" class="lbl" text-anchor="end">Year '+n+'</text>';
+      svg.innerHTML=h;
+      root.querySelector("#amt").innerHTML='<span><b>'+U.money(Math.round(m))+'</b>a month</span><span><b>'+U.money(Math.round(TI))+'</b>total interest</span><span><b>'+U.fmt(L*i/m*100,0)+'%</b>of payment 1 is interest</span>';
+    });
+  },
+  prepay:function(root){
+    var L=400000,i=0.05/12,m=L*i/(1-Math.pow(1+i,-300));
+    function tot(x){var b=L,I=0,k=0;while(b>0.005&&k<400){var it=b*i;I+=it;b=b+it-m-x;k++}return{n:k,I:I+Math.min(b,0)}}
+    var base=tot(0);
+    root.innerHTML='<div class="trio" id="ppt"></div><svg class="chart" viewBox="0 0 320 180" id="ppc" role="img" aria-label="Mortgage balance with and without extra payments"></svg><div class="legend"><span class="k2">Regular payments</span><span class="k1">With extra</span></div>'+slider("ppx","Extra a month ($):",0,1500,50,200);
+    var svg=root.querySelector("#ppc"),W=270,H=145,x0=44,y0=160;
+    function bal(x){var b=L,P=[[x0,y0-H]];for(var k=1;k<=300;k++){b=Math.max(0,b*(1+i)-m-x);P.push([x0+W*k/300,y0-H*b/L]);if(b===0)break}return P}
+    bind(root,["ppx"],function(){
+      var x=val(root,"ppx"),t=tot(x);
+      svg.innerHTML='<line x1="'+x0+'" x2="'+(x0+W)+'" y1="'+y0+'" y2="'+y0+'" class="axis"/><text x="'+(x0-4)+'" y="'+(y0-H+4)+'" class="lbl" text-anchor="end">$400k</text><polyline class="l2" points="'+poly(bal(0))+'"/><polyline class="l1" points="'+poly(bal(x))+'"/>'
+        +'<text x="'+x0+'" y="174" class="lbl">Today</text><text x="'+(x0+W)+'" y="174" class="lbl" text-anchor="end">25 yrs</text>';
+      root.querySelector("#ppt").innerHTML='<span><b>'+U.fmt(t.n/12,1)+' yrs</b>to pay off</span><span><b>'+U.money(Math.round(t.I))+'</b>total interest</span><span><b>'+U.money(Math.round(base.I-t.I))+'</b>saved</span>';
+    });
+  },
   fees:function(root){
     root.innerHTML='<div class="trio" id="ft"></div><svg class="chart" viewBox="0 0 320 190" id="fc" role="img" aria-label="Growth with and without a fund fee"></svg><div class="legend"><span class="k1">No fee</span><span class="k2">With the fee</span></div>'
       +slider("fm","MER:",0,2.5,0.05,2,"%")+slider("fr","Return before fees:",3,10,0.5,6,"%")+slider("fy","Years:",5,40,1,30);
