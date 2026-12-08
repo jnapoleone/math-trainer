@@ -18,6 +18,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 14, Mortgages:** how a mortgage works · the monthly payment · where the payment goes · renewals and rate changes · paying it off faster
 **Unit 15, Retirement planning:** how much do you need? · the 4% rule · will the money last? · getting there · CPP, OAS and timing
 **Unit 16, Reading financial statements:** the income statement · the balance sheet · cash isn't profit · EPS and P/E · comparing companies
+**Unit 17, Exponents and e:** exponent rules · roots: averaging growth · compounding more often · where e comes from · ln undoes e
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

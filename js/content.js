@@ -39,6 +39,8 @@ function taxWhy(inc){
   BRACKETS.forEach(function(b){if(inc>lo){var slice=Math.min(inc,b[0])-lo;parts.push(fmt(slice)+" × "+b[1])}lo=b[0]});
   return parts.join(" + ")+" = "+money(taxOn(inc));
 }
+/* superscript for figure text (SVG can't use <sup>): whole numbers only, decimals fall back to ^ */
+function sup(x){x=String(x).replace("-","−");if(!/^−?[0-9]+$/.test(x))return "^"+x;var m={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","−":"⁻"};return x.split("").map(function(c){return m[c]}).join("")}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 /* Multiple choice with the right answer shuffled in. wrongs: [[text, feedback?], ...] */
 function choice(q,right,wrongs,why,code){
@@ -1742,6 +1744,109 @@ var SKILLS={
       fig:{k:"split",parts:[["Paid out",d,"fc2"],["Kept to reinvest",r2(e-d),"fc1"]],u:"$",total:"EPS",nopct:true},
       hints:[[r2((e-d)/e*100),"That's the share kept. Payout is dividend ÷ EPS."],[r2(e/d*100),"Dividend on top: dividend ÷ EPS."]],why:fmt(d)+" ÷ "+fmt(e)+" = "+p+"%"};
   }
+]},
+"exp-rules":{name:"Exponent rules",gens:[
+  function(){
+    var b=pick([2,3,10,1.1]),m=ri(2,5),n=ri(2,5),k=pick([0,1,2]),q,a,h,why;
+    if(k===0){q=b+"<sup>"+m+"</sup> × "+b+"<sup>"+n+"</sup> = "+b+"<sup>?</sup>";a=m+n;h=[[m*n,"Multiplying adds exponents: "+m+" + "+n+"."]];why="Same base: add the exponents. "+m+" + "+n+" = "+a}
+    else if(k===1){q="("+b+"<sup>"+m+"</sup>)<sup>"+n+"</sup> = "+b+"<sup>?</sup>";a=m*n;h=[[m+n,"A power of a power multiplies exponents: "+m+" × "+n+"."]];why=m+" × "+n+" = "+a}
+    else{var M=m+n;q=b+"<sup>"+M+"</sup> ÷ "+b+"<sup>"+n+"</sup> = "+b+"<sup>?</sup>";a=m;h=[[M+n,"Dividing subtracts exponents."],[r2(M/n),"Subtract the exponents, don't divide them."]];why=M+" − "+n+" = "+a}
+    return{t:"num",q:q,a:a,hints:h.filter(function(x){return x[0]!==a}),why:why,
+      fig:{k:"tiles",items:(function(){var o=[];for(var i=0;i<(k===1?m:k===2?m+n:m);i++)o.push(String(b));return o})(),ops:(function(){var o=[];for(var i=1;i<(k===1?m:k===2?m+n:m);i++)o.push("×");return o})(),cap:k===0?b+sup(m)+" is "+m+" "+b+"s multiplied together":k===1?"that's "+b+sup(m)+"; now repeat it "+n+" times":"divide away "+n+" of the "+(m+n)+" factors"}};
+  },
+  function(){
+    var b=pick([2,4,5,10]),n=pick([1,2,3]),a=r4(1/Math.pow(b,n));
+    return{t:"num",q:b+"<sup>−"+n+"</sup> = ? (as a decimal)",a:a,tol:0.0001,
+      hints:[[-Math.pow(b,n),"A negative exponent means 1 ÷ "+b+"<sup>"+n+"</sup>, not a negative number."],[Math.pow(b,n),"Take 1 ÷ that."]],why:"1 ÷ "+b+"<sup>"+n+"</sup> = 1 ÷ "+Math.pow(b,n)+" = "+a,
+      fig:{k:"chain",nodes:[b+"²",b+"¹",b+"⁰","1/"+b],ops:["÷ "+b,"÷ "+b,"÷ "+b],note:"Each step down the exponent, divide by "+b}};
+  },
+  function(){
+    var c=pick([["1.05","−10","0.6139","1,000"],["1.07","−10","0.5083","5,000"],["1.06","−5","0.7473","2,000"],["1.08","−20","0.2145","10,000"]]),F=+c[3].replace(",",""),a=r2(F*+c[2]);
+    return{t:"num",q:c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+". What's $"+c[3]+" received "+c[1].slice(1)+" years from now worth today at "+(+c[0]*100-100).toFixed(0)+"%?",a:a,pre:"$",tol:1,
+      hints:[[r2(F/+c[2]),"The negative power already divides. Multiply by "+c[2]+"."]],why:fmt(F)+" × "+c[2]+" = "+money(a)+". Discounting is just a negative exponent (Unit 9).",
+      fig:{k:"chain",nodes:["today: ?","$"+c[3]],ops:["× "+c[0]+sup(c[1].slice(1))],back:"× "+c[0]+sup(c[1])}};
+  }
+]},
+
+"exp-roots":{name:"Roots and fractional exponents",gens:[
+  function(){
+    var c=pick([[4,2,2],[9,2,3],[16,2,4],[8,3,2],[27,3,3],[16,4,2],[100,2,10],[1000,3,10],[1.21,2,1.1],[1.44,2,1.2]]);
+    return{t:"num",q:c[0]+"<sup>1/"+c[1]+"</sup> = ?",a:c[2],tol:0.001,
+      hints:[[r2(c[0]/c[1]),"An exponent of 1/"+c[1]+" is a root, not a division: what number to the power "+c[1]+" gives "+c[0]+"?"]],why:c[2]+"<sup>"+c[1]+"</sup> = "+c[0]+", so "+c[0]+"<sup>1/"+c[1]+"</sup> = "+c[2],
+      fig:{k:"chain",nodes:["?",String(c[0])],ops:["to the power "+c[1]],back:"to the power 1/"+c[1]}};
+  },
+  function(){
+    var c=pick([[1.21,2,"1.1",10],[1.331,3,"1.1",10],[1.44,2,"1.2",20],[1.728,3,"1.2",20],[2,10,"1.0718",7.18],[1.4693,5,"1.08",8],[2.159,10,"1.08",8],[3.207,20,"1.06",6]]),a=c[3];
+    return{t:"num",q:"An investment grew ×"+c[0]+" over "+c[1]+" years. ("+c[0]+")<sup>1/"+c[1]+"</sup> ≈ "+c[2]+". What's its average yearly return?",a:a,post:"%",tol:0.02,
+      hints:[[r2((c[0]-1)/c[1]*100),"That spreads the gain evenly, ignoring compounding. Use the root: "+c[2]+" − 1."],[+c[2],"That's the growth factor. Subtract 1 and turn it into a percent."]],why:c[2]+" − 1 = "+fmt(a)+"% a year",
+      fig:{k:"chain",nodes:["$1","…","×"+c[0]],ops:["× g","× g … ("+c[1]+" yrs)"],note:"g × g × … × g = "+c[0]+", so g = "+c[0]+" to the power 1/"+c[1]}};
+  },
+  function(){
+    var c=pick([[12.68,"1.0100","12%",1],[6.17,"1.0050","6%",0.5],[26.82,"1.0200","24%",2],[10.47,"1.0083","10%",0.83]]);
+    return choice("An account pays an effective "+c[0]+"% a year. Which monthly growth factor matches? (Hint: the 12th root.)",c[1],
+      [[(1+c[0]/100).toFixed(4),"That's the yearly factor. Take its 12th root."],[(1+c[0]/1200).toFixed(4),"Dividing the yearly rate by 12 slightly overstates the monthly rate, because months compound."]],
+      "The monthly factor is (1 + "+c[0]/100+")<sup>1/12</sup> ≈ "+c[1]+", about "+c[3]+"% a month.");
+  }
+]},
+
+"exp-ear":{name:"Compounding frequency",gens:[
+  function(){
+    var c=pick([[0.12,12,"1.12683",12.68],[0.06,12,"1.06168",6.17],[0.1,2,"1.1025",10.25],[0.08,4,"1.08243",8.24],[0.2,2,"1.21",21],[0.24,12,"1.26824",26.82],[0.18,12,"1.19562",19.56]]),
+      nm={1:"yearly",2:"twice a year",4:"quarterly",12:"monthly"}[c[1]];
+    return{t:"num",q:"A rate of "+c[0]*100+"% a year compounds "+nm+". (1 + "+c[0]+"/"+c[1]+")<sup>"+c[1]+"</sup> ≈ "+c[2]+". What's the effective annual rate?",a:c[3],post:"%",tol:0.02,
+      hints:[[c[0]*100,"That's the stated rate. Compounding "+nm+" earns a bit more: use the factor."],[+c[2],"That's the factor. Subtract 1 and turn it into a percent."]],why:c[2]+" − 1 = "+fmt(c[3])+"% a year",
+      fig:{k:"tiles",items:(function(){var o=[];for(var i=0;i<Math.min(c[1],12);i++)o.push("+"+fmt(c[0]*100/c[1],2)+"%");return c[1]>4?["+"+fmt(c[0]*100/c[1],2)+"%","…","× "+c[1]]:o})(),cap:c[1]+" periods of "+fmt(c[0]*100/c[1],2)+"%, each on a bigger balance"}};
+  },
+  function(){
+    var r=pick([5,6,8,10,12]),n=pick([2,4,12]),a=r2(r/n);
+    return{t:"num",q:"A "+r+"% yearly rate compounds "+({2:"twice a year",4:"quarterly",12:"monthly"})[n]+". What rate is charged each period?",a:a,post:"%",tol:0.01,
+      hints:[[r*n,"Divide the yearly rate by the "+n+" periods."]],why:r+"% ÷ "+n+" = "+fmt(a)+"% per period"};
+  },
+  function(){
+    return choice("Card A charges 19.9% compounded daily. Card B charges 20% compounded yearly. Which costs more over a year?","Card A",
+      [["Card B","Daily compounding turns 19.9% into about 22% a year."],["They cost the same","Compounding frequency changes the effective rate."]],
+      "Compare effective annual rates, not stated ones: A ≈ 22.0%, B = 20%.");
+  }
+]},
+
+"exp-cont":{name:"Continuous growth and e",gens:[
+  function(){
+    var c=pick([[0.05,10,"1.6487"],[0.08,10,"2.2255"],[0.06,20,"3.3201"],[0.1,10,"2.7183"],[0.04,25,"2.7183"],[0.07,10,"2.0138"]]),P=pick([1000,5000,10000]),a=r2(P*+c[2]);
+    return{t:"num",q:money(P)+" grows at "+c[0]*100+"% compounded continuously for "+c[1]+" years. e<sup>"+r2(c[0]*c[1])+"</sup> ≈ "+c[2]+". What's it worth?",a:a,pre:"$",tol:P/1000,
+      hints:[[r2(P*(1+c[0]*c[1])),"That's simple interest. Continuous growth is P × e<sup>rt</sup>."],[+c[2],"Multiply by the "+money(P)+" you started with."]],why:fmt(P)+" × "+c[2]+" = "+money(a),
+      fig:{k:"chain",nodes:[money(P),"?"],ops:["× e"+sup(r2(c[0]*c[1]))]}};
+  },
+  function(){
+    var n=pick([1,2,4,10,100]),v={1:2,2:2.25,4:2.4414,10:2.5937,100:2.7048}[n];
+    return choice("$1 earns 100% a year, compounded "+n+" time"+(n>1?"s":"")+". (1 + 1/"+n+")<sup>"+n+"</sup> = ? (to 4 decimals)",String(v),
+      [[String(r4(1+1)),"Compounding "+n+" times means "+n+" steps of 1/"+n+"."],["2.7183","That's e: the limit as compounding becomes continuous."],["3","It never reaches 3: it levels off at e ≈ 2.718."]].filter(function(w){return w[0]!==String(v)}),
+      "As compounding gets more frequent, (1 + 1/n)<sup>n</sup> climbs toward e ≈ 2.71828.");
+  },
+  function(){
+    var r=pick([5,6,8,10,12]),a={5:5.13,6:6.18,8:8.33,10:10.52,12:12.75}[r];
+    return{t:"num",q:"A "+r+"% rate compounded continuously. e<sup>"+r/100+"</sup> ≈ "+r4(Math.exp(r/100))+". What's the effective annual rate?",a:a,post:"%",tol:0.02,
+      hints:[[r,"Continuous compounding earns a little more than "+r+"%."],[r4(Math.exp(r/100)),"Subtract 1 and turn it into a percent."]],why:r4(Math.exp(r/100))+" − 1 ≈ "+fmt(a)+"%"};
+  }
+]},
+
+"exp-ln":{name:"ln undoes e",gens:[
+  function(){
+    var x=pick([0.05,0.1,0.5,1,2,3,-1]);
+    return{t:"num",q:"ln(e<sup>"+x+"</sup>) = ?",a:x,tol:0.0001,hints:[[r4(Math.exp(x)),"ln undoes e: ln(e<sup>x</sup>) = x."]],why:"ln and e<sup>x</sup> are inverses, so you get "+x+" back.",
+      fig:{k:"chain",nodes:[String(x),"e"+sup(x),"?"],ops:["e to the power","ln"]}};
+  },
+  function(){
+    var r=pick([2,3,4,5,6,7,8,9,10,12]),a=r2(69.31/r);
+    return{t:"num",q:"How many years to double at "+r+"% compounded continuously? (Years = ln 2 ÷ r, and ln 2 ≈ 0.6931.)",a:a,tol:0.05,
+      hints:[[r2(72/r),"That's the Rule of 72 estimate. Use 69.31 ÷ "+r+" for continuous growth."],[r2(r/0.6931),"Divide 0.6931 by the rate, not the other way round."]],why:"0.6931 ÷ "+r/100+" = "+fmt(a)+" years",
+      fig:{k:"line",s:[(function(){var o=[];for(var i=0;i<=20;i++)o.push(Math.exp(r/100*a*i/10));return o})()],x:["Now","2 × doubling time"],u:"×",dp:0,lo:0,marks:[[0,10,"×2"],[0,20,"×4"]]}};
+  },
+  function(){
+    var c=pick([[10,-10],[20,-20],[50,-50],[25,-20],[30,10],[-20,25]]),l1=r4(Math.log(1+c[0]/100)),l2=r4(Math.log(1+c[1]/100)),a=r4(l1+l2);
+    return{t:"num",q:"Log returns add up. Year 1 is "+signed(c[0])+" (log return "+l1+"), year 2 is "+signed(c[1])+" (log return "+l2+"). What's the total log return?",a:a,tol:0.0005,
+      hints:[[r2(c[0]+c[1]),"Add the log returns, not the percents: "+l1+" + "+l2+"."]],why:l1+" + "+l2+" = "+a+(a===0?": zero, so you're back where you started.":a<0?": negative, so you lost money overall, even though the percents "+(c[0]+c[1]===0?"cancel":"look fine")+".":": positive, so you're ahead."),
+      fig:{k:"numline",lo:-0.8,hi:0.8,ticks:[-0.8,-0.4,0,0.4,0.8],m:[[0,"start"]],jumps:[[0,l1,"year 1"],[l1,a,"year 2"]]}};
+  }
 ]}
 
 };
@@ -2623,6 +2728,55 @@ var UNITS=[
     fig:{k:"split",parts:[["Paid as dividends",0.6,"fc2"],["Reinvested",1.5,"fc1"]],u:"$",total:"EPS",note:"Coffee chain: $0.60 dividend on $2.10 EPS"}},
   {t:"num",q:"The coffee chain pays $0.60 a share; its EPS is $2.10. What's the payout ratio?",a:28.57,post:"%",tol:0.05,hints:[[71.43,"That's the share it keeps. Payout = dividend ÷ EPS."],[350,"Dividend on top: 0.60 ÷ 2.10."]],why:"0.60 ÷ 2.10 ≈ 28.6%"},
   {t:"choice",q:"A company's payout ratio is 120%. What does that mean?",opts:["It pays more in dividends than it earns, which can't last","It's very profitable","Its dividend is guaranteed to grow"],a:0,fb:{1:"Payout says nothing about how big the profit is.",2:"Paying out more than you earn usually means the dividend is at risk."},why:"Over 100%, the dividend comes from savings or borrowing. A cut is likely unless profits rise."},
+  {t:"gen",n:3}
+]}
+
+]},
+{id:"exp",title:"Exponents and e",blurb:"Exponent rules, roots and averages, compounding frequency, where e comes from, and ln.",lessons:[
+
+{id:"exp-1",title:"Exponent rules",skill:"exp-rules",steps:[
+  {t:"read",html:"<p>An exponent counts multiplications: 2<sup>3</sup> = 2 × 2 × 2. Three rules follow from that:</p><p><span class='f'>a<sup>m</sup> × a<sup>n</sup> = a<sup>m+n</sup></span> (more factors)<br><span class='f'>a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup></span> (cancel some)<br><span class='f'>(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></span> (repeat the group)</p>",
+    fig:{k:"tiles",items:["2","2","2","2","2"],ops:["×","×","×","×"],cap:"2³ × 2² = (2 × 2 × 2) × (2 × 2) = 2⁵"},code:"Math.pow(2, 3) * Math.pow(2, 2) === Math.pow(2, 5); // true\n2 ** 3 ** 2 // careful: that's 2 ** 9 in JS"},
+  {t:"num",q:"1.05<sup>3</sup> × 1.05<sup>7</sup> = 1.05<sup>?</sup>",a:10,hints:[[21,"Multiplying adds exponents."]],why:"3 years of growth then 7 more is 10 years: 3 + 7 = 10."},
+  {t:"read",html:"<p>Count down and the pattern continues past zero. Each step down divides by the base:</p><p><span class='f'>a<sup>0</sup> = 1</span> and <span class='f'>a<sup>−n</sup> = 1 ÷ a<sup>n</sup></span></p><p>So discounting (Unit 9) is just a negative exponent: 1.05<sup>−10</sup> ≈ 0.614.</p>",
+    fig:{k:"chain",nodes:["2²","2¹","2⁰","2⁻¹"],ops:["÷ 2","÷ 2","÷ 2"],note:"4 → 2 → 1 → ½"}},
+  {t:"num",q:"10<sup>−2</sup> = ? (as a decimal)",a:0.01,tol:0.0001,hints:[[-100,"Negative exponents give fractions, not negative numbers."],[100,"Take 1 ÷ 10²."]],why:"1 ÷ 100 = 0.01"},
+  {t:"gen",n:3}
+]},
+
+{id:"exp-2",title:"Roots: averaging growth",skill:"exp-roots",steps:[
+  {t:"read",html:"<p>A fractional exponent is a root: <span class='f'>a<sup>1/n</sup> = the number that, multiplied n times, gives a</span>.</p><p class='ex'>9<sup>1/2</sup> = 3, because 3 × 3 = 9<br>8<sup>1/3</sup> = 2, because 2 × 2 × 2 = 8</p>",
+    fig:{k:"chain",nodes:["3","9"],ops:["to the power 2"],back:"to the power ½"},code:"Math.pow(9, 1/2) // 3\nMath.sqrt(9)     // same thing"},
+  {t:"read",html:"<p>That's how to find an average <b>yearly</b> return. If money grew ×G over n years, the steady yearly factor is G<sup>1/n</sup>.</p><p class='ex'>Doubled in 10 years: 2<sup>1/10</sup> ≈ 1.0718 → 7.18% a year, not 10%</p>",
+    fig:{k:"line",s:[[1,1.0718,1.1487,1.2311,1.3195,1.4142,1.5157,1.6245,1.7411,1.8661,2]],x:["Year 0","Year 10"],u:"×",dp:1,lo:1,hi:2,marks:[[0,10,"×2"]]},code:"const cagr = Math.pow(end / start, 1 / years) - 1;"},
+  {t:"num",q:"A fund grew ×1.331 over 3 years. 1.331<sup>1/3</sup> = 1.1. What's its average yearly return?",a:10,post:"%",tol:0.01,hints:[[11.03,"That divides the 33.1% gain by 3, ignoring compounding. Use the root."],[1.1,"That's the growth factor. Subtract 1."]],why:"1.1 − 1 = 10% a year: 1.1 × 1.1 × 1.1 = 1.331."},
+  {t:"gen",n:3}
+]},
+
+{id:"exp-3",title:"Compounding more often",skill:"exp-ear",steps:[
+  {t:"read",html:"<p>Rates are quoted per year, but interest is often added monthly or daily. Each period charges the yearly rate ÷ n, on a growing balance:</p><p><span class='f'>effective rate = (1 + r/n)<sup>n</sup> − 1</span></p><p class='ex'>12% a year compounded monthly: 1.01<sup>12</sup> ≈ 1.1268 → 12.68%</p>",
+    fig:{k:"bars",items:[["Yearly",12],["Monthly",12.68,"fc2"],["Daily",12.75,"fbad"]],u:"%",dp:2,note:"The same 12% stated rate"},code:"const ear = (1 + rate / n) ** n - 1;"},
+  {t:"read",html:"<p>Drag the frequency. The effective rate rises, but by less each time: it levels off.</p>",widget:"compfreq"},
+  {t:"num",q:"20% a year compounded twice a year. (1.10)<sup>2</sup> = 1.21. What's the effective annual rate?",a:21,post:"%",hints:[[20,"Two half-year steps of 10% earn interest on interest."],[1.21,"Subtract 1 and turn it into a percent."]],why:"1.21 − 1 = 21%"},
+  {t:"read",html:"<p>This is why Canadian mortgages differ a little from Unit 14. By law, fixed-rate mortgages compound <b>twice a year</b>, so the monthly rate is (1 + r/2)<sup>1/6</sup> − 1, a root from the last lesson.</p><p class='ex'>$400,000 at 5%, 25 years: $2,326.42 a month (vs $2,338.36 compounding monthly)</p>",code:"const monthly = (1 + 0.05 / 2) ** (1 / 6) - 1; // ≈ 0.4124%"},
+  {t:"gen",n:3}
+]},
+
+{id:"exp-4",title:"Where e comes from",skill:"exp-cont",steps:[
+  {t:"choice",q:"Guess first: $1 earns 100% a year. If interest were added every second, roughly what would you have after a year?",opts:["About $2.72","About $2","Infinitely much"],a:0,fb:{1:"That's compounding once. More often earns more.",2:"It grows, but levels off fast."},why:"(1 + 1/n)<sup>n</sup> approaches e ≈ 2.71828 as n grows."},
+  {t:"read",html:"<p>That limit is <b>e ≈ 2.71828</b>. Compounding all the time, <b>continuously</b>, at rate r for t years gives:</p><p><span class='f'>FV = P × e<sup>rt</sup></span></p>",
+    fig:{k:"line",s:[[2,2.25,2.37,2.44,2.49,2.52,2.55,2.57,2.58,2.59,2.6,2.72]],x:["n = 1","n → ∞"],dp:2,lo:1.8,hi:2.8,marks:[[0,0,"2"],[0,11,"e ≈ 2.718"]],note:"(1 + 1/n)ⁿ as n grows"},code:"Math.E                  // 2.718281828459045\nconst fv = p * Math.exp(r * t);"},
+  {t:"num",q:"$5,000 at 8% compounded continuously for 10 years. e<sup>0.8</sup> ≈ 2.2255. What's it worth?",a:11127.5,pre:"$",tol:5,hints:[[9000,"That's simple interest. Use P × e<sup>rt</sup>."],[10794.62,"That's yearly compounding (1.08<sup>10</sup>). Continuous earns a bit more."]],why:"5,000 × 2.2255 = $11,127.50"},
+  {t:"read",html:"<p>Why programmers and scientists love e: e<sup>x</sup> is the function whose growth rate equals its own size. Anything that grows in proportion to itself, like money, populations or viral sign-ups, is naturally written with e.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"exp-5",title:"ln undoes e",skill:"exp-ln",steps:[
+  {t:"read",html:"<p>The natural log, ln (Unit 4), has base e, so it undoes e<sup>x</sup>: <span class='f'>ln(e<sup>x</sup>) = x</span>.</p><p>To solve e<sup>rt</sup> = 2 for t: take ln of both sides, rt = ln 2 ≈ 0.693, so t = 0.693 ÷ r. That's the <b>Rule of 69</b>, the exact version of the Rule of 72 for continuous growth.</p>",
+    fig:{k:"chain",nodes:["x","eˣ","x"],ops:["e to the power","ln"]},code:"Math.log(Math.exp(3)) // 3\nconst doublingYears = Math.LN2 / r;"},
+  {t:"num",q:"At 7% compounded continuously, how many years to double? (ln 2 ≈ 0.6931)",a:9.9,tol:0.02,hints:[[10.29,"That's the Rule of 72. Use 0.6931 ÷ 0.07."]],why:"0.6931 ÷ 0.07 ≈ 9.9 years"},
+  {t:"read",html:"<p><b>Log returns</b>: ln(1 + return). Unlike percents, they <b>add</b> across years, which is why quants use them.</p><p class='ex'>+50% then −50%: ln 1.5 + ln 0.5 = 0.405 − 0.693 = −0.288<br>e<sup>−0.288</sup> = 0.75 → down 25% (Unit 1)</p>",
+    fig:{k:"numline",lo:-0.8,hi:0.8,ticks:[-0.8,-0.4,0,0.4,0.8],m:[[0,"start"],[-0.29,"end","fdot2"]],jumps:[[0,0.41,"+50%"],[0.41,-0.29,"−50%"]]},code:"const total = returns.map(r => Math.log(1 + r)).reduce((a, b) => a + b, 0);\nconst growth = Math.exp(total) - 1;"},
   {t:"gen",n:3}
 ]}
 

@@ -21,7 +21,7 @@ Preview with `python3 -m http.server` from the repo root.
 - Lessons are short: an explainer, something interactive or a "guess first" question, then questions. Each lesson ends with `{t:"gen"}` steps.
 - Each wrong-answer hint (`hints` / `fb`) names the specific mistake (divided by the new price, added percents, used simple interest…). Add one for every common slip.
 - Phone first: answers are tapped (choices, keypad, sliders), never typed as text. Questions that need hard arithmetic give the factor (for example "1.07¹⁰ ≈ 1.967").
-- The nine planned units are built, plus taxes (Unit 10), bonds (Unit 11), options basics (Unit 12), index funds and fees (Unit 13), mortgages (Unit 14), retirement planning (Unit 15) and reading financial statements (Unit 16). CPP/OAS rules in Unit 15 are stated as current rules with a pointer to Canada.ca; update them if the rules change. Mortgage lessons use a simple monthly rate and say so (Canadian fixed-rate mortgages compound semi-annually). New units go at the end of `UNITS`.
+- The nine planned units are built, plus taxes (Unit 10), bonds (Unit 11), options basics (Unit 12), index funds and fees (Unit 13), mortgages (Unit 14), retirement planning (Unit 15), reading financial statements (Unit 16) and exponents and e (Unit 17). CPP/OAS rules in Unit 15 are stated as current rules with a pointer to Canada.ca; update them if the rules change. Mortgage lessons use a simple monthly rate and say so (Canadian fixed-rate mortgages compound semi-annually). New units go at the end of `UNITS`.
 - Tax content (Unit 10) uses made-up example brackets on purpose; never present them as real rates. Rules that change (like the capital gains inclusion rate) are stated as "currently" with a pointer to check current CRA rules.
 
 ## Figures
@@ -29,6 +29,7 @@ Preview with `python3 -m http.server` from the repo root.
 - Any step, hand-written or generated, can have `fig: {k: type, ...}`. It's drawn under the read text or the question. Types are in `js/figs.js`: `grid` (10×10 percent grid), `bars`, `split` (one bar in parts), `flows` (cash-flow timeline), `line`, `dots`, `numline` (with jump arcs), `payoff` (option), `table` (statements), `wf` (waterfall), `chain` (boxes joined by operations, with an optional undo arrow), `balance` (equation scale), `tree` (probability branches), `pie`, `bell`, `tiles`. `note` adds a caption.
 - A figure on a question must not give away the answer: show the inputs and mark the unknown with "?" (`wf` has `ask: true` for that; `split` has `nopct: true` to hide shares).
 - Figures are plain data, so generators build them from their random numbers. The content check renders every one and fails on NaN or undefined.
+- Figure text is SVG, so it can't use `<sup>`: use `sup(n)` in `content.js` for superscripts.
 - Widgets can reuse figures: `MT.fig({...})` returns markup.
 
 ## Ids are saved: don't break them

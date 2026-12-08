@@ -420,6 +420,17 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  compfreq:function(root){
+    var F=[[1,"yearly"],[2,"twice a year"],[4,"quarterly"],[12,"monthly"],[52,"weekly"],[365,"daily"],[0,"continuously"]];
+    root.innerHTML='<div class="trio" id="cft"></div><div id="cff"></div>'+slider("cfr","Stated rate:",1,30,1,12,"%")+slider("cfn","Compounding:",0,6,1,3)+'<p class="muted small" id="cfl"></p>';
+    bind(root,["cfr","cfn"],function(){
+      var r=val(root,"cfr")/100,k=val(root,"cfn"),fr=F[k];root.querySelector("#cfnv").textContent=fr[1];
+      function ear(n){return n?Math.pow(1+r/n,n)-1:Math.exp(r)-1}
+      root.querySelector("#cff").innerHTML='<p class="muted small" style="margin:6px 0 0">Extra earned over the stated '+U.fmt(r*100,0)+'%:</p>'+MT.fig({k:"bars",items:F.map(function(f,i){return[f[1],(ear(f[0])-r)*100,i===k?"fc2":"fc1"]}),u:"%",dp:3,lw:96,max:(ear(0)-r)*100||1});
+      root.querySelector("#cft").innerHTML='<span><b>'+U.fmt(r*100,0)+'%</b>stated</span><span><b>'+U.fmt(ear(fr[0])*100,3)+'%</b>effective</span><span><b>'+(fr[0]?fr[0]:"∞")+'</b>times a year</span>';
+      root.querySelector("#cfl").textContent=fr[0]?"Each period adds "+U.fmt(r*100/fr[0],4)+"% to the balance.":"The limit: e to the power "+r.toFixed(2)+", minus 1.";
+    });
+  },
   income:function(root){
     root.innerHTML='<div class="trio" id="ict"></div><div id="icf"></div>'+slider("icr","Revenue ($M):",200,2000,50,1000)+slider("icc","Cost of goods:",20,80,1,60,"% of sales")+slider("ice","Operating expenses ($M):",0,800,10,250)+'<p class="muted small">Interest $10M, tax 25%.</p>';
     bind(root,["icr","icc","ice"],function(){
