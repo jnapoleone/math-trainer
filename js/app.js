@@ -426,6 +426,14 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  fxret:function(root){
+    root.innerHTML='<div id="fxg"></div>'+slider("fxr","US stocks, in US$:",-20,30,1,8,"%")+slider("fxf","US$ vs. C$:",-15,15,1,-5,"%")+'<p class="muted small">Hedging cost: about 0.3% a year.</p>';
+    bind(root,["fxr","fxf"],function(){
+      var r=val(root,"fxr")/100,f=val(root,"fxf")/100,un=((1+r)*(1+f)-1)*100,he=r*100-0.3;
+      root.querySelector("#fxg").innerHTML=figN({k:"bars",items:[["Unhedged",r2w(un),un<0?"fbad":"fc1"],["Hedged",r2w(he),he<0?"fbad":"fc2"]],u:"%",dp:1,lw:84,max:Math.max(10,Math.abs(un),Math.abs(he)),note:"Your return in Canadian dollars. Unhedged = (1 + stock return) × (1 + US$ move) − 1."});
+    });
+    function r2w(x){return Math.round(x*10)/10}
+  },
   deduct:function(root){
     root.innerHTML='<div id="ddg"></div>'+slider("ddp","Chance of a claim each year:",0,50,1,10,"%")+'<p class="muted small">Option A: $500 deductible, $1,450 a year. Option B: $2,500 deductible, $1,100 a year.</p>';
     bind(root,["ddp"],function(){

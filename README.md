@@ -28,6 +28,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 24, Credit cards:** how card interest works · the minimum payment trap · cash advances and fees · rewards vs. interest · balance transfers and utilization
 **Unit 25, Rent vs. buy:** the costs you never get back · cash up front · the down payment's hidden cost · leverage and equity · comparing over time
 **Unit 26, Insurance:** how insurers price risk · deductibles · life insurance: how much? · disability insurance · what to insure, what to skip
+**Unit 27, Currency and exchange rates:** reading an exchange rate · spreads and conversion fees · currency and your returns · why exchange rates move · hedging and converting cheaply
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 
