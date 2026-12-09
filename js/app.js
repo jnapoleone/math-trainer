@@ -426,6 +426,22 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  respgrow:function(root){
+    root.innerHTML='<div id="rgg"></div>'+slider("rgc","Put in each year ($):",0,5000,100,2500,"")+slider("rgr","Return:",0,8,0.5,5,"%");
+    bind(root,["rgc","rgr"],function(){
+      var c=val(root,"rgc"),r=val(root,"rgr")/100,bal=0,gr=0;
+      for(var age=0;age<18;age++){var g=Math.min(0.2*c,500,7200-gr);gr+=g;bal=(bal+c+g)*(1+r)}
+      var put=c*18,grow=bal-put-gr;
+      root.querySelector("#rgg").innerHTML=figN({k:"bars",items:[["You put in",Math.round(put),"fc1"],["Grants",Math.round(gr),"fgood"],["Growth",Math.round(grow),"fc2"]],u:"$",lw:84,max:130000,note:"At age 18: "+U.money(Math.round(bal))+" in total. Grant: 20% up to $500 a year, $7,200 lifetime."});
+    });
+  },
+  rdspmatch:function(root){
+    root.innerHTML='<div id="rdg"></div>'+slider("rdc","Put in this year ($):",0,2500,50,1500,"");
+    bind(root,["rdc"],function(){
+      var c=val(root,"rdc"),lo=3*Math.min(c,500)+2*Math.min(Math.max(c-500,0),1000),hi=Math.min(c,1000);
+      root.querySelector("#rdg").innerHTML=figN({k:"bars",items:[["You put in",c,"fc1"],["Grant, lower income",lo,"fgood"],["Grant, higher income",hi,"fc2"]],u:"$",lw:140,max:3500,note:"Lower income: 300% on the first $500, then 200% on the next $1,000. Higher income: 100% on the first $1,000."});
+    });
+  },
   fxret:function(root){
     root.innerHTML='<div id="fxg"></div>'+slider("fxr","US stocks, in US$:",-20,30,1,8,"%")+slider("fxf","US$ vs. C$:",-15,15,1,-5,"%")+'<p class="muted small">Hedging cost: about 0.3% a year.</p>';
     bind(root,["fxr","fxf"],function(){

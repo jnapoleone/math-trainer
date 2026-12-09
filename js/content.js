@@ -3032,6 +3032,147 @@ var SKILLS={
       [["Hedging is illegal in Canada","It's legal and common; hedged ETFs are widely sold."],["Currency always moves in their favour","It goes both ways. Unhedged just accepts that risk to avoid the cost."]],
       "Hedging reduces short-term swings for a cost. Over long horizons, many investors accept the currency risk; some hedge part of it.");
   }
+]},
+
+"gov-resp":{name:"RESP grants",gens:[
+  function(){
+    var C=pick([800,1200,1800,2000,2500,3000,4000]),a=Math.min(r2(C*0.2),500);
+    var h=[[500,"The grant is 20% of what you put in, up to $500."]];
+    if(C>2500)h=[[r2(C*0.2),"The 20% match stops at the first $2,500 a year."]];
+    return{t:"num",q:"You put "+money(C)+" into your child's RESP this year. There's no unused grant room from earlier years. How much is the Canada Education Savings Grant (CESG)?",a:a,pre:"$",
+      hints:h.filter(function(x){return Math.abs(x[0]-a)>0.01}),why:"20% × "+money(Math.min(C,2500))+" = "+money(a)+(C>2500?". Only the first $2,500 a year is matched.":".")};
+  },
+  function(){
+    var N=pick([4,6,10,12,15,18]),a=Math.min(500*N,7200);
+    return{t:"num",q:"You put $2,500 a year into an RESP for "+N+" years. How much grant does your child get in total? (The lifetime maximum is $7,200.)",a:a,pre:"$",
+      hints:N*500>7200?[[N*500,"Check the lifetime maximum: $7,200 per child."]]:[[2500*N,"That's what you put in. The grant is $500 a year."]],
+      why:N+" × $500 = "+money(N*500)+(N*500>7200?", capped at $7,200.":".")};
+  },
+  function(){
+    var r=pick([4,5,6]),n=pick([10,14,17]),a=r2(500*Math.pow(1+r/100,n));
+    return{t:"num",q:"A single $500 grant goes into an RESP when your child is born. It grows "+r+"% a year for "+n+" years. What is it worth then?",a:a,pre:"$",tol:1,
+      fig:{k:"chain",nodes:["$500","?"],ops:["× "+r4(1+r/100)+"^"+n]},
+      hints:[[r2(500*(1+r/100*n)),"That's simple interest. Compound it: 500 × "+r4(1+r/100)+"^"+n+"."]],why:"500 × "+r4(1+r/100)+"^"+n+" ≈ "+money(a)+". Early grants have the longest to grow."};
+  },
+  function(){
+    var X=pick([1000,1500,2500]);
+    return choice("Your child has no unused grant room. You put in "+money(2500+X)+" this year instead of $2,500. How much extra grant does the extra "+money(X)+" earn?","$0",
+      [[money(X*0.2),"That would be 20% of it, but only the first $2,500 a year is matched."],["$500","The grant for this year is already $500 from the first $2,500."]],
+      "The match stops at $2,500 a year. The extra money still grows tax-sheltered, but earns no grant.");
+  }
+]},
+
+"gov-catch":{name:"RESP catch-up and withdrawals",gens:[
+  function(){
+    var U=pick([1000,1500,2000,3000,4000]),a=U/500;
+    return{t:"num",q:"Your child has "+money(U)+" of unused grant room from earlier years. Each year you put in $5,000 and get the maximum $1,000 grant: $500 for this year plus $500 of catch-up. How many years to use up the unused room?",a:a,
+      hints:[[U/1000,"Only $500 of each year's $1,000 is catch-up. The other $500 is this year's grant."]],why:money(U)+" ÷ $500 a year = "+a+" years."};
+  },
+  function(){
+    var U=pick([0,500,2000]),C=pick([2500,3500,5000,6000]),cap=500+Math.min(U,500),a=Math.min(r2(C*0.2),cap);
+    var h=[];if(r2(C*0.2)>a)h.push([r2(C*0.2),"The grant tops out at "+money(cap)+" this year."]);if(a>500)h.push([500,"You have unused room, so you can catch up: up to $1,000 in a year."]);
+    return{t:"num",q:"Your child has "+money(U)+" of unused grant room. You put "+money(C)+" into the RESP this year. How much is the grant? (Up to $1,000 a year when catching up.)",a:a,pre:"$",
+      hints:h,why:"20% × "+money(C)+" = "+money(r2(C*0.2))+", capped at "+money(cap)+(U===0?" because there's no unused room.":" (this year's $500 plus up to $500 catch-up).")+" Grant: "+money(a)+"."};
+  },
+  function(){
+    var P=pick([30000,36000,40000]),G=7200,E=pick([15000,20000,28000]),a=G+E;
+    return{t:"num",q:"An RESP holds "+money(P)+" of contributions, "+money(G)+" of grants and "+money(E)+" of growth. Your child withdraws it all for school. How much is taxed as the student's income?",a:a,pre:"$",
+      fig:{k:"split",parts:[["Contributions",P,"fc1"],["Grants",G,"fgood"],["Growth",E,"fc2"]],u:"$",total:"Total"},
+      hints:[[P+G+E,"Contributions come back tax-free: you already paid tax on that money."],[E,"The grants are taxed too, once they come out."]],
+      why:"Grants + growth = "+money(G)+" + "+money(E)+" = "+money(a)+". Students usually have little other income, so the tax is often small or zero."};
+  },
+  function(){
+    return choice("Your child decides not to go to college or university. What happens to the RESP grants?","They go back to the government",
+      [["You keep them, taxed as income","Grants must be repaid when they aren't used for school."],["They move into your RRSP","Only the growth can move to your RRSP (if you have room). Grants are repaid."]],
+      "You get your contributions back tax-free. Grants are repaid. Growth can go into your RRSP if you have room (up to $50,000), or come out taxed with an extra 20%. The plan can stay open for years in case they go later.");
+  }
+]},
+
+"gov-fhsa":{name:"FHSA",gens:[
+  function(){
+    var C=pick([3000,5000,8000]),t=pick([20,30,35,43]),a=r2(C*t/100);
+    return{t:"num",q:"You put "+money(C)+" into your FHSA. Your marginal tax rate is "+t+"%. About how big is your tax refund?",a:a,pre:"$",
+      hints:[[r2(C*(1-t/100)),"That's what's left. The refund is the tax you don't pay: "+money(C)+" × "+t+"%."]],why:money(C)+" × "+t+"% = "+money(a)+", the same as an RRSP deduction."};
+  },
+  function(){
+    var X=pick([0,2000,3000,5000,6000]),a=8000+(8000-X);
+    return{t:"num",q:"You opened an FHSA last year and put in "+money(X)+". What's the most you can put in this year? ($8,000 a year; up to $8,000 of unused room carries forward.)",a:a,pre:"$",
+      hints:[[8000,"Add last year's unused room: $8,000 − "+money(X)+"."],[16000,"Only the unused part of last year's room carries forward."]].filter(function(h){return h[0]!==a}),
+      why:"$8,000 + ("+money(8000)+" − "+money(X)+") = "+money(a)+"."};
+  },
+  function(){
+    var t=pick([20,30,40]),G=pick([1.2,1.3,1.4]),a=r2(8000*t/100*G);
+    return{t:"num",q:"You have $8,000 saved for a home. Put it in a TFSA and it grows ×"+G+". Put it in an FHSA instead, invest your "+t+"% tax refund alongside it, and everything grows ×"+G+". How much more do you have for the down payment with the FHSA? (Both come out tax-free.)",a:a,pre:"$",
+      hints:[[r2(8000*t/100),"That's the refund. It grows ×"+G+" too."]],why:"The refund is 8,000 × "+t+"% = "+money(8000*t/100)+". × "+G+" = "+money(a)+" more."};
+  },
+  function(){
+    var L=pick([4000,5000,8000]),a=40000/L;
+    return{t:"num",q:"You can afford "+money(L)+" a year in your FHSA. How many years to reach the $40,000 lifetime limit?",a:a,
+      hints:[[5,"That's at the $8,000 maximum. Use "+money(L)+"."]].filter(function(h){return h[0]!==a}),why:"$40,000 ÷ "+money(L)+" = "+a+" years."};
+  },
+  function(){
+    return choice("You never buy a home. What's the best thing to do with your FHSA money?","Move it into your RRSP, tax-free",
+      [["Withdraw it: it's tax-free","Only a withdrawal for a qualifying first home is tax-free. Other withdrawals are taxed as income."],["Nothing: it's lost","The money stays yours. It can move to your RRSP."]],
+      "An FHSA can transfer to your RRSP without tax and without using your RRSP room. So opening one costs you little even if you never buy.");
+  }
+]},
+
+"gov-rdsp":{name:"RDSP grants and bonds",gens:[
+  function(){
+    var C=pick([200,500,800,1000,1200,1500,2000]),a=3*Math.min(C,500)+2*Math.min(Math.max(C-500,0),1000);
+    return{t:"num",q:"Lower-income tier: the RDSP grant is 300% on the first $500 a year and 200% on the next $1,000. You put in "+money(C)+". How much is the grant?",a:a,pre:"$",
+      hints:[[3*C,"Only the first $500 gets 300%."],[2*C,"The first $500 gets 300%, not 200%."]].filter(function(h){return h[0]!==a}),
+      why:C<=500?"300% × "+money(C)+" = "+money(a):"300% × $500 + 200% × "+money(Math.min(C-500,1000))+" = $1,500 + "+money(a-1500)+" = "+money(a)+(C>1500?". Above $1,500 there's no more grant.":"")};
+  },
+  function(){
+    var C=pick([300,600,1000,1500,2500]),a=Math.min(C,1000);
+    return{t:"num",q:"Higher-income tier: the RDSP grant is 100% on the first $1,000 a year. You put in "+money(C)+". How much is the grant?",a:a,pre:"$",
+      hints:[[C,"The match stops at $1,000."]].filter(function(h){return h[0]!==a}),why:"100% × "+money(Math.min(C,1000))+" = "+money(a)};
+  },
+  function(){
+    var C=pick([1000,1500]),g=C===1000?2500:3500,a=r2(g/C*100);
+    return{t:"num",q:"Lower-income tier (300% on the first $500, 200% on the next $1,000). You put in "+money(C)+". What's the grant as a % of what you put in?",a:a,post:"%",tol:0.1,
+      hints:[[300,"Only the first $500 gets 300%."]],why:"Grant "+money(g)+" ÷ "+money(C)+" = "+fmt(a)+"%."};
+  },
+  function(){
+    var S=pick([25,30,35,40]),y=50-S,a=Math.min(3500*y,70000);
+    return{t:"num",q:"From age "+S+" you put $1,500 a year into an RDSP and get the full $3,500 grant every year. Grants are paid until the end of the year you turn 49, up to $70,000 in total. How much grant do you get in total?",a:a,pre:"$",
+      hints:[[3500*y,"Check the $70,000 lifetime limit."],[3500*(49-S),"Count both ends: ages "+S+" to 49 is "+y+" years."]].filter(function(h){return h[0]!==a}),
+      why:"Ages "+S+" to 49 is "+y+" years. "+y+" × $3,500 = "+money(3500*y)+(3500*y>70000?", capped at $70,000.":".")};
+  },
+  function(){
+    return choice("You take money out of an RDSP a few years after receiving grants. What can happen?","You may have to repay grants and bonds from the last 10 years",
+      [["Nothing: it's your money","Withdrawals can trigger repayment of recent grants and bonds."],["Everything is taxed at 50%","Grants, bonds and growth are taxed as the beneficiary's income, at their normal rate."]],
+      "The 10-year holdback: withdraw within 10 years of getting grants or bonds and you repay up to $3 of them for each $1 taken out. RDSPs work best left alone for a long time.");
+  }
+]},
+
+"gov-cmp":{name:"Choosing between plans",gens:[
+  function(){
+    var c=pick([
+      ["A parent of a newborn wants to save for the child's school after high school.","RESP","20% grant on the first $2,500 a year."],
+      ["A 27-year-old renter with a 40% tax rate plans to buy a first home in 5 years.","FHSA","A deduction now and a tax-free withdrawal for the home."],
+      ["An adult who qualifies for the Disability Tax Credit, with low family income, wants long-term savings.","RDSP","Grants of up to 300%, plus bonds of up to $1,000 a year."]]);
+    var all=["RESP","FHSA","RDSP","TFSA"];
+    return choice(c[0]+" Which account should their next dollar go to first?",c[1],
+      all.filter(function(x){return x!==c[1]}).map(function(x){return[x,x==="TFSA"?"A TFSA is flexible, but it has no grant or deduction.":"That one doesn't fit this person's goal."]}),
+      c[1]+": "+c[2]);
+  },
+  function(){
+    var c=pick([["RESP, putting in $2,500",1.2,"20% grant"],["lower-income RDSP, putting in $500",4,"300% grant"],["lower-income RDSP, putting in $1,500",r2(5000/1500),"$3,500 grant on $1,500"],["higher-income RDSP, putting in $1,000",2,"100% grant"]]);
+    return{t:"num",q:"Right after the grant, how many dollars is each $1 you put in worth? ("+c[0]+".) 2 decimals.",a:c[1],tol:0.01,
+      hints:[[r2(c[1]-1),"Include your own $1 too."]],why:"$1 plus the "+c[2]+": each $1 becomes $"+c[1].toFixed(2)+". No investment reliably does that."};
+  },
+  function(){
+    var two=pick([true,false]),a=two?200000:100000;
+    return{t:"num",q:(two?"A couple who are both":"A person who is")+" first-time buyers "+(two?"have each":"has")+" maxed out an FHSA ($40,000) and has enough in an RRSP to use the Home Buyers' Plan ($60,000 each). How much can go toward the home from these accounts?",a:a,pre:"$",
+      hints:two?[[100000,"That's one person. Each of them can use both accounts."]]:[[40000,"Add the RRSP Home Buyers' Plan too."]],why:(two?"2 × ":"")+"($40,000 + $60,000) = "+money(a)+"."};
+  },
+  function(){
+    return choice("Which home-buying withdrawal has to be paid back?","The RRSP Home Buyers' Plan",
+      [["The FHSA","An FHSA withdrawal for a first home is tax-free and never repaid."],["Both","Only the Home Buyers' Plan money goes back, over 15 years."]],
+      "Home Buyers' Plan withdrawals are repaid into your RRSP over 15 years (or taxed if you miss a year). The FHSA is a straight gift from the tax system.");
+  }
 ]}
 
 };
@@ -4446,6 +4587,59 @@ var UNITS=[
   {t:"read",html:"<p>Converting large amounts? In Canada, <b>Norbert's gambit</b> avoids most of the bank's markup: buy an ETF that trades in both currencies in C$, have your broker journal it to the US$ side, and sell it for US$. You pay two trading commissions and a small spread instead of about 2%.</p>",
     fig:{k:"bars",items:[["Bank at 2%",400,"fbad"],["Norbert's gambit",20,"fgood"]],u:"$",lw:110,note:"Converting C$20,000, with two $10 trades"}},
   {t:"num",q:"Converting C$30,000 at the bank costs about 2%. Norbert's gambit costs two $10 trades. Roughly how much does it save?",a:580,pre:"$",hints:[[600,"Subtract the two trades: $20."]],why:"$600 − $20 = $580"},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"gov",title:"RESP, FHSA and RDSP",blurb:"Canadian accounts where the government adds money: education grants, a first-home account, and disability savings.",lessons:[
+
+{id:"gov-1",title:"RESP: the 20% grant",skill:"gov-resp",steps:[
+  {t:"read",html:"<p>A <b>Registered Education Savings Plan</b> saves for a child's school after high school: university, college, trades. Growth is tax-sheltered, and the government adds the <b>Canada Education Savings Grant</b> (CESG):</p><p><span class='f'>grant = 20% of what you put in, on the first $2,500 a year</span></p><p>That's up to <b>$500 a year</b> and <b>$7,200</b> per child in total. Lower-income families can get more: an extra grant on the first $500, and the Canada Learning Bond (up to $2,000, with nothing put in).</p>",
+    fig:{k:"bars",items:[["You put in",2500],["Grant",500,"fgood"]],u:"$",lw:84,note:"An instant 20%, before any investment growth"},code:"const grant = Math.min(\n  0.2 * contribution, 500);"},
+  {t:"num",q:"You put $1,800 into an RESP this year. How much is the grant?",a:360,pre:"$",hints:[[500,"$500 is the maximum. 20% of $1,800 is less."]],why:"20% × $1,800 = $360"},
+  {t:"num",q:"You put in $4,000 instead. How much is the grant now? (No unused room from earlier years.)",a:500,pre:"$",hints:[[800,"Only the first $2,500 a year is matched."]],why:"20% × $2,500 = $500. The other $1,500 earns no grant."},
+  {t:"read",html:"<p>$7,200 ÷ $500 = 14.4, so $2,500 a year from birth collects the full grant by about age 15. Grants stop at the end of the year the child turns 17 (and there are extra conditions at 16 and 17). Contributions can total up to $50,000 per child.</p><p>Slide to see where the money at age 18 comes from:</p>",widget:"respgrow"},
+  {t:"gen",n:3}
+]},
+
+{id:"gov-2",title:"RESP: catching up and taking money out",skill:"gov-catch",steps:[
+  {t:"read",html:"<p>Grant room builds up from birth, <b>$500 a year</b>, even if you haven't opened an RESP. Started late? You can catch up, but only <b>$500 of extra grant a year</b>: the grant tops out at $1,000 a year, on $5,000 put in.</p>",
+    fig:{k:"bars",items:[["Put in $2,500",500,"fc1"],["Put in $5,000",1000,"fgood"],["Put in $7,000",1000,"fmuted"]],u:"$",lw:104,note:"Grant in one year, with unused room from earlier years"},code:"const cap = 500\n  + Math.min(unusedRoom, 500);\nconst grant = Math.min(\n  0.2 * contribution, cap);"},
+  {t:"num",q:"Your child has $2,000 of unused grant room. If you put in $5,000 a year, how many years until it's all used? (Each year: $500 for that year plus $500 catch-up.)",a:4,hints:[[2,"Only $500 of each year's $1,000 is catch-up."]],why:"$2,000 ÷ $500 a year = 4 years."},
+  {t:"read",html:"<p>When the student withdraws for school:</p><p>• <b>Contributions</b> come back <b>tax-free</b>: you already paid tax on that money.<br>• <b>Grants and growth</b> come out as Educational Assistance Payments, taxed as the <b>student's</b> income. Students usually earn little, so the tax is often small or zero.</p>",
+    fig:{k:"split",parts:[["Contributions",36000,"fc1"],["Grants",7200,"fgood"],["Growth",20000,"fc2"]],u:"$",total:"Total"}},
+  {t:"num",q:"From that RESP, how much is taxed as the student's income?",a:27200,pre:"$",hints:[[63200,"Contributions come back tax-free."],[20000,"The grants are taxed too, once they come out."]],why:"$7,200 + $20,000 = $27,200"},
+  {t:"read",html:"<p>If the child doesn't go to school after high school, you get your contributions back tax-free and the grants go back to the government. The growth can move into your RRSP if you have room (up to $50,000), or come out taxed with an extra 20%. A plan can stay open for many years, and a family plan can switch to a sibling.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"gov-3",title:"FHSA: deduct now, tax-free later",skill:"gov-fhsa",steps:[
+  {t:"read",html:"<p>The <b>First Home Savings Account</b> is for first-time buyers: you haven't lived in a home you (or your spouse) owned this year or in the previous four years.</p><p>• Put in up to <b>$8,000 a year</b>, <b>$40,000</b> in total.<br>• Contributions are <b>deducted</b> from your income, like an RRSP.<br>• Withdrawals for a qualifying first home are <b>tax-free</b>, like a TFSA.</p><p>It gets both tax breaks, which no other account does.</p>",
+    fig:{k:"chain",nodes:["$8,000 in","refund $2,400","tax-free out"],ops:["30% tax rate","for the home"]}},
+  {t:"num",q:"You put $8,000 into an FHSA. Your marginal tax rate is 35%. About how big is your tax refund?",a:2800,pre:"$",hints:[[5200,"That's what's left. The refund is 35% of $8,000."]],why:"$8,000 × 35% = $2,800"},
+  {t:"read",html:"<p>Room only starts building once you <b>open</b> the account. Unused room carries forward, but only up to $8,000, so the most in one year is $16,000. Open one early, even with $0 in it.</p><p>An FHSA can stay open for up to 15 years (or until age 71). If you never buy, it can move into your RRSP tax-free, without using any RRSP room.</p>",code:"const room = 8000\n  + Math.min(unusedRoom, 8000);"},
+  {t:"num",q:"You opened an FHSA last year and put in $3,000. What's the most you can put in this year?",a:13000,pre:"$",hints:[[8000,"Add last year's unused $5,000."],[16000,"Only the unused part of last year's room carries forward."]],why:"$8,000 + $5,000 = $13,000"},
+  {t:"gen",n:3}
+]},
+
+{id:"gov-4",title:"RDSP: grants up to 300%",skill:"gov-rdsp",steps:[
+  {t:"read",html:"<p>The <b>Registered Disability Savings Plan</b> is for people who qualify for the Disability Tax Credit. It can be opened before age 60. The government adds a <b>grant</b> based on family income:</p><p>• <b>Lower income</b> (family income up to about $115,000; the limit rises yearly): 300% on the first $500 a year, then 200% on the next $1,000. That's <b>$3,500</b> for $1,500 put in.<br>• <b>Higher income</b>: 100% on the first $1,000 a year.</p><p>Lower-income beneficiaries can also get a <b>bond</b> of up to $1,000 a year, with nothing put in. Lifetime limits: $70,000 of grants, $20,000 of bonds. Both are paid until the end of the year you turn 49.</p>",
+    fig:{k:"bars",items:[["You put in",1500],["Grant",3500,"fgood"]],u:"$",lw:84,note:"Lower-income tier"},
+    code:"function grant(c, lowerIncome) {\n  if (!lowerIncome)\n    return Math.min(c, 1000);\n  const next = Math.max(c - 500, 0);\n  return 3 * Math.min(c, 500)\n    + 2 * Math.min(next, 1000);\n}"},
+  {t:"num",q:"Lower-income tier. You put in $1,000. How much is the grant?",a:2500,pre:"$",hints:[[3000,"Only the first $500 gets 300%. The next $500 gets 200%."],[2000,"The first $500 gets 300%."]],why:"300% × $500 + 200% × $500 = $1,500 + $1,000 = $2,500"},
+  {t:"read",html:"<p>Compare the two tiers:</p>",widget:"rdspmatch"},
+  {t:"read",html:"<p>Two rules to know:</p><p>• <b>10-year holdback</b>: take money out within 10 years of getting grants or bonds and you repay up to $3 of them for each $1 withdrawn. RDSPs work best left alone for a long time.<br>• Contributions come out tax-free. Grants, bonds and growth are taxed as the beneficiary's income, usually at a low rate. RDSP payments don't reduce federal benefits, and most provinces exempt them too.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"gov-5",title:"Which plan first?",skill:"gov-cmp",steps:[
+  {t:"read",html:"<p>A government match is an instant, guaranteed return: no investment comes close. Once high-interest debt is gone (Unit 23), these usually come first when they fit your situation:</p><p>• <b>RDSP</b> if you qualify: up to 300%.<br>• <b>RESP</b> for a child: 20%.<br>• <b>FHSA</b> if you might buy a first home: deduction now, tax-free out.<br>Then RRSP and TFSA (Unit 10).</p>",
+    fig:{k:"bars",items:[["RDSP, first $500",400,"fgood"],["RESP",120,"fc1"],["No match",100,"fmuted"]],u:"$",lw:118,note:"What $100 put in is worth right after the grant"}},
+  {t:"num",q:"Right after the grant, what is $1 put into an RESP worth?",a:1.2,pre:"$",tol:0.005,hints:[[0.2,"Include your own $1."]],why:"$1 + 20% = $1.20"},
+  {t:"read",html:"<p>For a first home, each buyer can use <b>both</b>: up to $40,000 from an FHSA and $60,000 from an RRSP through the <b>Home Buyers' Plan</b>. The difference: Home Buyers' Plan money has to be paid back into the RRSP over 15 years. FHSA money never does.</p>",
+    fig:{k:"split",parts:[["FHSA (never repaid)",40000,"fgood"],["RRSP Home Buyers' Plan (repaid)",60000,"fc1"]],u:"$",total:"Per buyer"}},
+  {t:"num",q:"A couple are both first-time buyers with full FHSAs and enough in their RRSPs. How much can they use toward the home from these accounts?",a:200000,pre:"$",hints:[[100000,"That's one person. Each of them can use both."]],why:"2 × ($40,000 + $60,000) = $200,000"},
   {t:"gen",n:3}
 ]}
 
