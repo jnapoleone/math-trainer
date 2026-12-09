@@ -2812,6 +2812,116 @@ var SKILLS={
       [["Renting is always cheaper","Not always: it depends on prices, rents, rates and how long you stay."],["Rent never goes up","Rent usually rises with inflation; a fair comparison includes that."]],
       "Owning forces saving through principal payments. Renting only wins if the difference is invested, not spent.");
   }
+]},
+
+"ins-pool":{name:"How insurers price risk",gens:[
+  function(){
+    var p=pick([0.5,1,2,4]),L=pick([20000,50000,100000,300000]),ld=pick([20,25,30,40]),pure=L*p/100,a=r2(pure*(1+ld/100));
+    return{t:"num",q:"A loss of "+money(L)+" happens to "+p+"% of policyholders a year. The insurer adds "+ld+"% on top of the expected loss for costs and profit. What's the yearly premium?",a:a,pre:"$",
+      fig:{k:"chain",nodes:[money(L),money(pure),"?"],ops:["× "+p+"%","+ "+ld+"%"]},
+      hints:[[pure,"That's the expected loss. Add the "+ld+"% loading."],[r2(L*ld/100),"Start from the expected loss: "+p+"% of "+money(L)+"."]],why:money(L)+" × "+p+"% = "+money(pure)+"; × "+r2(1+ld/100)+" = "+money(a)};
+  },
+  function(){
+    var N=pick([1000,5000,10000]),p=pick([1,2,0.5]),L=pick([10000,40000,250000]),a=N*p/100*L;
+    return{t:"num",q:N.toLocaleString("en-US")+" homeowners each have a "+p+"% yearly chance of a "+money(L)+" loss. What's the insurer's expected total claims for the year?",a:a,pre:"$",
+      hints:[[r2(L*p/100),"That's per home. × "+fmt(N)+" homes."]],why:fmt(N)+" × "+p+"% × "+money(L)+" = "+money(a)+". Across many homes the total is predictable, even though each home's loss isn't (Unit 20)."};
+  },
+  function(){
+    var P=pick([2,5,10,40]),c=pick([55,60,65,70,80]),a=c;
+    return{t:"num",q:"An insurer collects $"+P+" million in premiums and pays out $"+r2(P*c/100)+" million in claims. What's its loss ratio (claims ÷ premiums)?",a:a,post:"%",
+      hints:[[100-c,"That's what it keeps. Claims ÷ premiums."]],why:"$"+r2(P*c/100)+"M ÷ $"+P+"M = "+c+"%. On average, buyers get back "+c+" cents per premium dollar."};
+  },
+  function(){
+    return choice("Why can an insurer take on risks that would ruin one person?","It pools many similar, independent risks, so the total is predictable",
+      [["It knows who will have a loss","It doesn't: it only knows roughly how many will."],["It never pays big claims","It pays them, funded by everyone's premiums."]],
+      "One home burning is a catastrophe. A few out of 10,000 burning each year is a predictable business cost.");
+  }
+]},
+
+"ins-ded":{name:"Deductibles",gens:[
+  function(){
+    var D=pick([500,1000,2500]),C=pick([3000,8000,15000,600]),a=Math.min(D,C);
+    return{t:"num",q:"Your policy has a "+money(D)+" deductible. You have a "+money(C)+" covered claim. How much do you pay yourself?",a:a,pre:"$",
+      fig:{k:"split",parts:C>D?[["You pay",D,"fc2"],["Insurer pays",C-D,"fc1"]]:[["Claim",C,"fc2"]],u:"$",nopct:true},
+      hints:C>D?[[C-D,"That's what the insurer pays. You pay the deductible."]]:[[0,"The deductible comes first: below "+money(D)+", it's all yours."]],why:C>D?"You pay the first "+money(D)+"; the insurer pays "+money(C-D)+".":"The claim is under the deductible, so you pay all "+money(C)+"."};
+  },
+  function(){
+    var D=pick([200,500]),C=pick([2000,5000,10000]),co=pick([10,20]),mx=pick([1500,3000]),a=Math.min(mx,D+(C-D)*co/100);
+    return{t:"num",q:"Travel or dental cover: "+money(D)+" deductible, then you pay "+co+"% of the rest, up to "+money(mx)+" out of pocket. A "+money(C)+" claim: what do you pay?",a:a,pre:"$",
+      hints:[[D,"Add your "+co+"% share of the remaining "+money(C-D)+"."],[r2(C*co/100),"The deductible comes first, then "+co+"% of what's left."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
+      why:money(D)+" + "+co+"% × "+money(C-D)+" = "+money(r2(D+(C-D)*co/100))+(D+(C-D)*co/100>mx?", capped at "+money(mx):"")+"."};
+  },
+  function(){
+    var lo=pick([500,1000]),hi=pick([2500,5000]),sav=pick([150,200,300,400]),a=r2((hi-lo)/sav);
+    return{t:"num",q:"Raising your deductible from "+money(lo)+" to "+money(hi)+" saves "+money(sav)+" a year in premiums. How many claim-free years pay for one claim's extra "+money(hi-lo)+"?",a:a,tol:0.05,
+      hints:[[r2(sav/(hi-lo)),"Flip it: extra cost ÷ yearly saving."]],why:money(hi-lo)+" ÷ "+money(sav)+" = "+fmt(a,1)+" years. If you claim less often than that, the higher deductible wins."};
+  },
+  function(){
+    var p=pick([5,10,20]),lo=500,hi=2500,pl=pick([1400,1500]),ph=pl-pick([200,300,400]),el=r2(pl+p/100*lo),eh=r2(ph+p/100*hi),best=eh<el?"The "+money(hi)+" deductible":"The "+money(lo)+" deductible";
+    return choice("Option A: "+money(lo)+" deductible, "+money(pl)+" a year. Option B: "+money(hi)+" deductible, "+money(ph)+" a year. You expect a claim "+p+"% of years. Which has the lower expected yearly cost?",best,
+      [[best.indexOf(money(hi))>=0?"The "+money(lo)+" deductible":"The "+money(hi)+" deductible","Expected cost = premium + chance × deductible: A "+money(el)+", B "+money(eh)+"."],["They're the same","A: "+money(el)+"; B: "+money(eh)+"."]],
+      "A: "+money(pl)+" + "+p+"% × "+money(lo)+" = "+money(el)+". B: "+money(ph)+" + "+p+"% × "+money(hi)+" = "+money(eh)+". With an emergency fund, a higher deductible usually wins.");
+  }
+]},
+
+"ins-life":{name:"Life insurance",gens:[
+  function(){
+    var I=pick([40000,50000,60000]),y=pick([10,15,20]),r=pick([3,4]),i=r/100,a=r2(I*(1-Math.pow(1+i,-y))/i);
+    return{t:"num",q:"Your family would need "+money(I)+" a year for "+y+" years. With money earning "+r+"%, what lump sum covers that today? (PV = C × (1 − (1 + r)⁻ⁿ) ÷ r)",a:a,pre:"$",tol:Math.max(5,a*0.002),
+      hints:[[I*y,"That ignores growth: the lump sum earns "+r+"% while it's paid out (Unit 9)."]],why:money(I)+" × (1 − "+r2(1+i)+sup("-"+y)+") ÷ "+i+" = "+money(a)};
+  },
+  function(){
+    var D=pick([300000,450000,600000]),E=pick([0,50000,100000]),N=pick([400000,600000,800000]),S=pick([50000,100000,150000]),G=pick([0,100000]),a=D+E+N-S-G;
+    return{t:"num",q:"Needs if you died: pay off the "+money(D)+" mortgage, "+money(E)+" for the kids' education, and "+money(N)+" to replace income. You have "+money(S)+" in savings"+(G?" and "+money(G)+" of group life cover at work":"")+". How much life insurance do you need?",a:a,pre:"$",
+      fig:{k:"wf",items:[["Mortgage",D],["Education",E],["Income",N],["Savings",-S]].concat(G?[["Work cover",-G]]:[]),u:"$",total:"Needed",ask:true},
+      hints:[[D+E+N,"Subtract what you already have: savings"+(G?" and work cover":"")+"."]],why:money(D+E+N)+" of needs − "+money(S+G)+" already covered = "+money(a)};
+  },
+  function(){
+    var c=pick([["Two young kids and a mortgage","Yes: term insurance until the kids are independent and the mortgage is paid"],["Single, no dependants, no debts","Probably not: nobody depends on your income"]]);
+    return choice(c[0]+". Do you need life insurance?",c[1],
+      [[c[1].indexOf("Yes")===0?"Probably not: nobody depends on your income":"Yes: term insurance until the kids are independent and the mortgage is paid","Life insurance replaces income for people who depend on it."],["Yes: permanent insurance as an investment","Permanent policies cost far more; most people's need is temporary, which term covers."]],
+      "Insure income other people rely on, for as long as they rely on it.");
+  }
+]},
+
+"ins-dis":{name:"Disability insurance",gens:[
+  function(){
+    var G=pick([60000,72000,84000,96000]),b=pick([60,65,70]),a=r2(G*b/100/12);
+    return{t:"num",q:"Your disability policy pays "+fmt(b)+"% of your "+money(G)+" gross salary. What's the monthly benefit?",a:a,pre:"$",tol:1,
+      hints:[[r2(G*b/100),"That's yearly. ÷ 12."]],why:money(G)+" × "+fmt(b)+"% ÷ 12 = "+money(a)+" a month"};
+  },
+  function(){
+    var w=pick([90,120]),E=pick([3000,3500,4000,4500]),a=E*w/30;
+    return{t:"num",q:"Your disability coverage starts paying after a "+w+"-day waiting period. Your expenses are "+money(E)+" a month. How much savings covers the wait?",a:a,pre:"$",
+      hints:[[E,"The wait is "+w/30+" months, not one."]],why:w+" days = "+w/30+" months × "+money(E)+" = "+money(a)+". A longer wait means a cheaper premium, if your emergency fund covers it."};
+  },
+  function(){
+    var B=pick([3000,3500,4000]),E=pick([4200,4500,5000]),a=E-B;
+    return{t:"num",q:"Disabled for a year, your policy pays "+money(B)+" a month but your expenses are "+money(E)+". How much short are you each month?",a:a,pre:"$",
+      hints:[[B,"Subtract the benefit from the expenses."]],why:money(E)+" − "+money(B)+" = "+money(a)+" a month to cut or cover from savings."};
+  },
+  function(){
+    return choice("For most working adults, which is more likely before age 65?","A disability that stops you working for months or more",
+      [["Dying","For working-age adults, a long disability is generally the more likely of the two."],["They're equally likely","Disability is generally more likely."]],
+      "Your ability to earn is often your biggest asset. Many people insure their car and home but not their income.");
+  }
+]},
+
+"ins-skip":{name:"What to insure",gens:[
+  function(){
+    var L=[["Liability if someone is hurt at your home","Insure","A lawsuit could cost far more than you could ever pay."],["Your phone's screen ($200 repair)","Self-insure","A loss you can absorb: the premium is mostly the insurer's margin."],["Your home burning down","Insure","Ruinous and rare: exactly what insurance is for."],["A $60 extended warranty on a $150 kettle","Self-insure","Small, affordable loss with a big markup."],["Your income if you can't work","Insure","Losing years of income would be ruinous."],["Flight cancellation on a $300 trip","Self-insure","You could absorb losing $300."]],c=pick(L);
+    return choice(c[0]+": insure it or self-insure (pay it yourself if it happens)?",c[1],[[c[1]==="Insure"?"Self-insure":"Insure",c[2]]],c[2]);
+  },
+  function(){
+    var X=pick([200,300,400,500]),r=pick([4,5]),N=pick([10,20]),a=r2(X*(Math.pow(1+r/100,N)-1)/(r/100));
+    return{t:"num",q:"You skip "+money(X)+" a year of small policies and warranties and invest it at "+r+"% instead. What's that worth after "+N+" years? (FV = x × ((1 + r)ⁿ − 1) ÷ r)",a:a,pre:"$",tol:Math.max(2,a*0.002),
+      hints:[[X*N,"That's just the deposits. Add the growth (Unit 5)."]],why:"Future value of "+N+" yearly deposits ≈ "+money(a)+". Minus the occasional small loss you pay yourself."};
+  },
+  function(){
+    var P=pick([30,40,50]),c=pick([20,25,40]),a=r2(c/P*100);
+    return{t:"num",q:"Gadget insurance costs $"+P+" and pays back an average of $"+c+" per customer. What share of the premium comes back as claims?",a:a,post:"%",
+      hints:[[r2(100-a),"That's the insurer's share. Claims ÷ premium."]],why:"$"+c+" ÷ $"+P+" = "+fmt(a)+"%. The rest is the insurer's costs and profit."};
+  }
 ]}
 
 };
@@ -4136,6 +4246,51 @@ var UNITS=[
   {t:"read",html:"<p>A fair comparison runs both lives side by side:</p><p>• <b>Buyer</b>: pays the mortgage, tax and upkeep; owns the home's equity.<br>• <b>Renter</b>: invests the down payment and closing costs, plus each month's difference if renting is cheaper.</p><p>Then compare net worth after the years you'd stay. Try it:</p>",widget:"rentbuy"},
   {t:"read",html:"<p>What tips it:</p><p>• <b>How long you stay</b>: buying and selling costs need time to recover.<br>• <b>Price-to-rent ratio</b>: price ÷ a year's rent. High ratios favour renting.<br>• <b>Growth rates</b>: home prices vs. investments.<br>• <b>Discipline</b>: the renter has to actually invest the difference.</p><p>And some things aren't money: stability and control vs. flexibility.</p>"},
   {t:"num",q:"A $720,000 condo; a similar one rents for $2,400 a month. What's the price-to-rent ratio?",a:25,tol:0.05,hints:[[300,"Use a year's rent: $28,800."]],why:"$720,000 ÷ $28,800 = 25: on the high side, so renting deserves a serious look."},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"ins",title:"Insurance",blurb:"How insurers price risk, deductibles, how much life insurance, disability cover, and what's worth insuring.",lessons:[
+
+{id:"ins-1",title:"How insurers price risk",skill:"ins-pool",steps:[
+  {t:"read",html:"<p>An insurer can't know <b>who</b> will have a loss, but across thousands of similar customers it knows roughly <b>how many</b> (the law of large numbers, Unit 20).</p><p><span class='f'>premium = expected loss × (1 + loading)</span></p><p>The <b>loading</b> covers staff, sales commissions, reinsurance and profit.</p><p class='ex'>1% chance of a $50,000 loss: expected loss $500. With a 30% loading: $650 a year.</p>",
+    fig:{k:"chain",nodes:["$50,000","$500","$650"],ops:["× 1%","+ 30%"]},code:"const premium =\n  chance * loss * (1 + loading);"},
+  {t:"num",q:"A 2% chance of a $30,000 loss, with a 25% loading. What's the premium?",a:750,pre:"$",hints:[[600,"That's the expected loss. Add the 25% loading."],[7500,"Start from the expected loss: 2% of $30,000 = $600."]],why:"$30,000 × 2% = $600; × 1.25 = $750."},
+  {t:"read",html:"<p>The <b>loss ratio</b> (claims ÷ premiums) tells you what comes back to customers on average. Big pooled risks like home insurance often pay back most of each premium dollar. Small add-ons like gadget cover and extended warranties often pay back far less.</p>",
+    fig:{k:"bars",items:[["Home insurance",65],["Gadget cover",30,"fbad"]],u:"%",lw:110,note:"Illustrative: share of premiums paid back as claims"}},
+  {t:"gen",n:3}
+]},
+
+{id:"ins-2",title:"Deductibles",skill:"ins-ded",steps:[
+  {t:"read",html:"<p>The <b>deductible</b> is the part of each claim you pay yourself. A higher deductible means a lower premium, because you're taking the small losses back.</p><p class='ex'>$1,000 deductible, $6,000 claim: you pay $1,000, the insurer pays $5,000.</p>",
+    fig:{k:"split",parts:[["You pay",1000,"fc2"],["Insurer pays",5000,"fc1"]],u:"$",nopct:true,total:"A $6,000 claim"}},
+  {t:"read",html:"<p>Which deductible should you choose? Compare the <b>expected</b> yearly cost:</p><p><span class='f'>premium + chance of a claim × deductible</span></p>",widget:"deduct"},
+  {t:"num",q:"Raising your deductible from $500 to $2,500 saves $350 a year. How many claim-free years pay for one claim's extra $2,000?",a:5.71,tol:0.05,hints:[[0.18,"Flip it: $2,000 ÷ $350."]],why:"$2,000 ÷ $350 ≈ 5.7 years. Most people claim less often than that, so with an emergency fund to cover it, the higher deductible usually wins."},
+  {t:"gen",n:3}
+]},
+
+{id:"ins-3",title:"Life insurance: how much?",skill:"ins-life",steps:[
+  {t:"read",html:"<p>Life insurance replaces your income for the people who depend on it. A simple <b>needs</b> estimate:</p><p><span class='f'>debts + future costs + income to replace − what you already have</span></p><p>Income to replace is a lump sum that pays out yearly while it earns interest: the present value of an annuity (Unit 9).</p>",
+    fig:{k:"wf",items:[["Debts and education",480000],["Income",500000],["Savings",-120000]],u:"$",total:"Needed"}},
+  {t:"num",q:"Your family would need $40,000 a year for 15 years. Money earns 3%. What lump sum covers that? (PV = C × (1 − 1.03⁻¹⁵) ÷ 0.03)",a:477517.4,pre:"$",tol:500,hints:[[600000,"That ignores the interest the lump sum earns while it's paid out."]],why:"$40,000 × (1 − 1.03⁻¹⁵) ÷ 0.03 ≈ $477,517"},
+  {t:"read",html:"<p>Two main kinds:</p><p>• <b>Term</b>: covers a set period (say 20 years) for a low premium. Pays only if you die in that time.<br>• <b>Permanent</b> (whole or universal life): covers your whole life and builds cash value, but costs many times more.</p><p>Most families' need is temporary: until the mortgage is paid and the kids are independent. That's what term is for.</p>"},
+  {t:"choice",q:"Who most needs life insurance?",opts:["A parent whose income supports young kids","A single person with no dependants","A retiree whose pension covers their partner"],a:0,fb:{1:"Nobody relies on their income.",2:"The pension already replaces the income."},why:"Insure income that other people rely on, for as long as they rely on it."},
+  {t:"gen",n:3}
+]},
+
+{id:"ins-4",title:"Disability insurance",skill:"ins-dis",steps:[
+  {t:"read",html:"<p>Your ability to earn may be your biggest asset: $70,000 a year for 30 years is over $2 million. For working-age adults, a long disability is generally more likely than death, yet it's often the risk people insure least.</p><p>Policies typically pay about <b>60–70%</b> of your income after a <b>waiting period</b> (often 90 or 120 days). Your emergency fund bridges the wait.</p>",
+    fig:{k:"chain",nodes:["$72,000 salary","$3,600 a month"],ops:["× 60% ÷ 12"]}},
+  {t:"num",q:"A 120-day waiting period and $4,000 a month of expenses. How much savings covers the wait?",a:16000,pre:"$",hints:[[4000,"120 days is 4 months."]],why:"4 months × $4,000 = $16,000. A longer wait lowers the premium, if your savings can cover it."},
+  {t:"read",html:"<p>Tax matters (Unit 10): in Canada, if <b>you</b> pay the premiums with after-tax money, the benefits are generally tax-free. If your <b>employer</b> pays them, as in many group plans, the benefits are usually taxable. A 60% taxable benefit can leave well under 60% of your take-home pay.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"ins-5",title:"What to insure, what to skip",skill:"ins-skip",steps:[
+  {t:"read",html:"<p>The rule from Unit 7, made practical:</p><p>• <b>Insure</b> losses that would be ruinous: your home, liability lawsuits, your income, your family's needs if you die.<br>• <b>Self-insure</b> losses you can absorb: gadget repairs, small warranties, minor damage. Your emergency fund is your insurance.</p><p>Over a lifetime, skipping small policies usually comes out well ahead.</p>",
+    fig:{k:"table",title:"Insure or self-insure?",rows:[["Your home","Insure"],["Liability lawsuits","Insure"],["Your income","Insure"],["Gadgets and small repairs","Self-insure","sub"],["Extended warranties","Self-insure","sub"]]}},
+  {t:"choice",q:"You rent an apartment. Which tenant insurance coverage matters most?",opts:["Liability, if someone is hurt or you damage the building","Coverage for your $300 bike","Coverage for lost keys"],a:0,fb:{1:"A $300 loss is one you could absorb.",2:"Small and affordable: self-insure it."},why:"A liability claim could be hundreds of thousands of dollars. That's the ruinous risk tenant insurance really protects against."},
   {t:"gen",n:3}
 ]}
 

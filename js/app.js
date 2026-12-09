@@ -419,11 +419,20 @@ function settings(){
 function slider(id,label,min,max,stepv,val,unit){
   return '<label class="sl"><span class="sll">'+label+' <b id="'+id+'v"></b>'+(unit||"")+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+stepv+'" value="'+val+'"></label>';
 }
+/* a figure plus its note: MT.fig alone drops `note` (figBlock adds it for lesson steps) */
+function figN(f){return MT.fig(f)+(f.note?'<p class="muted small">'+f.note+'</p>':"")}
 function bind(root,ids,draw){ids.forEach(function(id){root.querySelector("#"+id).addEventListener("input",draw)});draw()}
 function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector("#"+id+"v").textContent=U.fmt(v,1);return v}
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  deduct:function(root){
+    root.innerHTML='<div id="ddg"></div>'+slider("ddp","Chance of a claim each year:",0,50,1,10,"%")+'<p class="muted small">Option A: $500 deductible, $1,450 a year. Option B: $2,500 deductible, $1,100 a year.</p>';
+    bind(root,["ddp"],function(){
+      var p=val(root,"ddp")/100,a=1450+p*500,b=1100+p*2500;
+      root.querySelector("#ddg").innerHTML=figN({k:"bars",items:[["A: $500",Math.round(a),a<=b?"fgood":"fc1"],["B: $2,500",Math.round(b),b<a?"fgood":"fc1"]],u:"$",dp:0,lw:80,max:2400,note:"Expected yearly cost (premium + chance × deductible). Break-even: a claim in 17.5% of years. Worst year: A $1,950, B $3,600."});
+    });
+  },
   rentbuy:function(root){
     root.innerHTML='<div class="trio" id="rbt"></div><div id="rbg"></div>'+slider("rbp","Home price ($k):",300,1500,25,700)+slider("rbr","Rent for a similar home ($):",1000,5000,50,2900)+slider("rbg2","Home price growth:",0,6,0.5,3,"%")+slider("rbi","Investment return:",2,10,0.5,6,"%")+slider("rby","Years you stay:",1,30,1,10)
       +'<p class="muted small">20% down, 4.5% mortgage over 25 years, 1.5% closing costs, 5% to sell, 2% a year tax and upkeep, rent rising 2.5% a year. Whoever pays less each month invests the difference.</p>';
@@ -474,7 +483,7 @@ var WIDGETS={
       return[m,int]}
     bind(root,["avx"],function(){
       var X=val(root,"avx"),a=sim(X,[0,2,1]),s=sim(X,[2,0,1]);
-      root.querySelector("#avg").innerHTML=MT.fig({k:"bars",items:[["Avalanche",Math.round(a[1]),"fgood"],["Snowball",Math.round(s[1]),"fc2"]],u:"$",dp:0,lw:84,note:"Total interest. Debt-free in "+a[0]+" months (avalanche) vs "+s[0]+" (snowball)."});
+      root.querySelector("#avg").innerHTML=figN({k:"bars",items:[["Avalanche",Math.round(a[1]),"fgood"],["Snowball",Math.round(s[1]),"fc2"]],u:"$",dp:0,lw:84,note:"Total interest. Debt-free in "+a[0]+" months (avalanche) vs "+s[0]+" (snowball)."});
     });
   },
   rrmix:function(root){
