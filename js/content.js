@@ -2699,6 +2699,119 @@ var SKILLS={
       fig:{k:"split",parts:[["Used",B,"fc2"],["Available",L-B,"fmuted"]],u:"$",nopct:true},
       hints:[[r2(L/B*100),"Flip it: balance ÷ limit."]],why:money(B)+" ÷ "+money(L)+" = "+u+"%"+(u>30?". Above about 30% can weigh on a credit score.":". Lower is generally better for a credit score.")};
   }
+]},
+
+"rb-unrec":{name:"Unrecoverable costs",gens:[
+  function(){
+    var P=pick([400000,500000,600000,750000,900000]),t=pick([0.7,1]),m=1,c=3,a=r2(P*(t+m+c)/100);
+    return{t:"num",q:"A "+money(P)+" home: property tax "+t+"%, maintenance "+m+"%, and a "+c+"% cost of capital (what your money could earn, plus mortgage interest). What are the yearly unrecoverable costs?",a:a,pre:"$",
+      fig:{k:"split",parts:[["Property tax",t,"fc2"],["Maintenance",m,"fbad"],["Cost of capital",c,"fc1"]],u:"%",nopct:true,total:"Of the home's value"},
+      hints:[[r2(P*c/100),"Add tax and maintenance too: "+r2(t+m+c)+"% in all."]],why:r2(t+m+c)+"% × "+money(P)+" = "+money(a)+" a year, money you don't get back, like rent."};
+  },
+  function(){
+    var P=pick([480000,600000,720000,840000,960000]),a=r2(P*0.05/12);
+    return{t:"num",q:"Using the 5% rule, renting a "+money(P)+" home is competitive if the rent is below what per month?",a:a,pre:"$",
+      fig:{k:"chain",nodes:[money(P),"?"],ops:["× 5% ÷ 12"]},
+      hints:[[r2(P*0.05),"That's per year. ÷ 12."]],why:money(P)+" × 5% ÷ 12 = "+money(a)+" a month"};
+  },
+  function(){
+    var P=pick([500000,600000,800000]),R=pick([2000,2400,2800,3200,3600]),u=P*0.05/12,cheaper=R<u?"Renting":"Owning";
+    return choice("A "+money(P)+" home rents for "+money(R)+" a month. By the 5% rule, which looks cheaper in unrecoverable costs?",cheaper,
+      [[cheaper==="Renting"?"Owning":"Renting","5% of "+money(P)+" ÷ 12 = "+money(u)+". Compare with "+money(R)+"."],["They're exactly equal","5% rule: "+money(u)+" a month vs. "+money(R)+" rent."]],
+      "Owning's unrecoverable cost ≈ "+money(u)+" a month vs. "+money(R)+" rent. A rough first check, not the whole answer.");
+  },
+  function(){
+    return choice("Which part of a mortgage payment is <b>not</b> an unrecoverable cost?","The principal: it becomes your equity",
+      [["The interest","Interest goes to the lender: it's gone, like rent."],["Property tax","Tax isn't part of the mortgage and you never get it back."]],
+      "Principal is like forced saving. Interest, tax, maintenance and the return your down payment could have earned are the real costs of owning.");
+  }
+]},
+
+"rb-upfront":{name:"Upfront costs",gens:[
+  function(){
+    var P=pick([350000,450000,500000,650000,800000]),d=pick([5,10,20]),a=r2(P*d/100);
+    return{t:"num",q:"You buy a "+money(P)+" home with "+d+"% down. How big is the down payment?",a:a,pre:"$",
+      hints:[[r2(P*(100-d)/100),"That's the mortgage. The down payment is "+d+"%."]],why:d+"% × "+money(P)+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[5,4],[10,3.1],[15,2.8]]),P=pick([400000,500000,600000]),L=P*(1-c[0]/100),a=r2(L*c[1]/100);
+    return{t:"num",q:"You put "+c[0]+"% down on a "+money(P)+" home, so you need mortgage default insurance. The premium is "+c[1]+"% of the mortgage. How much is it?",a:a,pre:"$",
+      hints:[[r2(P*c[1]/100),"The premium is on the <b>mortgage</b>, "+money(L)+", not the price."]],why:c[1]+"% × "+money(L)+" = "+money(a)+", usually added to the mortgage, so you pay interest on it too."};
+  },
+  function(){
+    var P=pick([500000,600000,700000]),d=pick([10,20]),c=pick([1.5,2,3]),a=r2(P*(d+c)/100);
+    return{t:"num",q:"A "+money(P)+" home: "+d+"% down, plus closing costs (land transfer tax, legal fees, inspection) of about "+c+"% of the price. How much cash do you need at closing?",a:a,pre:"$",
+      fig:{k:"split",parts:[["Down payment",r2(P*d/100),"fc1"],["Closing costs",r2(P*c/100),"fbad"]],u:"$",nopct:true},
+      hints:[[r2(P*d/100),"Add the closing costs: "+c+"% of "+money(P)+"."]],why:money(P*d/100)+" + "+money(r2(P*c/100))+" = "+money(a)+". Closing costs are gone for good; the down payment becomes equity."};
+  },
+  function(){
+    return choice("Which upfront cost do you get back as equity?","The down payment",
+      [["Land transfer tax","That's a tax: gone for good."],["Legal fees","Fees are spent, not saved."]],
+      "Down payment = equity (it goes up or down with the home). Taxes, fees and insurance premiums are sunk costs.");
+  }
+]},
+
+"rb-opp":{name:"Opportunity cost",gens:[
+  function(){
+    var D=pick([60000,100000,120000,150000]),r=pick([4,5,6,7]),a=r2(D*r/100);
+    return{t:"num",q:"Your "+money(D)+" down payment could have been invested at "+r+"% a year instead. What return do you give up in the first year?",a:a,pre:"$",
+      hints:[[D,"Take "+r+"% of "+money(D)+"."]],why:r+"% × "+money(D)+" = "+money(a)+" a year: a real cost of owning, even though no bill shows it."};
+  },
+  function(){
+    var D=pick([50000,80000,100000,150000]),r=pick([5,6,7]),N=pick([5,10,20]),a=r2(D*Math.pow(1+r/100,N));
+    return{t:"num",q:"A renter invests the "+money(D)+" they'd have used as a down payment, earning "+r+"% a year. What's it worth after "+N+" years?",a:a,pre:"$",tol:Math.max(1,a*0.001),
+      hints:[[r2(D*(1+r*N/100)),"Compound it (Unit 2): × "+r2(1+r/100)+sup(N)+"."]],why:money(D)+" × "+r2(1+r/100)+sup(N)+" = "+money(a)};
+  },
+  function(){
+    var c=pick([[3],[6]]),r=c[0]===3?pick([5,6,7]):pick([4,5]);
+    return choice("Homes are expected to grow about "+c[0]+"% a year; stocks about "+r+"%. All else equal, which does that favour?",c[0]<r?"Renting and investing the difference":"Buying",
+      [[c[0]<r?"Buying":"Renting and investing the difference","Compare where your money grows faster."],["It makes no difference","Growth rates are one of the biggest factors."]],
+      "Your money sits in the home or in investments. Whichever grows faster, after costs, pulls ahead. But the gap is uncertain, and discipline matters: renters must actually invest.");
+  }
+]},
+
+"rb-lev":{name:"Leverage and equity",gens:[
+  function(){
+    var d=pick([5,10,20,25]),g=pick([-10,-5,5,10]),a=r2(g*100/d);
+    return{t:"num",q:"You put "+d+"% down. The home's price changes "+signed(g)+". By what % does your equity change? (Ignore costs and mortgage paydown.)",a:a,post:"%",
+      fig:{k:"chain",nodes:[d+"% equity","?"],ops:["price "+signed(g)]},
+      hints:[[g,"Your equity is only "+d+"% of the price, so a price move is "+(100/d)+"× as big for you."]],why:signed(g)+" of the price ÷ "+d+"% equity = "+signed(a)+". Leverage cuts both ways."};
+  },
+  function(){
+    var P=pick([500000,600000,800000]),L=r2(P*pick([0.6,0.7,0.8])),s=pick([4,5]),a=r2(P*(1-s/100)-L);
+    return{t:"num",q:"You sell your "+money(P)+" home. Agent and legal fees are about "+s+"%, and you still owe "+money(L)+" on the mortgage. What do you walk away with?",a:a,pre:"$",
+      fig:{k:"wf",items:[["Sale price",P],["Fees",-r2(P*s/100)],["Mortgage",-L]],u:"$",total:"You keep",ask:true},
+      hints:[[r2(P-L),"Subtract the "+s+"% selling costs: "+money(r2(P*s/100))+"."]],why:money(P)+" − "+money(r2(P*s/100))+" − "+money(L)+" = "+money(a)};
+  },
+  function(){
+    var N=pick([2,3,5]);
+    return choice("You buy, then have to sell after "+N+" years. Why does that often lose to renting?","Buying and selling costs (often 5–8% together) haven't been earned back yet",
+      [["Mortgages can't be paid off early","You can sell any time; the costs are the problem."],["Homes always fall in the first years","Prices can go either way. The costs are certain."]],
+      "Upfront and selling costs are fixed hits. Owning usually needs several years to make them back.");
+  }
+]},
+
+"rb-compare":{name:"Comparing over time",gens:[
+  function(){
+    var M=pick([2400,2800,3200]),P=pick([600000,720000]),t=1,m=1,a=r2(M+P*(t+m)/100/12);
+    return{t:"num",q:"Owning: a "+money(M)+" monthly mortgage payment, plus property tax "+t+"% and maintenance "+m+"% a year on a "+money(P)+" home. What's the monthly cost of owning, in cash?",a:a,pre:"$",
+      hints:[[M,"Add tax and maintenance: 2% of "+money(P)+" ÷ 12."],[r2(M+P*0.02),"Tax and maintenance are yearly: ÷ 12."]],why:money(M)+" + "+money(r2(P*0.02/12))+" = "+money(a)};
+  },
+  function(){
+    var x=pick([300,500,800,1000]),r=pick([5,6,7]),N=pick([10,20]),i=r/1200,n=N*12,a=r2(x*(Math.pow(1+i,n)-1)/i);
+    return{t:"num",q:"Renting costs "+money(x)+" a month less than owning. A renter invests that "+money(x)+" monthly at "+r+"% a year for "+N+" years. What's it worth? (FV = x × ((1 + i)ⁿ − 1) ÷ i, i = "+r+"% ÷ 12)",a:a,pre:"$",tol:Math.max(5,a*0.002),
+      hints:[[x*n,"That's just the deposits. Growth adds a lot over "+N+" years."]],why:"Future value of "+n+" monthly deposits (Unit 5) ≈ "+money(a)+"."};
+  },
+  function(){
+    var P=pick([600000,750000,900000,1200000]),R=pick([2000,2500,3000]),a=r2(P/(R*12));
+    return{t:"num",q:"A home costs "+money(P)+" and a similar one rents for "+money(R)+" a month. What's the price-to-rent ratio (price ÷ a year's rent)?",a:a,tol:0.05,
+      hints:[[r2(P/R),"Use a year's rent: "+money(R*12)+"."]],why:money(P)+" ÷ "+money(R*12)+" = "+fmt(a,1)+(a>20?". High ratios (above about 20) tend to favour renting.":". Lower ratios tend to favour buying.")};
+  },
+  function(){
+    return choice("What makes renting win in a rent vs. buy comparison?","The renter actually invests the money saved, every month",
+      [["Renting is always cheaper","Not always: it depends on prices, rents, rates and how long you stay."],["Rent never goes up","Rent usually rises with inflation; a fair comparison includes that."]],
+      "Owning forces saving through principal payments. Renting only wins if the difference is invested, not spent.");
+  }
 ]}
 
 };
@@ -3980,6 +4093,49 @@ var UNITS=[
   {t:"read",html:"<p><b>Credit utilization</b> is your balance ÷ your limit. Lenders and credit scores look at it: keeping it low (a common guideline is under 30%) helps your score.</p><p class='ex'>$1,500 balance on a $5,000 limit = 30%</p>",
     fig:{k:"split",parts:[["Used",1500,"fc2"],["Available",3500,"fmuted"]],u:"$"}},
   {t:"choice",q:"You pay your card in full every month. Should you close your oldest card that has no annual fee?",opts:["Usually not: it lowers your total limit and can raise your utilization","Yes: fewer cards always means a better score","It makes no difference"],a:0,fb:{1:"Closing it shrinks your available credit, so the same spending is a bigger % of your limit.",2:"Your total limit, and so your utilization, changes."},why:"A free card you don't misuse keeps your total limit up and your history long. Close cards with fees you don't earn back."},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"rb",title:"Rent vs. buy",blurb:"The costs you never get back, cash up front, the opportunity cost of a down payment, leverage, and comparing renting with buying over time.",lessons:[
+
+{id:"rb-1",title:"The costs you never get back",skill:"rb-unrec",steps:[
+  {t:"read",html:"<p>Rent is gone every month. But owning has costs you never get back too:</p><p>• <b>Property tax</b>: about 1% of the home's value a year.<br>• <b>Maintenance</b>: about 1% a year (roofs, furnaces, appliances).<br>• <b>Cost of capital</b>: mortgage interest plus what your down payment could have earned. Roughly 3%.</p><p>That's the <b>5% rule</b>: owning costs about 5% of the price a year in money you don't get back.</p>",
+    fig:{k:"split",parts:[["Property tax",1,"fc2"],["Maintenance",1,"fbad"],["Cost of capital",3,"fc1"]],u:"%",nopct:true,total:"A year, of the home's value"}},
+  {t:"num",q:"By the 5% rule, what does owning a $700,000 home cost a month in unrecoverable costs?",a:2916.67,pre:"$",tol:1,hints:[[35000,"That's per year. ÷ 12."],[3500,"5% of $700,000 is $35,000 a year, so ÷ 12."]],why:"$700,000 × 5% = $35,000 a year ≈ $2,917 a month. If a similar home rents for less, renting is competitive."},
+  {t:"choice",q:"Which part of a mortgage payment is <b>not</b> a cost you lose?",opts:["The principal","The interest","Neither: it's all lost"],a:0,fb:{1:"Interest goes to the lender for good, like rent.",2:"Principal reduces what you owe: it becomes your equity."},why:"Principal is forced saving. That's why comparing rent with the whole mortgage payment is misleading: compare rent with the unrecoverable costs."},
+  {t:"gen",n:3}
+]},
+
+{id:"rb-2",title:"Cash up front",skill:"rb-upfront",steps:[
+  {t:"read",html:"<p>Buying needs a lot of cash on day one:</p><p>• <b>Down payment</b>: in Canada at least 5% on the first $500,000 and 10% on the rest (higher minimums on very expensive homes). Under 20% down, you also pay for <b>mortgage default insurance</b>, a premium of a few % of the mortgage.<br>• <b>Closing costs</b>: land transfer tax, legal fees, inspection: often 1.5% to 4%.</p><p class='muted'>Rules and premiums change: check CMHC and your province for current numbers.</p>",
+    fig:{k:"split",parts:[["Down payment (20%)",120000,"fc1"],["Closing costs (2%)",12000,"fbad"]],u:"$",nopct:true,total:"Cash needed, $600,000 home"}},
+  {t:"num",q:"A $500,000 home with 10% down. The insurance premium is 3.1% of the mortgage. How much is it?",a:13950,pre:"$",hints:[[15500,"The premium is on the mortgage, $450,000, not the price."],[1550,"3.1% of $450,000: 450,000 × 0.031."]],why:"$450,000 × 3.1% = $13,950, usually added to the mortgage."},
+  {t:"gen",n:3}
+]},
+
+{id:"rb-3",title:"The down payment's hidden cost",skill:"rb-opp",steps:[
+  {t:"read",html:"<p>Money in your home can't be invested elsewhere. That lost return is the <b>opportunity cost</b>: a real cost, even though no bill arrives.</p><p class='ex'>$120,000 down. Invested at 6%, it would earn $7,200 in the first year.</p><p>The home's price growth is your return on that money instead.</p>",
+    fig:{k:"bars",items:[["Home at 3%",96733,"fc2"],["Invested at 6%",264856]],u:"$",lw:100,vw:90,note:"Growth on $120,000 over 20 years, before costs"}},
+  {t:"num",q:"A renter invests $100,000 at 6% a year instead of putting it down on a home. What's it worth after 10 years?",a:179084.77,pre:"$",tol:50,hints:[[160000,"Compound it: × 1.06¹⁰."]],why:"$100,000 × 1.06¹⁰ ≈ $179,085"},
+  {t:"read",html:"<p>Careful: that comparison isn't the whole story. The home grows on its <b>full price</b>, not just your down payment. That's leverage, next lesson.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"rb-4",title:"Leverage and equity",skill:"rb-lev",steps:[
+  {t:"read",html:"<p>With 20% down, you control a whole home with a fifth of its price. If the price rises 5%, your equity rises <b>25%</b>. If it falls 5%, your equity falls 25%.</p><p><span class='f'>equity change ≈ price change ÷ down payment share</span></p>",
+    fig:{k:"bars",items:[["Price +5%",25,"fgood"],["Price −5%",-25,"fbad"]],u:"%",lw:90,note:"Change in your equity with 20% down"}},
+  {t:"num",q:"You put 10% down. The price rises 4%. By what % does your equity grow? (Ignore costs.)",a:40,post:"%",hints:[[4,"Your equity is only 10% of the price: a 4% move is 10× as big for you."]],why:"4% ÷ 10% = 40%. Leverage is why homes have made many owners rich, and why falling prices hurt so much."},
+  {t:"read",html:"<p>Selling costs eat into it: agent and legal fees often run around 5%. Add buying costs and you may need several years of growth just to break even.</p>",
+    fig:{k:"wf",items:[["Sale price",700000],["Fees, 5%",-35000],["Mortgage left",-480000]],u:"$",total:"You keep"}},
+  {t:"gen",n:3}
+]},
+
+{id:"rb-5",title:"Comparing over time",skill:"rb-compare",steps:[
+  {t:"read",html:"<p>A fair comparison runs both lives side by side:</p><p>• <b>Buyer</b>: pays the mortgage, tax and upkeep; owns the home's equity.<br>• <b>Renter</b>: invests the down payment and closing costs, plus each month's difference if renting is cheaper.</p><p>Then compare net worth after the years you'd stay. Try it:</p>",widget:"rentbuy"},
+  {t:"read",html:"<p>What tips it:</p><p>• <b>How long you stay</b>: buying and selling costs need time to recover.<br>• <b>Price-to-rent ratio</b>: price ÷ a year's rent. High ratios favour renting.<br>• <b>Growth rates</b>: home prices vs. investments.<br>• <b>Discipline</b>: the renter has to actually invest the difference.</p><p>And some things aren't money: stability and control vs. flexibility.</p>"},
+  {t:"num",q:"A $720,000 condo; a similar one rents for $2,400 a month. What's the price-to-rent ratio?",a:25,tol:0.05,hints:[[300,"Use a year's rent: $28,800."]],why:"$720,000 ÷ $28,800 = 25: on the high side, so renting deserves a serious look."},
   {t:"gen",n:3}
 ]}
 

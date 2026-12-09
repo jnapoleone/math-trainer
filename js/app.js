@@ -424,6 +424,24 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  rentbuy:function(root){
+    root.innerHTML='<div class="trio" id="rbt"></div><div id="rbg"></div>'+slider("rbp","Home price ($k):",300,1500,25,700)+slider("rbr","Rent for a similar home ($):",1000,5000,50,2900)+slider("rbg2","Home price growth:",0,6,0.5,3,"%")+slider("rbi","Investment return:",2,10,0.5,6,"%")+slider("rby","Years you stay:",1,30,1,10)
+      +'<p class="muted small">20% down, 4.5% mortgage over 25 years, 1.5% closing costs, 5% to sell, 2% a year tax and upkeep, rent rising 2.5% a year. Whoever pays less each month invests the difference.</p>';
+    bind(root,["rbp","rbr","rbg2","rbi","rby"],function(){
+      var P=val(root,"rbp")*1000,R0=val(root,"rbr"),g=Math.pow(1+val(root,"rbg2")/100,1/12)-1,ri=Math.pow(1+val(root,"rbi")/100,1/12)-1,Y=val(root,"rby");
+      var D=0.2*P,L=P-D,mi=0.045/12,n=300,pmt=L*mi/(1-Math.pow(1+mi,-n)),bal=L,V=P,rent=R0,rp=D+0.015*P,op=0,buy=[0.95*P-L-0.015*P*0],rentNW=[rp],t;
+      buy[0]=0.95*P-L;
+      for(t=1;t<=360;t++){
+        V*=1+g;var pay=t<=n?pmt:0;if(t<=n){bal=bal*(1+mi)-pmt;if(bal<0)bal=0}
+        var own=pay+0.02*V/12;if(t>1&&(t-1)%12===0)rent*=1.025;
+        rp*=1+ri;op*=1+ri;var d=own-rent;if(d>0)rp+=d;else op-=d;
+        if(t%12===0){buy.push(V*0.95-bal+op);rentNW.push(rp)}}
+      var k=Math.round(Y),be=-1;for(t=1;t<=30;t++)if(buy[t]>=rentNW[t]){be=t;break}
+      function k$(v){return Math.abs(v)>=1e6?"$"+U.fmt(v/1e6,2)+"M":"$"+U.fmt(v/1000,0)+"k"}
+      root.querySelector("#rbg").innerHTML=MT.fig({k:"line",s:[buy,rentNW],u:"$",dp:0,lo:Math.min(0,Math.min.apply(null,buy)),x:["Now","30 years"],marks:[[0,k,""],[1,k,""]],names:["Buy","Rent and invest"]});
+      root.querySelector("#rbt").innerHTML='<span><b class="'+(buy[k]>=rentNW[k]?"pos":"")+'">'+k$(buy[k])+'</b>buy, after '+k+' yr</span><span><b class="'+(rentNW[k]>buy[k]?"pos":"")+'">'+k$(rentNW[k])+'</b>rent, after '+k+' yr</span><span><b>'+(be<0?"never":"year "+be)+'</b>buying pulls ahead</span>';
+    });
+  },
   minpay:function(root){
     root.innerHTML='<div id="mpg"></div>'+slider("mpb","Balance ($):",500,10000,250,3000)+slider("mpp","Minimum (% of balance):",1,5,0.5,3,"%")+slider("mpf","Your fixed payment ($):",25,600,5,90)+'<p class="muted small">At 19.99%. The minimum is never below $10.</p>';
     function run(B,pct,fixed){var b=B,m=0,int=0,path=[B];while(b>0.005&&m<1200){var i=b*19.99/1200;int+=i;b+=i;var p=fixed||Math.max(b*pct/100,10);if(p<=i&&fixed)return[Infinity,Infinity,path];b-=Math.min(p,b);m++;if(m%6===0||b<=0.005)path.push(Math.max(0,b))}return[m,int,path]}

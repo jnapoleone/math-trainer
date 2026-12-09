@@ -26,6 +26,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 22, Risk, return and the Sharpe ratio:** return and excess return · the Sharpe ratio · mixing with cash and leverage · drawdowns and recovery · using the Sharpe ratio well
 **Unit 23, Budgeting and debt payoff:** where the money goes · emergency and sinking funds · how long to pay off a debt · avalanche vs. snowball · pay down or invest?
 **Unit 24, Credit cards:** how card interest works · the minimum payment trap · cash advances and fees · rewards vs. interest · balance transfers and utilization
+**Unit 25, Rent vs. buy:** the costs you never get back · cash up front · the down payment's hidden cost · leverage and equity · comparing over time
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 
