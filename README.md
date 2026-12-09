@@ -30,6 +30,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 26, Insurance:** how insurers price risk · deductibles · life insurance: how much? · disability insurance · what to insure, what to skip
 **Unit 27, Currency and exchange rates:** reading an exchange rate · spreads and conversion fees · currency and your returns · why exchange rates move · hedging and converting cheaply
 **Unit 28, RESP, FHSA and RDSP:** RESP: the 20% grant · RESP: catching up and taking money out · FHSA: deduct now, tax-free later · RDSP: grants up to 300% · which plan first?
+**Unit 29, Behavioural finance:** loss aversion and framing · anchoring and mental accounting · overconfidence and trading · chasing returns and panic selling · present bias and automation
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

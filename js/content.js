@@ -3173,6 +3173,128 @@ var SKILLS={
       [["The FHSA","An FHSA withdrawal for a first home is tax-free and never repaid."],["Both","Only the Home Buyers' Plan money goes back, over 15 years."]],
       "Home Buyers' Plan withdrawals are repaid into your RRSP over 15 years (or taxed if you miss a year). The FHSA is a straight gift from the tax system.");
   }
+]},
+
+"beh-loss":{name:"Loss aversion and framing",gens:[
+  function(){
+    var W=pick([120,150,200,250]),L=pick([100,150]),a=r2((W-L)/2);
+    return{t:"num",q:"A 50/50 bet: win "+money(W)+" or lose "+money(L)+". What's its expected value?",a:a,pre:"$",
+      hints:[[W-L,"Each outcome has probability ½: ½ × "+W+" − ½ × "+L+"."]],why:"½ × "+W+" − ½ × "+L+" = "+money(a)+(a>0?". A good bet on average, yet many people turn it down.":".")};
+  },
+  function(){
+    var k=pick([2,2.5]),L=pick([50,100,200]),a=k*L;
+    return{t:"num",q:"Losses feel about "+k+" times as bad as equal gains. On a 50/50 bet risking "+money(L)+", how big must the win be before the bet feels neutral?",a:a,pre:"$",
+      hints:[[L,"That's a fair bet in dollars. It still feels bad: the loss counts "+k+" times."]],why:"½ × W = ½ × "+k+" × "+L+", so W = "+money(a)+". In dollars, any win above "+money(L)+" is already a good bet."};
+  },
+  function(){
+    var p=pick([90,95,80]);
+    return choice("Fund A: “a "+p+"% chance of no loss in any year.” Fund B: “a "+(100-p)+"% chance of losing money in any year.” Same fund, same history. Which is riskier?","They're the same",
+      [["Fund B","It sounds worse because it names the loss. The odds are identical."],["Fund A","It's described more kindly, but the numbers match."]],
+      p+"% no loss = "+(100-p)+"% loss. This is framing: how a fact is put changes how it feels, not what it is.");
+  },
+  function(){
+    return choice("In a taxable account you need cash and must sell one stock: one up 40%, one down 30%. Ignoring their prospects, which sale usually costs less tax?","Selling the one that's down",
+      [["Selling the one that's up","That locks in a taxable capital gain."],["They cost the same","A gain is taxed; a loss can offset other gains."]],
+      "People tend to sell winners and hold losers (the disposition effect). Taxes usually favour the reverse. Decide on each stock's future, not on what you paid.");
+  }
+]},
+
+"beh-acct":{name:"Anchoring and mental accounting",gens:[
+  function(){
+    var P0=pick([50,80,100]),d=pick([20,25,40,50]),P1=r2(P0*(1-d/100)),a=r2((P0/P1-1)*100);
+    return{t:"num",q:"You bought a stock at "+money(P0)+". It's now "+money(P1)+". What % gain does it need to get back to your purchase price?",a:a,post:"%",tol:0.05,
+      hints:[[d,"A "+d+"% drop needs more than "+d+"% to recover: the gain is on a smaller base."]],why:P0+" ÷ "+P1+" − 1 = "+fmt(a)+"%. The market doesn't know what you paid: that price is only an anchor."};
+  },
+  function(){
+    var S=pick([3000,5000,8000]),s=pick([2,3,4]),D=pick([2000,4000,6000]),c=pick([20,21,22]),x=Math.min(S,D),a=r2(x*(c-s)/100);
+    return{t:"num",q:"You have "+money(S)+" in savings earning "+s+"% and "+money(D)+" on a credit card at "+c+"%. Moving savings to pay off as much of the card as you can saves about how much a year?",a:a,pre:"$",
+      hints:[[r2(x*c/100),"You also give up the "+s+"% the savings earned."]],why:money(x)+" × ("+c+"% − "+s+"%) = "+money(a)+". Money in different 'jars' is still the same money."};
+  },
+  function(){
+    var P=pick([150,200,300]);
+    return choice("You paid "+money(P)+" for a non-refundable course. Halfway through you realize it's useless to you. What should the "+money(P)+" change about whether you finish?","Nothing: it's spent either way",
+      [["Finish it, or the money is wasted","The money is gone whether you finish or not. Only future time and value matter."],["Quit only if you can get a refund","No refund is possible, so it can't affect the choice."]],
+      "That's the sunk cost fallacy. Compare only what's still ahead: is the rest of the course worth your time?");
+  },
+  function(){
+    var R=pick([1000,1500,2500]),c=pick([20,21]),a=r2(R*c/100);
+    return{t:"num",q:"A "+money(R)+" tax refund feels like bonus money to spend. Putting it on a card balance at "+c+"% instead saves how much interest over a year?",a:a,pre:"$",
+      hints:[[r2(R*c/1200),"That's one month. Use the full year."]],why:money(R)+" × "+c+"% = "+money(a)+". A refund is your own money coming back, not a bonus."};
+  }
+]},
+
+"beh-trade":{name:"Overconfidence and trading",gens:[
+  function(){
+    var N=pick([4,10,20]),c=pick([0.2,0.3,0.5]),d=r2(N*c);
+    return{t:"num",q:"Each round-trip trade costs you about "+c+"% in spreads and commissions. You make "+N+" round trips a year with your whole portfolio. About what % a year do costs take?",a:d,post:"%",tol:0.01,
+      hints:[[c,"That's one trade. You make "+N+"."]],why:N+" × "+c+"% = "+fmt(d)+"% a year, before any taxes on gains."};
+  },
+  function(){
+    var k=pick([3,5,7,10]),a=r4(100*Math.pow(0.5,k));
+    return{t:"num",q:"A manager has a 50% chance each year of beating the market by pure luck. What's the chance of beating it "+k+" years in a row by luck alone? (%)",a:a,post:"%",tol:Math.max(0.01,a*0.01),
+      hints:[[50/k,"Multiply the chances: 0.5 × 0.5 × … "+k+" times."]],why:"0.5^"+k+" = "+fmt(a,3)+"%"};
+  },
+  function(){
+    var N=pick([1000,2000,4000]),k=pick([4,5,6]),a=N*Math.pow(0.5,k);
+    return{t:"num",q:N+" managers pick stocks at random. Each has a 50% chance a year of beating the market. About how many beat it "+k+" years in a row?",a:a,
+      hints:[[N/2,"That's after one year. Halve it "+k+" times."]],why:N+" × 0.5^"+k+" = "+fmt(a)+". Some long streaks are guaranteed by luck alone, and they get the headlines."};
+  },
+  function(){
+    return choice("Most people rate themselves above-average drivers. What's the investing version of that bias?","Believing you can pick winners, then trading too much",
+      [["Holding an index fund","That's the choice that needs no special skill."],["Keeping an emergency fund","That's planning for being wrong, the opposite of overconfidence."]],
+      "Overconfidence: studies of trading accounts find the most active traders tend to earn the least after costs.");
+  }
+]},
+
+"beh-chase":{name:"Chasing returns and panic selling",gens:[
+  function(){
+    var A=pick([1000,2000]),B=pick([5000,10000]),g=pick([20,30]),l=pick([20,25]),a=r2((A*(1+g/100)+B)*(1-l/100)-A-B),f=r2(((1+g/100)*(1-l/100)-1)*100);
+    return{t:"num",q:"You put "+money(A)+" in a fund. It returns "+signed(g)+", so you add "+money(B)+" more. Next year it returns −"+l+"%. In dollars, how much have you gained or lost? (Use − for a loss.)",a:a,pre:"$",
+      fig:{k:"bars",items:[["Year 1",g],["Year 2",-l]],u:"%",lw:60},
+      hints:[[r2((A+B)*f/100),"That treats all your money as in for both years. The "+money(B)+" was only in for year 2."]],
+      why:"("+money(A)+" × "+r2(1+g/100)+" + "+money(B)+") × "+r2(1-l/100)+" = "+money(r2((A*(1+g/100)+B)*(1-l/100)))+". You put in "+money(A+B)+", so "+money(a)+". The fund itself returned "+signed(f)+" over the two years. Adding after the good year is what hurt."};
+  },
+  function(){
+    var P=10000,d=pick([30,35,40]),u=pick([40,50,60]),hold=r2(P*(1-d/100)*(1+u/100)),sold=r2(P*(1-d/100)*1.02),a=r2(hold-sold);
+    return{t:"num",q:"A "+money(P)+" portfolio falls "+d+"%. Next year it rises "+u+"%. How much more does someone who held end with than someone who sold after the drop and earned 2% in cash?",a:a,pre:"$",
+      fig:{k:"bars",items:[["Held",hold,"fc1"],["Sold",sold,"fbad"]],u:"$",lw:60},
+      hints:[[r2(P*u/100),"The rebound applies to what's left after the fall: "+money(P*(1-d/100))+"."]],why:money(hold)+" − "+money(sold)+" = "+money(a)};
+  },
+  function(){
+    return choice("The stock market's biggest up days tend to come…","Close to its worst days, often in the same weeks",
+      [["In calm, steady years","Big moves cluster in turbulent times, up and down."],["At random, far from crashes","They bunch up near the crashes."]],
+      "That's why selling in a panic and waiting for calm often means missing the rebound.");
+  },
+  function(){
+    var rf=pick([7,8]),gap=pick([1,1.5,2]),Y=pick([15,20]),a=Math.round(10000*(Math.pow(1+rf/100,Y)-Math.pow(1+(rf-gap)/100,Y)));
+    return{t:"num",q:"A fund returns "+rf+"% a year over "+Y+" years. Its average investor, buying after good years and selling after bad ones, earns "+(rf-gap)+"%. On $10,000, how much less does that investor end with?",a:a,pre:"$",tol:2,
+      hints:[[Math.round(10000*gap/100*Y),"The gap compounds: compare 10,000 × "+r2(1+rf/100)+"^"+Y+" with × "+r4(1+(rf-gap)/100)+"^"+Y+"."]],
+      why:"10,000 × ("+r2(1+rf/100)+"^"+Y+" − "+r4(1+(rf-gap)/100)+"^"+Y+") ≈ "+money(a)};
+  }
+]},
+
+"beh-now":{name:"Present bias and automation",gens:[
+  function(){
+    var X=pick([105,110,120]),a=X-100;
+    return{t:"num",q:"You'd rather have $100 today than "+money(X)+" in one month. What monthly return are you turning down? (%)",a:a,post:"%",
+      hints:[[X,"Return = extra ÷ starting amount: ("+X+" − 100) ÷ 100."]],why:"("+X+" − 100) ÷ 100 = "+a+"% in one month, about "+fmt(r2((Math.pow(X/100,12)-1)*100),0)+"% a year compounded. Present bias makes 'now' look far better than it is."};
+  },
+  function(){
+    var D=pick([5,7,10]),r=pick([5,6,7]),Y=pick([10,20,30]),yr=D*365,a=Math.round(yr*(Math.pow(1+r/100,Y)-1)/(r/100));
+    return{t:"num",q:"A "+money(D)+"-a-day habit is "+money(yr)+" a year. If you invested that at "+r+"% a year for "+Y+" years instead (once a year, at year end), what would you have?",a:a,pre:"$",tol:Math.round(a*0.002),
+      hints:[[yr*Y,"That's without growth. Use the future value of an annuity: "+yr+" × ((1 + r)^"+Y+" − 1) ÷ r."]],why:fmt(yr)+" × ("+r4(1+r/100)+"^"+Y+" − 1) ÷ "+(r/100)+" ≈ "+money(a)+". Not a reason to give up every treat: a reason to choose them on purpose."};
+  },
+  function(){
+    var S=pick([60000,80000]),s0=pick([3,4]),N=pick([3,5,8]),rate=Math.min(s0+N,10),a=S*rate/100;
+    return{t:"num",q:"You save "+s0+"% of a "+money(S)+" salary and raise it by 1 point every year, up to 10%. How much a year are you saving after "+N+" years? (Same salary, for simplicity.)",a:a,pre:"$",
+      hints:[[S*(s0+N)/100,"Remember the 10% cap."]].filter(function(h){return h[0]!==a}).concat([[S*s0/100,"That's year 0. Add "+N+" points."]]),
+      why:"Rate: "+s0+"% + "+N+" = "+(s0+N)+"%"+(s0+N>10?", capped at 10%":"")+". "+money(S)+" × "+rate+"% = "+money(a)+"."};
+  },
+  function(){
+    return choice("Workplace savings plans that enroll everyone automatically (you can opt out) compared with plans you must sign up for:","Many more people end up saving",
+      [["About the same number save","Defaults have a big effect: most people stick with whatever is preset."],["Fewer people save, out of resentment","Studies consistently find participation rises a lot."]],
+      "Inertia works both ways. Use it for you: automatic transfers on payday, so saving happens before you can spend.");
+  }
 ]}
 
 };
@@ -4640,6 +4762,55 @@ var UNITS=[
   {t:"read",html:"<p>For a first home, each buyer can use <b>both</b>: up to $40,000 from an FHSA and $60,000 from an RRSP through the <b>Home Buyers' Plan</b>. The difference: Home Buyers' Plan money has to be paid back into the RRSP over 15 years. FHSA money never does.</p>",
     fig:{k:"split",parts:[["FHSA (never repaid)",40000,"fgood"],["RRSP Home Buyers' Plan (repaid)",60000,"fc1"]],u:"$",total:"Per buyer"}},
   {t:"num",q:"A couple are both first-time buyers with full FHSAs and enough in their RRSPs. How much can they use toward the home from these accounts?",a:200000,pre:"$",hints:[[100000,"That's one person. Each of them can use both."]],why:"2 × ($40,000 + $60,000) = $200,000"},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"beh",title:"Behavioural finance",blurb:"Why smart people make money mistakes: loss aversion, mental accounting, overconfidence, chasing returns and present bias.",lessons:[
+
+{id:"beh-1",title:"Loss aversion and framing",skill:"beh-loss",steps:[
+  {t:"read",html:"<p>Losing $100 hurts more than winning $100 feels good. Experiments put the ratio at about <b>2 to 1</b>. This is <b>loss aversion</b>.</p><p>It makes people turn down bets that are good on average (Unit 7: expected value), check their portfolio and panic, and hold losing stocks to avoid 'making the loss real'.</p>",
+    fig:{k:"bars",items:[["Win $100",100,"fgood"],["Lose $100",-200,"fbad"]],u:"",lw:84,zero:0.5,note:"How strongly each feels, roughly"},code:"const feels = (x) => x >= 0 ? x : 2 * x;"},
+  {t:"num",q:"A 50/50 bet: win $150 or lose $100. What's its expected value?",a:25,pre:"$",hints:[[50,"Each outcome has probability ½: ½ × 150 − ½ × 100."]],why:"½ × 150 − ½ × 100 = $25. Good on average, yet most people refuse it."},
+  {t:"read",html:"<p>Slide the win and how strongly losses are felt. The bet stays good in dollars long before it starts to <i>feel</i> good:</p>",widget:"lossav"},
+  {t:"read",html:"<p><b>Framing</b>: the same fact feels different depending on how it's put. “90% chance of no loss” sounds safer than “10% chance of a loss”. Turn every description back into numbers before deciding.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"beh-2",title:"Anchoring and mental accounting",skill:"beh-acct",steps:[
+  {t:"read",html:"<p><b>Anchoring</b>: a number you've seen pulls your judgment toward it. Your purchase price is the classic anchor: “I'll sell once it's back to what I paid.” The market doesn't know or care what you paid. Ask instead: would I buy it today at this price?</p>",
+    fig:{k:"chain",nodes:["$100","$60","$100"],ops:["−40%","+66.7% needed"]}},
+  {t:"num",q:"You bought at $100. It's now $60. What % gain gets it back to $100?",a:66.67,post:"%",tol:0.05,hints:[[40,"The gain is on $60, not $100: 40 ÷ 60."]],why:"100 ÷ 60 − 1 = 66.67%"},
+  {t:"read",html:"<p><b>Mental accounting</b>: treating money differently depending on which 'jar' it's in. A refund is 'fun money'; the emergency fund is untouchable even while a card charges 21%. But a dollar is a dollar.</p><p>A related trap is the <b>sunk cost</b>: money already spent and gone. It shouldn't affect what you do next.</p>",
+    fig:{k:"bars",items:[["Savings earn",3,"fc1"],["Card costs",21,"fbad"]],u:"%",lw:96,note:"Same person, same money, two jars"}},
+  {t:"num",q:"You have $5,000 in savings at 3% and $4,000 on a card at 21%. Paying the card off from savings saves about how much a year?",a:720,pre:"$",hints:[[840,"You also give up 3% on the $4,000 you moved."]],why:"$4,000 × (21% − 3%) = $720. Keep enough cash for emergencies, but the card's balance is the expensive jar."},
+  {t:"gen",n:3}
+]},
+
+{id:"beh-3",title:"Overconfidence and trading",skill:"beh-trade",steps:[
+  {t:"read",html:"<p>Most people rate themselves as above-average drivers. Investors do the same: they believe they can pick winners and time the market. The result is <b>too much trading</b>, and every trade costs spreads, commissions and often taxes.</p><p>Studies of brokerage accounts find the most active traders tend to earn the least.</p>",code:"const yearlyCost =\n  tradesPerYear * costPerTrade;"},
+  {t:"num",q:"Each round trip costs about 0.3%. You turn over your whole portfolio 10 times a year. About what % a year goes to costs?",a:3,post:"%",tol:0.01,hints:[[0.3,"That's one round trip. You make 10."]],why:"10 × 0.3% = 3% a year: close to half a typical stock market return."},
+  {t:"read",html:"<p>A long winning streak looks like skill, but luck alone makes some. If 1,000 people flip coins, about 1,000 × 0.5<sup>5</sup> ≈ 31 flip five heads in a row.</p>",
+    fig:{k:"hist",items:[["1",500],["2",250],["3",125],["4",63],["5",31],["6",16]],hl:4,cap:"Of 1,000 coin-flippers: how many win N years in a row"}},
+  {t:"num",q:"2,000 fund managers each have a 50% chance a year of beating the market by luck. About how many beat it 4 years in a row?",a:125,hints:[[1000,"That's one year. Halve it 4 times."]],why:"2,000 × 0.5⁴ = 125. Funds with streaks like that get advertised, whether or not it was skill."},
+  {t:"gen",n:3}
+]},
+
+{id:"beh-4",title:"Chasing returns and panic selling",skill:"beh-chase",steps:[
+  {t:"read",html:"<p>Money pours into funds after great years and flees after bad ones. So the average investor buys high and sells low, and earns <b>less than the funds they own</b>. Researchers measure this as the gap between a fund's return and its investors' dollar-weighted return.</p>",
+    fig:{k:"bars",items:[["Year 1 (you had $1,000)",20,"fgood"],["Year 2 (you had $11,200)",-20,"fbad"]],u:"%",lw:150,note:"You added $10,000 after the good year"}},
+  {t:"num",q:"From that chart: you put in $1,000, it grew 20%, you added $10,000, then it fell 20%. You put in $11,000. What do you have now?",a:8960,pre:"$",hints:[[10560,"That treats all $11,000 as in for both years. Year 2 applied to $11,200."]],why:"($1,200 + $10,000) × 0.8 = $8,960. You lost $2,040, while the fund itself was down only 4%."},
+  {t:"read",html:"<p>Panic selling is the same mistake in reverse. The biggest up days tend to come right around the worst days, so selling in a crash and waiting for calm usually means missing the rebound. Slide how long the seller waits:</p>",widget:"panic"},
+  {t:"gen",n:3}
+]},
+
+{id:"beh-5",title:"Present bias and automation",skill:"beh-now",steps:[
+  {t:"read",html:"<p><b>Present bias</b>: we value 'now' far more than 'soon'. Many people would take $100 today over $110 next month, turning down a 10% monthly return (over 200% a year).</p><p>The fix isn't willpower. It's design: make the good choice the default.</p><p>• <b>Automatic transfers</b> to savings on payday.<br>• <b>Raise your savings rate with each raise</b>, so you never feel a cut.<br>• <b>Pre-commit</b>: decide the rules in calm times, like how you'll rebalance after a crash.</p>",code:"onPayday(() =>\n  transfer(pay * 0.10, 'savings'));"},
+  {t:"num",q:"$100 today or $110 in a month. Choosing $100 means turning down what monthly return? (%)",a:10,post:"%",hints:[[110,"Return = extra ÷ start: 10 ÷ 100."]],why:"10 ÷ 100 = 10% a month: about 214% a year compounded."},
+  {t:"read",html:"<p>Defaults are powerful. Workplace plans that enroll people automatically (with an easy opt-out) end up with far more people saving than plans you must sign up for. Most people keep whatever is preset.</p>",
+    fig:{k:"chain",nodes:["3%","4%","5%","… 10%"],ops:["+1 point","+1 point","+1 a year"],note:"Savings rate, raised a little each year"}},
+  {t:"num",q:"You save 3% of a $70,000 salary and raise it 1 point a year, up to 10%. How much a year are you saving after 4 years?",a:4900,pre:"$",hints:[[2100,"That's at 3%. After 4 years it's 7%."]],why:"3% + 4 = 7%. $70,000 × 7% = $4,900."},
   {t:"gen",n:3}
 ]}
 

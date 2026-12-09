@@ -426,6 +426,24 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  lossav:function(root){
+    root.innerHTML='<div id="lag"></div>'+slider("law","Win ($), vs. losing $100:",0,300,10,150,"")+slider("lak","Losses feel ×",1,3,0.25,2,"");
+    bind(root,["law","lak"],function(){
+      var w=val(root,"law"),k=val(root,"lak"),ev=(w-100)/2,fe=(w-k*100)/2;
+      root.querySelector("#lag").innerHTML=figN({k:"bars",items:[["In dollars",ev,ev<0?"fbad":"fgood"],["How it feels",fe,fe<0?"fbad":"fc2"]],u:"$",lw:96,max:150,zero:0.5,
+        note:"A 50/50 bet. Expected value = ½ × win − ½ × 100. Feels neutral once the win reaches "+U.money(k*100)+"."});
+    });
+  },
+  panic:function(root){
+    var R=[0.25,0.15,0.12,0.08,0.10,0.07];
+    root.innerHTML='<div id="pag"></div>'+slider("pak","Years the seller waits in cash:",0,5,1,1,"");
+    bind(root,["pak"],function(){
+      var k=val(root,"pak"),hold=6500,sold=6500;
+      R.forEach(function(r,i){hold*=1+r;sold*=i<k?1.02:1+r});
+      root.querySelector("#pag").innerHTML=figN({k:"bars",items:[["Held on",Math.round(hold),"fc1"],["Sold, waited "+k+(k===1?" yr":" yrs"),Math.round(sold),"fbad"]],u:"$",lw:118,max:16000,
+        note:"$10,000 falls 35%, then returns +25%, +15%, +12%, +8%, +10%, +7% over six years. Cash earns 2%. Gap: "+U.money(Math.round(hold-sold))+"."});
+    });
+  },
   respgrow:function(root){
     root.innerHTML='<div id="rgg"></div>'+slider("rgc","Put in each year ($):",0,5000,100,2500,"")+slider("rgr","Return:",0,8,0.5,5,"%");
     bind(root,["rgc","rgr"],function(){
