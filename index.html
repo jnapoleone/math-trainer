@@ -30,7 +30,8 @@
   --code-bg:#0c0e14;--c1:#6d8ff0;--c2:#f0a04c;
 }}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,.key,.opt,.dock{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:0 16px calc(24px + var(--safe-b))}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -213,9 +214,9 @@ input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 <body>
 <div id="app"></div>
 <noscript>Math Trainer needs JavaScript.</noscript>
-<script src="js/content.js?v=24"></script>
-<script src="js/figs.js?v=24"></script>
-<script src="js/sync.js?v=24"></script>
-<script src="js/app.js?v=24"></script>
+<script src="js/content.js?v=25"></script>
+<script src="js/figs.js?v=25"></script>
+<script src="js/sync.js?v=25"></script>
+<script src="js/app.js?v=25"></script>
 </body>
 </html>

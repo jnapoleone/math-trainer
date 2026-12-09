@@ -144,7 +144,7 @@ var FIGS={
     it.forEach(function(i,k){var a=run,b=run+i[1],x=10+k*cw;run=b;
       h+=rect(x+4,py(Math.max(a,b)),cw-8,Math.max(2,Math.abs(py(a)-py(b))),k===0?"fc1":i[1]<0?"fbad":"fgood",3)+t(x+cw/2,py(Math.max(a,b))-4,fm(i[1],f.u,f.dp),"fval sm","middle")+tw(x+cw/2,y0+16,i[0],cw,"flbl xs")});
     var x=10+it.length*cw;
-    if(f.ask)h+=rect(x+4,top,cw-8,py(0)-top,"fask",3)+t(x+cw/2,(top+py(0))/2+6,"?","fop","middle");  /* question mode: don't give away the total */
+    if(f.ask){var ab=lo<0?bot:py(0);h+=rect(x+4,top,cw-8,ab-top,"fask",3)+t(x+cw/2,(top+ab)/2+6,"?","fop","middle")}  /* lo<0: span the whole range so the sign stays hidden */  /* question mode: don't give away the total */
     else h+=rect(x+4,py(Math.max(run,0)),cw-8,Math.max(2,Math.abs(py(run)-py(0))),run<0?"fbad":"fc2",3)+t(x+cw/2,py(Math.max(run,0))-4,fm(run,f.u,f.dp),"fval sm","middle");
     h+=tw(x+cw/2,y0+16,f.total||"Total",cw,"flbl xs b");
     h+=line(8,py(0),W-8,py(0),"faxis");

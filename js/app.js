@@ -226,7 +226,9 @@ function dock(){
   }
   d.innerHTML=h;
   on("[data-d]","click",function(){act(this.dataset.d)},d);
-  on("[data-k]","click",function(){key(this.dataset.k)},d);
+  /* Keys act on pointerdown so fast repeated taps each count and never become a double-tap zoom; click only for keyboard use */
+  on("[data-k]","pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();key(this.dataset.k)},d);
+  on("[data-k]","click",function(e){if(e.detail===0)key(this.dataset.k)},d);
   var f=d.querySelector('[data-d="next"],[data-d="retry"]');if(f&&cur.phase!=="ask")f.focus({preventScroll:true});
 }
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -422,6 +424,17 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  minpay:function(root){
+    root.innerHTML='<div id="mpg"></div>'+slider("mpb","Balance ($):",500,10000,250,3000)+slider("mpp","Minimum (% of balance):",1,5,0.5,3,"%")+slider("mpf","Your fixed payment ($):",25,600,5,90)+'<p class="muted small">At 19.99%. The minimum is never below $10.</p>';
+    function run(B,pct,fixed){var b=B,m=0,int=0,path=[B];while(b>0.005&&m<1200){var i=b*19.99/1200;int+=i;b+=i;var p=fixed||Math.max(b*pct/100,10);if(p<=i&&fixed)return[Infinity,Infinity,path];b-=Math.min(p,b);m++;if(m%6===0||b<=0.005)path.push(Math.max(0,b))}return[m,int,path]}
+    bind(root,["mpb","mpp","mpf"],function(){
+      var B=val(root,"mpb"),a=run(B,val(root,"mpp"),0),f=run(B,0,val(root,"mpf"));
+      function yrs(m){return m===Infinity?"never":m<24?m+" mo":U.fmt(m/12,1)+" yrs"}
+      var n=Math.max(a[2].length,f[2].length),pad=function(p){p=p.slice();while(p.length<n)p.push(0);return p};
+      root.querySelector("#mpg").innerHTML='<div class="trio"><span><b class="neg">'+yrs(a[0])+'</b>minimum only</span><span><b class="pos">'+yrs(f[0])+'</b>fixed payment</span><span><b>'+(f[1]===Infinity?"—":"$"+U.fmt(a[1]-f[1],0))+'</b>interest saved</span></div>'
+        +MT.fig({k:"line",s:[pad(a[2]),f[0]===Infinity?(function(){var o=[];for(var k=0;k<n;k++)o.push(B);return o})():pad(f[2])],u:"$",dp:0,lo:0,hi:B,x:["Now",yrs(Math.max(a[0],f[0]===Infinity?a[0]:f[0]))],names:["Minimum only","Fixed payment"]});
+    });
+  },
   debtpay:function(root){
     root.innerHTML='<div class="trio" id="pyt"></div><div id="pyg"></div>'+slider("pyb","Balance ($):",1000,30000,500,5000)+slider("pyr","Interest rate:",0,30,0.5,18,"%")+slider("pyp","Monthly payment ($):",25,1500,25,150);
     bind(root,["pyb","pyr","pyp"],function(){
