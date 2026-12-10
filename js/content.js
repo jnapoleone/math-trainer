@@ -3295,6 +3295,131 @@ var SKILLS={
       [["About the same number save","Defaults have a big effect: most people stick with whatever is preset."],["Fewer people save, out of resentment","Studies consistently find participation rises a lot."]],
       "Inertia works both ways. Use it for you: automatic transfers on payday, so saving happens before you can spend.");
   }
+]},
+
+"wd-strat":{name:"Withdrawal strategies",gens:[
+  function(){
+    var B=pick([500000,800000,1000000,1200000]),i=pick([2,3,4]),W=B*0.04,a=r2(W*(1+i/100));
+    return{t:"num",q:"Constant-dollar rule: you withdraw 4% of a "+money(B)+" starting balance in year one, then raise the amount with inflation. Inflation is "+i+"%. How much do you withdraw in year two?",a:a,pre:"$",
+      fig:{k:"chain",nodes:[money(B),money(W),"?"],ops:["× 4%","+ "+i+"% inflation"]},
+      hints:[[W,"That's year one. Raise it by "+i+"%."]],why:money(W)+" × "+r2(1+i/100)+" = "+money(a)+". The balance doesn't enter into it after year one."};
+  },
+  function(){
+    var B=pick([600000,800000,1000000]),p=pick([4,5]),d=pick([10,20,25]),a=r2(B*p/100*d/100);
+    return{t:"num",q:"Fixed-percentage rule: each year you withdraw "+p+"% of the current balance. It was "+money(B)+"; after a bad year it's down "+d+"%. How many dollars less do you withdraw this year?",a:a,pre:"$",
+      hints:[[r2(B*d/100),"That's how much the balance fell. You withdraw only "+p+"% of the balance."]],why:p+"% × "+money(B)+" = "+money(B*p/100)+"; "+p+"% × "+money(B*(1-d/100))+" = "+money(B*p/100*(1-d/100))+". Your income falls "+d+"% too: "+money(a)+" less."};
+  },
+  function(){
+    var X=pick([900000,850000,800000,750000]),rate=r2(50000/X*100),cut=rate>6,a=cut?45000:50000;
+    return{t:"num",q:"Guardrails: you started spending $50,000 a year from $1,000,000 (5%). Rule: if spending rises above 6% of the current balance, cut it by 10%. The balance is now "+money(X)+". How much do you spend this year?",a:a,pre:"$",
+      hints:cut?[[50000,"Check the rate: 50,000 ÷ "+fmt(X)+" = "+fmt(rate)+"%. That's above 6%."]]:[[45000,"Check the rate: 50,000 ÷ "+fmt(X)+" = "+fmt(rate)+"%. That's still within 6%."]],
+      why:"50,000 ÷ "+fmt(X)+" = "+fmt(rate)+"%"+(cut?", above 6%: cut 10% to $45,000.":", within the guardrail: keep $50,000.")};
+  },
+  function(){
+    return choice("Which withdrawal rule can never empty your savings completely (though the income can get small)?","Withdrawing a fixed % of the current balance",
+      [["Withdrawing the same inflation-adjusted amount each year","A fixed dollar amount can drain the account after bad years."],["Withdrawing whatever you need each year","Needs don't shrink when the market does."]],
+      "A percentage of what's left is always less than what's left. The trade-off: your income swings with the market.");
+  }
+]},
+
+"wd-rrif":{name:"RRSP to RRIF",gens:[
+  function(){
+    var c=pick([[71,5.28],[72,5.40],[75,5.82],[80,6.82],[85,8.51],[90,11.92],[95,20]]),B=pick([200000,350000,500000]),a=r2(B*c[1]/100);
+    return{t:"num",q:"At age "+c[0]+", the RRIF minimum withdrawal is "+c[1]+"% of the balance at the start of the year. Your RRIF holds "+money(B)+". What's the minimum you must withdraw this year?",a:a,pre:"$",
+      hints:[[r2(B/c[1]),"Multiply by "+c[1]+"%, don't divide."]],why:money(B)+" × "+c[1]+"% = "+money(a)+". You can always take more."};
+  },
+  function(){
+    var A=pick([60,65,67,70]),a=r2(100/(90-A));
+    return{t:"num",q:"Before 71, the RRIF minimum is 1 ÷ (90 − age). What's the minimum, as a %, at age "+A+"?",a:a,post:"%",tol:0.01,
+      hints:[[90-A,"That's the denominator. Take 1 ÷ "+(90-A)+", as a %."]],why:"1 ÷ "+(90-A)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    return choice("By the end of which year must you turn your RRSP into a RRIF (or an annuity, or cash it out)?","The year you turn 71",
+      [["The year you turn 65","65 is a common retirement age, but the RRSP can stay open until 71."],["Never: it can stay an RRSP","The RRSP must end by the end of the year you turn 71."]],
+      "Most people convert to a RRIF. You can convert earlier, and you can withdraw from an RRSP any time.");
+  },
+  function(){
+    return choice("Your spouse is younger than you. How can you lower your RRIF minimum?","Base it on your spouse's age",
+      [["Delay the RRIF to 75","The deadline is the end of the year you turn 71."],["Split the RRIF into two accounts","Each account would have the same minimum %."]],
+      "You can choose to use a younger spouse's age when you set up the RRIF. It lowers the required minimum, so more stays sheltered for longer.");
+  }
+]},
+
+"wd-order":{name:"Which account first",gens:[
+  function(){
+    var T=90000,I=pick([95000,100000,110000,120000]),a=r2((I-T)*0.15);
+    return{t:"num",q:"OAS is reduced by 15% of your income above a threshold (about $90,000 in this example; it rises each year). Your income is "+money(I)+". How much OAS is clawed back?",a:a,pre:"$",
+      hints:[[r2(I*0.15),"Only the income above $90,000 counts."]],why:"15% × ("+money(I)+" − $90,000) = "+money(a)};
+  },
+  function(){
+    var W=pick([20000,30000,40000]),t1=pick([20,25]),t2=pick([30,35,40]),a=r2(W*(t2-t1)/100);
+    return{t:"num",q:"Between retiring and starting CPP and OAS, your income is low. Withdrawing "+money(W)+" from your RRSP now is taxed at "+t1+"%. Left until later, on top of CPP, OAS and RRIF minimums, it would be taxed at "+t2+"%. How much tax does withdrawing now save?",a:a,pre:"$",
+      hints:[[r2(W*t1/100),"That's the tax now. Compare with the tax later: "+t2+"%."]],why:money(W)+" × ("+t2+"% − "+t1+"%) = "+money(a)+". This is called an RRSP meltdown: filling the low brackets early."};
+  },
+  function(){
+    var A=pick([60000,80000,90000]),B=pick([10000,20000]),a=Math.min((A-B)/2,A/2);
+    return{t:"num",q:"From 65, couples can split up to half of eligible pension income, including RRIF withdrawals. One spouse has "+money(A)+" of RRIF income; the other has "+money(B)+". How much should move to make their incomes equal?",a:a,pre:"$",
+      hints:[[A/2,"That's the most you may move. To equalize, move half the difference."],[A-B,"Move half the difference, so both end up in the middle."]].filter(function(h){return h[0]!==a}),
+      why:"("+money(A)+" − "+money(B)+") ÷ 2 = "+money(a)+". Both report "+money((A+B)/2)+", so more income is taxed in low brackets."};
+  },
+  function(){
+    return choice("Which withdrawals don't count as income, so they don't raise your tax or trigger the OAS clawback?","TFSA withdrawals",
+      [["RRIF withdrawals","These are taxed as income."],["CPP payments","CPP is taxable income too."]],
+      "That makes the TFSA a flexible top-up for big one-off costs in retirement, and a good account to leave to heirs.");
+  }
+]},
+
+"wd-seq":{name:"Sequence risk and buckets",gens:[
+  function(){
+    var r=pick([15,20,25]),W=pick([40000,50000,60000]),B=1000000,
+      bad=((B-W)*(1-r/100)-W)*(1+r/100),good=((B-W)*(1+r/100)-W)*(1-r/100),a=Math.round(good-bad);
+    return{t:"num",q:"You have $1,000,000 and withdraw "+money(W)+" at the start of each year. Order A: +"+r+"% then −"+r+"%. Order B: −"+r+"% then +"+r+"%. How much more do you have after two years with order A?",a:a,pre:"$",tol:1,
+      fig:{k:"bars",items:[["Good years first",Math.round(good),"fc1"],["Bad years first",Math.round(bad),"fbad"]],u:"$",lw:118},
+      hints:[[0,"With withdrawals, order matters: in order B you withdraw from a shrunken balance."]],why:"A: ("+money(B-W)+" × "+r2(1+r/100)+" − "+money(W)+") × "+r2(1-r/100)+" = "+money(Math.round(good))+". B: ("+money(B-W)+" × "+r2(1-r/100)+" − "+money(W)+") × "+r2(1+r/100)+" = "+money(Math.round(bad))+". Difference "+money(a)+"."};
+  },
+  function(){
+    var C=pick([60000,80000,100000]),S=pick([50000,60000]),G=pick([0,20000,30000]),need=S-G,a=r2(C/need);
+    return{t:"num",q:"You spend "+money(S)+" a year. CPP, OAS and pensions cover "+money(G)+". You keep "+money(C)+" in cash and short-term bonds. How many years of withdrawals does that cover without selling stocks?",a:a,tol:0.01,
+      hints:G?[[r2(C/S),"Only "+money(need)+" a year comes from savings."]]:[[C,"Divide by the yearly withdrawal."]],why:money(C)+" ÷ "+money(need)+" = "+fmt(a)+" years."};
+  },
+  function(){
+    return choice("With no withdrawals or deposits, does the order of yearly returns change where you end up?","No: the growth factors multiply in any order",
+      [["Yes: bad years first is always worse","Only once money flows in or out. 0.8 × 1.2 = 1.2 × 0.8."],["Yes: bad years first is better","The result is identical in either order."]],
+      "Order matters only when you add or withdraw money. In retirement you withdraw, so early losses do lasting damage.");
+  },
+  function(){
+    return choice("When is sequence risk greatest?","In the years just before and after you retire",
+      [["In your 30s","Small balances and decades to recover: a crash then barely matters."],["Late in retirement","By then most withdrawals are done; a crash affects fewer years."]],
+      "That's when your balance is biggest and you're starting to draw it down. Many people hold more bonds and cash around then.");
+  }
+]},
+
+"wd-ann":{name:"Annuities",gens:[
+  function(){
+    var P=pick([100000,200000,300000]),p=pick([6,6.5,7]),a=r2(P*p/100);
+    return{t:"num",q:"An insurer quotes a "+p+"% payout rate on a life annuity: each year you get "+p+"% of what you paid, for life. You pay "+money(P)+". What's the yearly income?",a:a,pre:"$",
+      hints:[[r2(P*0.04),"That's 4%. Use the quoted "+p+"%."]],why:money(P)+" × "+p+"% = "+money(a)+" a year, as long as you live."};
+  },
+  function(){
+    var p=pick([5,6,6.5,7,8]),a=r2(100/p);
+    return{t:"num",q:"A life annuity pays "+p+"% of the price each year. After how many years have the payments added up to what you paid? (Ignore interest.)",a:a,tol:0.05,
+      hints:[[p,"Divide 100% by "+p+"% a year."]],why:"100 ÷ "+p+" = "+fmt(a)+" years. Live longer and you come out ahead."};
+  },
+  function(){
+    var P=pick([200000,400000]),p=pick([6,6.5,7]),a=r2(P*(p-4)/100);
+    return{t:"num",q:"You have "+money(P)+". A life annuity pays "+p+"% a year; the 4% rule would give 4%. How much more yearly income does the annuity give at first?",a:a,pre:"$",
+      hints:[[r2(P*p/100),"That's the annuity's total. Subtract 4% of "+money(P)+"."]],why:money(P)+" × ("+p+"% − 4%) = "+money(a)+". The trade-off: the money is gone, and most annuities aren't raised for inflation."};
+  },
+  function(){
+    return choice("How can a life annuity pay more than a safe withdrawal rate from your own savings?","Money from people who die early pays people who live long",
+      [["Insurers take more investment risk","Annuity money is mostly in safe bonds."],["It's a government subsidy","It's pooling, like insurance (Unit 26)."]],
+      "Mortality pooling: it's insurance against living long. You don't need to plan to age 100 alone, so you can spend more.");
+  },
+  function(){
+    return choice("What's the main risk of a standard (non-indexed) life annuity?","Inflation shrinks what the fixed payment buys",
+      [["It can run out before you die","A life annuity pays for life, however long."],["The payment drops after bad markets","The payment is fixed by contract."]],
+      "At 3% inflation, a fixed payment buys about 26% less after 10 years. Indexed annuities exist but start lower.");
+  }
 ]}
 
 };
@@ -4811,6 +4936,54 @@ var UNITS=[
   {t:"read",html:"<p>Defaults are powerful. Workplace plans that enroll people automatically (with an easy opt-out) end up with far more people saving than plans you must sign up for. Most people keep whatever is preset.</p>",
     fig:{k:"chain",nodes:["3%","4%","5%","… 10%"],ops:["+1 point","+1 point","+1 a year"],note:"Savings rate, raised a little each year"}},
   {t:"num",q:"You save 3% of a $70,000 salary and raise it 1 point a year, up to 10%. How much a year are you saving after 4 years?",a:4900,pre:"$",hints:[[2100,"That's at 3%. After 4 years it's 7%."]],why:"3% + 4 = 7%. $70,000 × 7% = $4,900."},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"wd",title:"Retirement withdrawals",blurb:"Turning savings into income: withdrawal rules, RRIF minimums, which account to draw first, sequence risk and annuities (Canadian rules).",lessons:[
+
+{id:"wd-1",title:"Three ways to withdraw",skill:"wd-strat",steps:[
+  {t:"read",html:"<p>Unit 15 found how much you need. Now: how do you take it out? Three common rules:</p><p>• <b>Constant dollar</b> (the 4% rule): take 4% of the starting balance, then raise that amount with inflation each year. Steady income, but it ignores the market.<br>• <b>Fixed percentage</b>: take, say, 4% of whatever the balance is each year. It can't run out, but your income swings.<br>• <b>Guardrails</b>: start like constant dollar, but cut spending about 10% if it climbs too high a share of the balance, and raise it after strong years.</p>",
+    fig:{k:"table",title:"Year two, after a 20% drop (started at $1,000,000)",rows:[["Constant dollar","$41,200"],["Fixed 4% of balance","$32,000"],["Guardrails (5% start, cut above 6%)","$45,000"]]}},
+  {t:"num",q:"Constant dollar: 4% of $1,000,000 in year one, raised with 3% inflation. How much in year two?",a:41200,pre:"$",hints:[[40000,"That's year one. Add 3%."]],why:"$40,000 × 1.03 = $41,200, whatever the market did."},
+  {t:"num",q:"Fixed percentage: 4% of the current balance. The balance fell from $1,000,000 to $800,000. How much do you withdraw now?",a:32000,pre:"$",hints:[[40000,"Use the current balance: $800,000."]],why:"4% × $800,000 = $32,000: 20% less income."},
+  {t:"read",html:"<p>Guardrails are a middle path. Small, planned cuts in bad times let you start at a higher rate than 4% with a similar chance of success.</p>",
+    code:"const rate = spend / balance;\nif (rate > 1.2 * startRate)\n  spend *= 0.9;\nelse if (rate < 0.8 * startRate)\n  spend *= 1.1;"},
+  {t:"gen",n:3}
+]},
+
+{id:"wd-2",title:"RRSP to RRIF",skill:"wd-rrif",steps:[
+  {t:"read",html:"<p>An RRSP must end by the end of the year you turn <b>71</b>. Most people convert it to a <b>Registered Retirement Income Fund</b> (RRIF). It stays invested and tax-sheltered, but you must withdraw a <b>minimum</b> each year, taxed as income.</p><p>• Before 71 the minimum is 1 ÷ (90 − age): 4% at 65.<br>• From 71 a table applies: 5.28% at 71, rising to 20% at 95 and over.</p><p>You can always take more. With a younger spouse, you can base the minimum on their age.</p>",
+    code:"const minRate = age < 71\n  ? 1 / (90 - age)\n  : RRIF_TABLE[Math.min(age, 95)];"},
+  {t:"num",q:"At 80 the minimum is 6.82%. Your RRIF holds $400,000 at the start of the year. What must you withdraw?",a:27280,pre:"$",hints:[[58651.03,"Multiply by 6.82%, don't divide."]],why:"$400,000 × 6.82% = $27,280"},
+  {t:"read",html:"<p>Slide the age to see the minimum climb:</p>",widget:"rrif"},
+  {t:"gen",n:3}
+]},
+
+{id:"wd-3",title:"Which account first?",skill:"wd-order",steps:[
+  {t:"read",html:"<p>The order you draw from accounts changes your lifetime tax. Two ideas:</p><p>• <b>Smooth your taxable income.</b> Tax brackets are progressive (Unit 10), so $40,000 a year for 20 years is taxed less than $20,000 for 10 years then $60,000 for 10.<br>• <b>The early years are cheap.</b> Between retiring and starting CPP, OAS and RRIF minimums, your income may be low. Withdrawing some RRSP money then, an <b>RRSP meltdown</b>, fills low brackets that would otherwise go unused.</p>",
+    fig:{k:"bars",items:[["Withdraw at 20% now",6000,"fgood"],["Withdraw at 35% later",10500,"fbad"]],u:"$",lw:132,note:"Tax on $30,000 of RRSP money"}},
+  {t:"num",q:"From that chart: how much tax does withdrawing the $30,000 early save?",a:4500,pre:"$",hints:[[6000,"That's the tax now. Subtract it from the tax later."]],why:"$10,500 − $6,000 = $4,500"},
+  {t:"read",html:"<p>Watch the <b>OAS clawback</b>: above a threshold (about $90,000 of income; it rises yearly), OAS shrinks by 15% of the excess. Large RRIF withdrawals late in life can trigger it. And from 65, couples can <b>split</b> up to half of RRIF income to even out their tax.</p><p><b>TFSA</b> withdrawals aren't income at all, so they're handy for big one-off costs, and a good account to leave to heirs.</p>",
+    code:"const clawback = 0.15\n  * Math.max(0, income - threshold);"},
+  {t:"num",q:"Your income is $104,000. The OAS threshold is $90,000. How much OAS is clawed back?",a:2100,pre:"$",hints:[[15600,"Only the part above $90,000 counts."]],why:"15% × $14,000 = $2,100"},
+  {t:"gen",n:3}
+]},
+
+{id:"wd-4",title:"Sequence risk up close",skill:"wd-seq",steps:[
+  {t:"read",html:"<p>With no withdrawals, the order of returns doesn't matter: 0.8 × 1.2 = 1.2 × 0.8. Withdraw every year and it does, because a crash early forces you to sell more of your shrunken balance.</p><p>Same ten returns, in opposite orders, then 5% a year after that. Slide the withdrawal:</p>",widget:"seqrisk"},
+  {t:"num",q:"$1,000,000, $50,000 withdrawn at the start of each year. Year one −20%, year two +20%. What's left after two years?",a:852000,pre:"$",hints:[[912000,"Withdraw $50,000 at the start of both years."],[960000,"Withdraw before each year's return."]],why:"($950,000 × 0.8 − $50,000) × 1.2 = $852,000. Good year first would leave $872,000."},
+  {t:"read",html:"<p>A <b>bucket</b> plan softens this: keep 1–3 years of withdrawals in cash and short-term bonds, so a crash doesn't force you to sell stocks low. Refill the bucket after good years.</p>",
+    fig:{k:"split",parts:[["Cash: years 1–2",80000,"fgood"],["Bonds: years 3–7",200000,"fc2"],["Stocks: the rest",720000,"fc1"]],u:"$",total:"Portfolio"}},
+  {t:"gen",n:3}
+]},
+
+{id:"wd-5",title:"Annuities: buying a pension",skill:"wd-ann",steps:[
+  {t:"read",html:"<p>A <b>life annuity</b> turns a lump sum into income for life, like a workplace pension. You give an insurer, say, $200,000; it pays you a fixed amount every year until you die.</p><p>The payout is usually more than the 4% rule gives. That's <b>mortality pooling</b>: money from people who die early pays those who live long. It's insurance against living to 100 (Unit 26).</p>",
+    fig:{k:"bars",items:[["Life annuity at 6.5%",13000,"fgood"],["4% rule",8000,"fc1"]],u:"$",lw:132,note:"Yearly income from $200,000 at 65 (example rate; quotes vary)"}},
+  {t:"num",q:"An annuity pays 6.5% a year on $200,000. After how many years have the payments added up to $200,000? (Ignore interest.)",a:15.38,tol:0.05,hints:[[6.5,"Divide: 200,000 ÷ 13,000."]],why:"200,000 ÷ 13,000 ≈ 15.4 years: about age 80 if bought at 65."},
+  {t:"read",html:"<p>Trade-offs:</p><p>• The money is gone: nothing for heirs (unless you buy a guarantee period), and no access for emergencies.<br>• Most payments are <b>fixed</b>, so inflation erodes them: at 3% a year, a payment buys about 26% less after 10 years.<br>• Rates depend on age and interest rates when you buy.</p><p>A common approach: cover essential spending with CPP, OAS and maybe an annuity, and invest the rest for flexibility.</p>"},
   {t:"gen",n:3}
 ]}
 

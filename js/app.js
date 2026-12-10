@@ -426,6 +426,28 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  rrif:function(root){
+    var T={71:5.28,72:5.40,73:5.53,74:5.67,75:5.82,76:5.98,77:6.17,78:6.36,79:6.58,80:6.82,81:7.08,82:7.38,83:7.71,84:8.08,85:8.51,86:8.99,87:9.55,88:10.21,89:10.99,90:11.92,91:13.06,92:14.49,93:16.34,94:18.79,95:20};
+    function rate(a){return a<71?100/(90-a):T[Math.min(a,95)]}
+    root.innerHTML='<div id="rfg"></div>'+slider("rfa","Age:",65,95,1,71,"");
+    bind(root,["rfa"],function(){
+      var a=val(root,"rfa"),items=[];for(var x=65;x<=95;x++)items.push([String(x),Math.round(rate(x)*100)/100]);
+      var r=rate(a);
+      root.querySelector("#rfg").innerHTML=figN({k:"hist",items:items,hl:a-65,vals:false,max:20,cap:"Minimum withdrawal by age (%)",
+        note:"Age "+a+": at least "+U.fmt(r,2)+"% this year, "+U.money(Math.round(5000*r))+" from a $500,000 RRIF."});
+    });
+  },
+  seqrisk:function(root){
+    var R=[-20,-12,-5,3,6,8,10,12,15,18];
+    function run(rs,w){var b=1e6;for(var i=0;i<25;i++){b-=w;if(b<=0)return[0,i+1];b*=1+(i<10?rs[i]:5)/100}return[Math.round(b),0]}
+    root.innerHTML='<div id="sqg"></div>'+slider("sqw","Withdrawal each year ($):",20000,70000,5000,45000,"");
+    bind(root,["sqw"],function(){
+      var w=val(root,"sqw"),g=run(R.slice().reverse(),w),b=run(R,w);
+      function lab(x){return x[1]?"ran out in year "+x[1]:U.money(x[0])+" left"}
+      root.querySelector("#sqg").innerHTML=figN({k:"bars",items:[["Good years first",g[0],"fc1"],["Bad years first",b[0],"fbad"]],u:"$",lw:118,max:1800000,
+        note:"$1,000,000, real returns, 25 years. Good first: "+lab(g)+". Bad first: "+lab(b)+"."});
+    });
+  },
   lossav:function(root){
     root.innerHTML='<div id="lag"></div>'+slider("law","Win ($), vs. losing $100:",0,300,10,150,"")+slider("lak","Losses feel ×",1,3,0.25,2,"");
     bind(root,["law","lak"],function(){
