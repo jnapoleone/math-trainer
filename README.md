@@ -33,6 +33,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 29, Behavioural finance:** loss aversion and framing · anchoring and mental accounting · overconfidence and trading · chasing returns and panic selling · present bias and automation
 **Unit 30, Retirement withdrawals:** three ways to withdraw · RRSP to RRIF · which account first? · sequence risk up close · annuities: buying a pension
 **Unit 31, Linear algebra lite:** vectors are arrays · the dot product · matrices: many dot products at once · solving two equations · diversification in matrix form
+**Unit 32, Corporate finance:** the cost of capital · project cash flows · choosing projects · debt and leverage · paying shareholders
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

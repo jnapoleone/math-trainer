@@ -426,6 +426,25 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  npvprof:function(root){
+    var A=[-1000,1000,200,50],B=[-1000,100,300,1050];
+    function npv(c,r){return c.reduce(function(s,x,i){return s+x/Math.pow(1+r,i)},0)}
+    var sa=[],sb=[];for(var k=0;k<=25;k++){sa.push(Math.round(npv(A,k/100)));sb.push(Math.round(npv(B,k/100)))}
+    root.innerHTML='<div id="npg"></div>'+slider("npr","Discount rate:",0,25,1,8,"%");
+    bind(root,["npr"],function(){
+      var r=val(root,"npr"),a=sa[r],b=sb[r],best=Math.max(a,b)<=0?"neither":a>b?"A":"B";
+      root.querySelector("#npg").innerHTML=figN({k:"line",s:[sa,sb],names:["A: fast payback","B: slow payback"],x:["0%","25%"],lo:-300,hi:500,u:"$",marks:[[0,r,""],[1,r,""]],
+        note:"At "+r+"%: NPV of A "+U.money(a)+", B "+U.money(b)+". Pick "+best+". IRRs (where each line crosses $0): A 20.1%, B 15.2%. The lines cross at about 11%."});
+    });
+  },
+  roelev:function(root){
+    root.innerHTML='<div id="rlg"></div>'+slider("rla","Return on assets:",-5,15,1,10,"%")+slider("rld","Debt per $1 of equity:",0,3,0.25,1,"");
+    bind(root,["rla","rld"],function(){
+      var roa=val(root,"rla"),de=val(root,"rld"),roe=roa+(roa-5)*de;
+      root.querySelector("#rlg").innerHTML=figN({k:"bars",items:[["Return on assets",roa,roa<0?"fbad":"fc1"],["Return on equity",Math.round(roe*100)/100,roe<0?"fbad":"fgood"]],u:"%",dp:2,lw:118,max:45,zero:0.4,
+        note:"Debt costs 5%, no taxes. ROE = ROA + (ROA − 5) × D/E."});
+    });
+  },
   solve2:function(root){
     root.innerHTML='<div id="s2g"></div>'+slider("s2r","Target return:",3,8,0.25,6,"%");
     bind(root,["s2r"],function(){

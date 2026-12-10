@@ -3540,6 +3540,151 @@ var SKILLS={
       [["Each asset's expected return","Returns go in a separate vector."],["The correlations, all equal to 1","Correlations of an asset with itself are 1, but the covariance matrix holds σ² there."]],
       "Off the diagonal: covariances ρσᵢσⱼ. The matrix is symmetric, and portfolio variance is wᵀΣw.");
   }
+]},
+
+"cf-wacc":{name:"Cost of capital",gens:[
+  function(){
+    var E=pick([60,70,80]),D=100-E,rE=pick([9,10,12]),rD=pick([4,5,6]),t=pick([25,26.5]),a=r2(E/100*rE+D/100*rD*(1-t/100));
+    return{t:"num",q:"A company is funded "+E+"% by equity and "+D+"% by debt (market values). Equity costs "+rE+"%, debt "+rD+"% before tax, and the tax rate is "+t+"%. What's the WACC?",a:a,post:"%",tol:0.02,
+      fig:{k:"split",parts:[["Equity at "+rE+"%",E,"fc1"],["Debt at "+rD+"% × (1 − "+t/100+")",D,"fc2"]],u:"%",nopct:true},
+      hints:[[r2(E/100*rE+D/100*rD),"Interest is tax-deductible: use "+rD+"% × (1 − "+t/100+") for debt."]],why:"0."+E+" × "+rE+" + 0."+(D<10?"0"+D:D)+" × "+rD+" × "+r4(1-t/100)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var rf=pick([3,3.5,4]),b=pick([0.8,1,1.2,1.5]),m=pick([5,5.5,6]),a=r2(rf+b*m);
+    return{t:"num",q:"CAPM: cost of equity = risk-free rate + β × market risk premium. Risk-free "+rf+"%, β = "+b+", market risk premium "+m+"%. What's the cost of equity?",a:a,post:"%",tol:0.01,
+      hints:[[r2((rf+m)*b),"Only the premium is scaled by β: "+rf+" + "+b+" × "+m+"."]],why:rf+" + "+b+" × "+m+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var rD=pick([5,6,7,8]),t=pick([25,30]),a=r2(rD*(1-t/100));
+    return{t:"num",q:"A company borrows at "+rD+"%. Interest is tax-deductible and its tax rate is "+t+"%. What's its after-tax cost of debt?",a:a,post:"%",tol:0.01,
+      hints:[[r2(rD*t/100),"That's the tax saved. The cost is what's left: "+rD+"% × (1 − "+t/100+")."]],why:rD+"% × "+r2(1-t/100)+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var N=pick([10,20,50]),P=pick([20,40,60]),D=pick([200,400,600]),E=N*P,a=r2(E/(E+D)*100);
+    return{t:"num",q:"A company has "+N+" million shares at "+money(P)+" and "+money(D)+" million of debt. What % of its capital is equity? (Use market values.)",a:a,post:"%",tol:0.05,
+      hints:[[r2(D/(E+D)*100),"That's the debt share. Equity is "+N+" × "+P+" = "+fmt(E)+" million."]],why:"Equity "+fmt(E)+"M ÷ ("+fmt(E)+"M + "+fmt(D)+"M) = "+fmt(a)+"%"};
+  },
+  function(){
+    return choice("A utility with a 7% WACC considers a risky venture into crypto mining. What discount rate should it use?","A higher rate that matches the venture's risk",
+      [["Its 7% WACC","The WACC fits projects as risky as the company's average. This one is riskier."],["The risk-free rate","That would make almost any risky project look good."]],
+      "Discount at the project's own risk. Using one company-wide rate makes risky projects look too good and safe ones too bad.");
+  }
+]},
+
+"cf-cash":{name:"Project cash flows",gens:[
+  function(){
+    var EBIT=pick([200,300,500]),t=pick([25,30]),Dp=pick([50,80,100]),Cx=pick([60,120,150]),W=pick([10,20,30]),a=r2(EBIT*(1-t/100)+Dp-Cx-W);
+    return{t:"num",q:"A project's EBIT is "+money(EBIT)+"k; tax rate "+t+"%; depreciation "+money(Dp)+"k; capital spending "+money(Cx)+"k; working capital rises "+money(W)+"k. What's its free cash flow, in $k?",a:a,pre:"$",
+      fig:{k:"table",title:"Free cash flow ($k)",rows:[["EBIT × (1 − tax)",r2(EBIT*(1-t/100))],["+ Depreciation",Dp,"sub"],["− Capital spending",-Cx,"sub neg"],["− Rise in working capital",-W,"sub neg"],["Free cash flow","?","total"]]},
+      hints:[[r2(EBIT*(1-t/100)),"Add back depreciation (not cash), then subtract capex and the rise in working capital."]],why:fmt(EBIT*(1-t/100))+" + "+Dp+" − "+Cx+" − "+W+" = "+money(a)+"k"};
+  },
+  function(){
+    var Dp=pick([20000,50000,100000]),t=pick([25,30]),a=Dp*t/100;
+    return{t:"num",q:"A machine is depreciated "+money(Dp)+" a year. Depreciation isn't cash, but it cuts taxable income. At a "+t+"% tax rate, how much tax does it save each year?",a:a,pre:"$",
+      hints:[[Dp*(1-t/100),"The saving is the tax on the depreciation: "+fmt(Dp)+" × "+t+"%."]],why:money(Dp)+" × "+t+"% = "+money(a)+": the depreciation tax shield."};
+  },
+  function(){
+    var C=pick([100000,250000,500000]),S=pick([0,10000,50000]),n=pick([5,10]),a=(C-S)/n;
+    return{t:"num",q:"Equipment costs "+money(C)+", lasts "+n+" years and can be sold for "+money(S)+" at the end. Straight-line depreciation per year?",a:a,pre:"$",
+      hints:S?[[C/n,"Subtract the "+money(S)+" salvage value first."]]:[[C,"Spread it over "+n+" years."]],why:"("+money(C)+" − "+money(S)+") ÷ "+n+" = "+money(a)};
+  },
+  function(){
+    var X=pick([50000,80000,120000]);
+    return choice("You already paid "+money(X)+" for a market study about a new product. Deciding whether to launch, how should that "+money(X)+" count?","Ignore it: it's spent whatever you decide",
+      [["Subtract it from the project's NPV","It's a sunk cost: it doesn't change with your decision."],["Add it to the first year's costs","It's already gone; only future, incremental cash flows count."]],
+      "Count only cash flows that change because of the decision. Sunk costs never do (Unit 29).");
+  },
+  function(){
+    var X=pick([300000,500000,800000]);
+    return choice("A project would use land the company already owns. The land could be sold for "+money(X)+". How should the project treat it?","Count the "+money(X)+" as a cost: it's given up",
+      [["As free: the company already owns it","Using it means not selling it. That's an opportunity cost."],["At what the company paid for it years ago","The old price is sunk. What matters is what you give up today."]],
+      "Opportunity costs are real costs: the value of the best alternative use.");
+  }
+]},
+
+"cf-rank":{name:"Choosing projects",gens:[
+  function(){
+    var C=pick([50000,120000,200000]),A=pick([20000,25000,40000]),a=r2(C/A);
+    return{t:"num",q:"A project costs "+money(C)+" and returns "+money(A)+" a year. What's its payback period, in years?",a:a,tol:0.01,
+      hints:[[r2(A/C),"Flip it: cost ÷ yearly cash."]],why:money(C)+" ÷ "+money(A)+" = "+fmt(a)+" years"};
+  },
+  function(){
+    var f=pick([[30,40,50],[20,50,60],[40,40,80]]),C=100,cum=0,y=0;while(cum+f[y]<C){cum+=f[y];y++}var a=r2(y+(C-cum)/f[y]);
+    return{t:"num",q:"A project costs $100k. Cash flows: "+f.map(function(x,i){return "year "+(i+1)+" $"+x+"k"}).join(", ")+". What's the payback period, in years?",a:a,tol:0.01,
+      fig:{k:"bars",items:f.map(function(x,i){return["Year "+(i+1),x]}),u:"",lw:60},
+      hints:[[y+1,"Payback falls partway through year "+(y+1)+": "+y+" + "+(C-cum)+" ÷ "+f[y]+"."]],why:"After "+y+" years: $"+cum+"k. Still need $"+(C-cum)+"k of year "+(y+1)+"'s $"+f[y]+"k: "+y+" + "+(C-cum)+"/"+f[y]+" = "+fmt(a)+" years."};
+  },
+  function(){
+    var C=pick([100,200,400]),pv=pick([1.1,1.25,0.9,1.4])*C,a=r2(pv/C);
+    return{t:"num",q:"A project costs $"+C+"k. Its future cash flows are worth $"+fmt(pv)+"k in present value. What's its profitability index (PV ÷ cost)? 2 decimals.",a:a,tol:0.005,
+      hints:[[r2(pv-C),"That's the NPV. The index is a ratio: "+fmt(pv)+" ÷ "+C+"."]],why:fmt(pv)+" ÷ "+C+" = "+fmt(a)+(a>1?". Above 1: positive NPV.":". Below 1: negative NPV.")};
+  },
+  function(){
+    var C=pick([1000,2000]),A=pick([600,1200]),B=pick([700,1300]),r=pick([8,10]),a=r2(-C+A/(1+r/100)+B/Math.pow(1+r/100,2));
+    return{t:"num",q:"A project costs "+money(C)+" now and pays "+money(A)+" in year 1 and "+money(B)+" in year 2. At a "+r+"% cost of capital, what's its NPV? (Use − if negative.)",a:a,pre:"$",tol:0.5,
+      hints:[[A+B-C,"Discount each year: "+A+" ÷ "+r2(1+r/100)+" + "+B+" ÷ "+r2(1+r/100)+"²."]],why:"−"+fmt(C)+" + "+fmt(A)+" ÷ "+r2(1+r/100)+" + "+fmt(B)+" ÷ "+r4(Math.pow(1+r/100,2))+" = "+money(a)};
+  },
+  function(){
+    return choice("You can do only one of two projects. A: IRR 20%, NPV $110k. B: IRR 15%, NPV $180k. Same cost of capital. Which adds more value?","B: the higher NPV",
+      [["A: the higher IRR","IRR is a rate, not an amount. NPV says how many dollars of value each adds."],["Either: both beat the cost of capital","Both are good, but you can only pick one. Pick the bigger NPV."]],
+      "For mutually exclusive projects, rank by NPV. IRR can favour small or fast-payback projects that add less value.");
+  }
+]},
+
+"cf-lev":{name:"Leverage and capital structure",gens:[
+  function(){
+    var roa=pick([8,10,12]),rD=pick([4,5,6]),de=pick([0.5,1,2]),a=r2(roa+(roa-rD)*de);
+    return{t:"num",q:"Ignoring taxes: a company earns "+roa+"% on its assets, borrows at "+rD+"%, and has "+de+" of debt for every $1 of equity. What's its return on equity? (ROE = ROA + (ROA − r_D) × D/E)",a:a,post:"%",tol:0.01,
+      hints:[[roa,"Debt magnifies the return: add the spread, "+roa+" − "+rD+", times D/E."]],why:roa+" + ("+roa+" − "+rD+") × "+de+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var roa=pick([1,2,3]),rD=pick([5,6]),de=pick([1,2]),a=r2(roa+(roa-rD)*de);
+    return{t:"num",q:"Bad year: assets earn only "+roa+"%. Debt costs "+rD+"% and D/E = "+de+". What's the return on equity? (Use − if negative.)",a:a,post:"%",tol:0.01,
+      hints:[[roa,"When assets earn less than the debt costs, leverage hurts: ("+roa+" − "+rD+") × "+de+"."]],why:roa+" + ("+roa+" − "+rD+") × "+de+" = "+fmt(a)+"%. Leverage cuts both ways."};
+  },
+  function(){
+    var D=pick([10,50,100]),rD=pick([5,6]),t=pick([25,30]),a=r2(D*rD/100*t/100);
+    return{t:"num",q:"A company has $"+D+" million of debt at "+rD+"% and a "+t+"% tax rate. How much tax does the interest save each year, in $ millions?",a:a,pre:"$",tol:0.005,
+      hints:[[r2(D*rD/100),"That's the interest. The saving is "+t+"% of it."]],why:D+" × "+rD+"% × "+t+"% = $"+fmt(a)+"M: the interest tax shield."};
+  },
+  function(){
+    var EBIT=pick([30,50,80]),I=pick([5,10,20]),a=r2(EBIT/I);
+    return{t:"num",q:"EBIT is $"+EBIT+"M and interest is $"+I+"M. What's the interest coverage ratio (EBIT ÷ interest)?",a:a,tol:0.01,
+      hints:[[r2(I/EBIT),"Flip it: EBIT on top."]],why:EBIT+" ÷ "+I+" = "+fmt(a)+"×. Lenders get nervous below about 2–3×."};
+  },
+  function(){
+    return choice("With no taxes, bankruptcy costs or other frictions, how does swapping equity for debt change a company's total value?","It doesn't: it only splits the same cash flows differently",
+      [["It raises it: debt is cheaper","Debt is cheaper, but it makes the equity riskier, so equity's cost rises to match."],["It lowers it: debt is risky","Without bankruptcy costs, risk is only moved around, not created."]],
+      "That's Modigliani–Miller. In practice, tax shields push toward debt and distress costs push back.");
+  }
+]},
+
+"cf-pay":{name:"Paying shareholders",gens:[
+  function(){
+    var D=pick([1,1.5,2.4,3]),P=pick([30,40,60,80]),a=r2(D/P*100);
+    return{t:"num",q:"A stock pays "+money(D)+" a year in dividends and trades at "+money(P)+". What's the dividend yield?",a:a,post:"%",tol:0.01,
+      hints:[[r2(P/D),"Dividend ÷ price, as a %."]],why:D+" ÷ "+P+" = "+fmt(a)+"%"};
+  },
+  function(){
+    var NI=pick([100,200,400]),Dv=pick([0.3,0.4,0.6])*NI,a=r2(Dv/NI*100);
+    return{t:"num",q:"Net income is $"+NI+"M and dividends are $"+fmt(Dv)+"M. What's the payout ratio?",a:a,post:"%",tol:0.01,
+      hints:[[r2(NI/Dv*100),"Dividends ÷ earnings."]],why:fmt(Dv)+" ÷ "+NI+" = "+fmt(a)+"%. The other "+fmt(100-a)+"% is kept to reinvest."};
+  },
+  function(){
+    var NI=pick([100,120,200]),N=pick([50,100]),B=pick([100,200]),P=pick([20,40]),n2=N-B/P,a=r2(NI/n2);
+    return{t:"num",q:"Net income $"+NI+"M, "+N+"M shares. The company spends $"+B+"M buying back shares at "+money(P)+". Ignoring the interest the cash would have earned, what's the new EPS?",a:a,pre:"$",tol:0.005,
+      hints:[[r2(NI/N),"That's EPS before. The buyback removes "+fmt(B/P)+"M shares."]],why:"Shares: "+N+" − "+B+"/"+P+" = "+fmt(n2)+"M. EPS = "+NI+" ÷ "+fmt(n2)+" = "+money(a)+", up from "+money(r2(NI/N))+"."};
+  },
+  function(){
+    var P=pick([50,80]),D=pick([1,2]),a=P-D;
+    return{t:"num",q:"A stock trades at "+money(P)+" just before paying a "+money(D)+" dividend. Ignoring taxes and other news, where should it open after the dividend?",a:a,pre:"$",
+      hints:[[P,"The cash left the company, so each share is worth "+money(D)+" less."]],why:money(P)+" − "+money(D)+" = "+money(a)+". You're no richer: "+money(D)+" moved from the share to your account."};
+  },
+  function(){
+    return choice("Ignoring taxes, a company returns $100M to shareholders by dividend or by buying back shares. Which leaves shareholders better off overall?","Neither: the same $100M leaves the company either way",
+      [["The buyback: EPS goes up","EPS rises because there are fewer shares, but the company is worth $100M less."],["The dividend: it's real cash","A buyback is cash too, paid to those who sell."]],
+      "Value is the same; differences come from taxes, signalling and flexibility. In Canada, dividends and capital gains are taxed differently.");
+  }
 ]}
 
 };
@@ -5151,6 +5296,52 @@ var UNITS=[
   {t:"num",q:"50% stocks (16% volatility), 50% bonds (6%), correlation 0. What's the portfolio's volatility? (2 decimals)",a:8.54,post:"%",tol:0.02,hints:[[11,"That's the weighted average, true only when ρ = 1."]],why:"√(0.25 × 256 + 0.25 × 36) = √73 ≈ 8.54%, well below the 11% average."},
   {t:"read",html:"<p>With many assets, put every variance and covariance in a <b>covariance matrix Σ</b>: variances σᵢ² on the diagonal, covariances ρσᵢσⱼ off it. Then portfolio variance is a matrix sandwich:</p><p><span class='f'>σ² = wᵀ Σ w</span></p><p>That's Σ × w (a vector), then a dot product with w. The two-asset formula above is exactly this, written out.</p>",
     code:"const variance =\n  dot(w, matVec(Sigma, w));\nconst vol = Math.sqrt(variance);"},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"cf",title:"Corporate finance",blurb:"How companies decide: the cost of capital (WACC), project cash flows, ranking projects, debt and leverage, and paying shareholders.",lessons:[
+
+{id:"cf-1",title:"The cost of capital",skill:"cf-wacc",steps:[
+  {t:"read",html:"<p>A company is funded by <b>equity</b> (shareholders) and <b>debt</b> (lenders). Each wants a return. The blended cost is the <b>weighted average cost of capital</b>:</p><p><span class='f'>WACC = E/V × r<sub>E</sub> + D/V × r<sub>D</sub> × (1 − t)</span></p><p>V = E + D at market values. The (1 − t) is there because interest is tax-deductible. The WACC is the hurdle rate: projects as risky as the company must earn at least this, or they destroy value.</p>",
+    fig:{k:"split",parts:[["Equity: 70% at 10%",70,"fc1"],["Debt: 30% at 5% × (1 − 0.25)",30,"fc2"]],u:"%",nopct:true},
+    code:"const wacc = (E / V) * rE\n  + (D / V) * rD * (1 - tax);"},
+  {t:"num",q:"From the chart: 70% equity at 10%, 30% debt at 5% before tax, tax rate 25%. What's the WACC?",a:8.13,post:"%",tol:0.01,hints:[[8.5,"Use the after-tax cost of debt: 5% × 0.75 = 3.75%."]],why:"0.7 × 10 + 0.3 × 3.75 = 7 + 1.125 = 8.125%"},
+  {t:"read",html:"<p>Where does r<sub>E</sub> come from? A common answer is <b>CAPM</b> (Unit 18 covered the idea of a required return):</p><p><span class='f'>r<sub>E</sub> = risk-free + β × market risk premium</span></p><p>β measures how much the stock moves with the market: 1 is average, 1.5 swings 50% more.</p>"},
+  {t:"num",q:"Risk-free 3.5%, β = 1.2, market risk premium 5.5%. What's the cost of equity?",a:10.1,post:"%",tol:0.01,hints:[[10.8,"Only the premium is multiplied by β: 3.5 + 1.2 × 5.5."]],why:"3.5 + 6.6 = 10.1%"},
+  {t:"gen",n:3}
+]},
+
+{id:"cf-2",title:"Project cash flows",skill:"cf-cash",steps:[
+  {t:"read",html:"<p>To value a project, discount its <b>free cash flow</b>: cash it actually generates, after taxes and investment.</p><p><span class='f'>FCF = EBIT × (1 − t) + depreciation − capital spending − rise in working capital</span></p><p>Depreciation is added back because it's not a cash payment; it only lowers taxes (the <b>depreciation tax shield</b>). Working capital is cash tied up in inventory and unpaid bills.</p>",
+    fig:{k:"table",title:"Free cash flow ($k)",rows:[["EBIT × (1 − 25%)",300],["+ Depreciation",60,"sub"],["− Capital spending",-100,"sub neg"],["− Rise in working capital",-20,"sub neg"],["Free cash flow","?","total"]]},
+    code:"const fcf = ebit * (1 - tax) + dep\n  - capex - deltaNwc;"},
+  {t:"num",q:"From the table: what's the free cash flow, in $k?",a:240,pre:"$",hints:[[300,"Add depreciation, then subtract capex and working capital."],[360,"Subtract the capex and working capital too."]],why:"300 + 60 − 100 − 20 = $240k"},
+  {t:"read",html:"<p>Only <b>incremental</b> cash flows count: what changes because you do the project.</p><p>• <b>Sunk costs</b> (a study already paid for): ignore.<br>• <b>Opportunity costs</b> (land you could sell instead): count.<br>• <b>Side effects</b> (a new product eating sales of an old one): count.<br>• <b>Financing</b> (interest): leave out. It's in the discount rate, the WACC.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"cf-3",title:"Choosing projects",skill:"cf-rank",steps:[
+  {t:"read",html:"<p>Unit 9 introduced NPV and IRR. Companies use three rules, and they can disagree:</p><p>• <b>NPV</b>: dollars of value added at the cost of capital. The best rule.<br>• <b>IRR</b>: the rate where NPV = 0. Easy to compare, but ignores scale and timing.<br>• <b>Payback</b>: years to earn the cost back. Simple, but ignores everything after.</p><p>Two $1,000 projects. A pays back fast ($1,000, $200, $50). B pays later ($100, $300, $1,050). Slide the discount rate:</p>",widget:"npvprof"},
+  {t:"num",q:"Project B costs $1,000 and pays $100, $300, then $1,050. What's its payback period, in years?",a:2.57,tol:0.01,hints:[[3,"After 2 years it's recovered $400. It needs $600 of year 3's $1,050."]],why:"2 + 600 ÷ 1,050 ≈ 2.57 years. A pays back in 1 year, yet B adds more value at 8%."},
+  {t:"choice",q:"The cost of capital is 8%. A has the higher IRR (20% vs 15%); B has the higher NPV ($183 vs $137). You can do only one. Which?",opts:["B: the higher NPV","A: the higher IRR","A: it pays back faster"],a:0,fb:{1:"IRR is a rate. NPV is the value added in dollars, which is what you want most of.",2:"Payback ignores B's big final year."},why:"Rank mutually exclusive projects by NPV at your cost of capital. Above about 11%, A would win."},
+  {t:"gen",n:3}
+]},
+
+{id:"cf-4",title:"Debt and leverage",skill:"cf-lev",steps:[
+  {t:"read",html:"<p>Borrowing magnifies returns to shareholders, both ways. Ignoring taxes:</p><p><span class='f'>ROE = ROA + (ROA − r<sub>D</sub>) × D/E</span></p><p class='ex'>Assets earn 10%, debt costs 5%, $1 of debt per $1 of equity: ROE = 10 + (10 − 5) × 1 = 15%</p><p>If assets earn <i>less</i> than the debt costs, leverage drags ROE below ROA.</p>",widget:"roelev",code:"const roe = roa + (roa - rD) * (D / E);"},
+  {t:"num",q:"Assets earn only 2%, debt costs 5%, D/E = 1. What's the return on equity? (Use − if negative.)",a:-1,post:"%",hints:[[2,"Leverage works against you here: (2 − 5) × 1 = −3."]],why:"2 + (2 − 5) × 1 = −1%"},
+  {t:"read",html:"<p>So how much debt? <b>Modigliani–Miller</b>: in a world without taxes or bankruptcy costs, it doesn't matter. Debt is cheaper, but it makes equity riskier by exactly enough to cancel out.</p><p>In the real world, two forces pull against each other:</p><p>• <b>Tax shield</b>: interest is deductible, so debt saves tax (debt × rate × tax rate each year).<br>• <b>Distress costs</b>: too much debt risks missed payments, lost customers and bankruptcy.</p><p>Lenders watch <b>interest coverage</b> = EBIT ÷ interest. Below about 2–3× gets nervous.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"cf-5",title:"Paying shareholders",skill:"cf-pay",steps:[
+  {t:"read",html:"<p>Profit not reinvested can go back to shareholders two ways:</p><p>• <b>Dividends</b>: cash to every shareholder. <b>Dividend yield</b> = dividend ÷ price; <b>payout ratio</b> = dividends ÷ earnings.<br>• <b>Buybacks</b>: the company buys its own shares. Fewer shares, so each owns more.</p><p>Ignoring taxes, they're worth the same: either way the cash leaves the company, and the company is worth that much less.</p>",
+    fig:{k:"bars",items:[["Before: 50M shares",2,"fc1"],["After a $200M buyback",2.22,"fgood"]],u:"$",dp:2,lw:150,note:"EPS with $100M of net income; shares bought at $40"}},
+  {t:"num",q:"From the chart: $100M of net income, 50M shares. The company buys back $200M of stock at $40. What's the new EPS?",a:2.22,pre:"$",tol:0.005,hints:[[2,"That's before. $200M ÷ $40 = 5M shares fewer."]],why:"50M − 5M = 45M shares. $100M ÷ 45M ≈ $2.22"},
+  {t:"read",html:"<p>Higher EPS doesn't mean shareholders gained: the company also has $200M less cash. Real differences come from <b>taxes</b> (in Canada, eligible dividends get a dividend tax credit; buybacks create capital gains only for those who sell), <b>signals</b> (cutting a dividend is read as bad news) and <b>flexibility</b> (buybacks are easier to stop).</p>",
+    code:"const newShares =\n  shares - spent / price;\nconst eps = netIncome / newShares;"},
   {t:"gen",n:3}
 ]}
 
