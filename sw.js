@@ -1,7 +1,7 @@
 /* Offline support. Network first, so new versions show up right away; the cached copy is used only offline.
    Never caches the sync requests (they go to Google, not this site). */
-const CACHE = 'mt-v31';
-const CORE = ['./', 'index.html', 'js/content.js?v=31', 'js/figs.js?v=31', 'js/sync.js?v=31', 'js/app.js?v=31', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const CACHE = 'mt-v32';
+const CORE = ['./', 'index.html', 'js/content.js?v=32', 'js/figs.js?v=32', 'js/sync.js?v=32', 'js/app.js?v=32', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -426,6 +426,22 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  solve2:function(root){
+    root.innerHTML='<div id="s2g"></div>'+slider("s2r","Target return:",3,8,0.25,6,"%");
+    bind(root,["s2r"],function(){
+      var R=val(root,"s2r"),x=10000*(R-3)/5,y=10000-x;
+      root.querySelector("#s2g").innerHTML=figN({k:"split",parts:[["Stocks (8%)",Math.round(x),"fc1"],["Bonds (3%)",Math.round(y),"fc2"]],u:"$",total:"Total",
+        note:"x + y = 10,000 and 0.08x + 0.03y = "+U.fmt(R*100,0)+", so x = 10,000 × ("+U.fmt(R,2)+" − 3) ÷ 5."});
+    });
+  },
+  covmix:function(root){
+    root.innerHTML='<div id="cvg"></div>'+slider("cvw","In stocks:",0,100,5,60,"%")+slider("cvp","Correlation ρ:",-1,1,0.1,0.2,"");
+    bind(root,["cvw","cvp"],function(){
+      var w=val(root,"cvw")/100,p=val(root,"cvp"),a=16,b=6,avg=w*a+(1-w)*b,vol=Math.sqrt(Math.max(0,w*w*a*a+(1-w)*(1-w)*b*b+2*w*(1-w)*p*a*b));
+      root.querySelector("#cvg").innerHTML=figN({k:"bars",items:[["Weighted average",Math.round(avg*10)/10,"fmuted"],["Actual volatility",Math.round(vol*10)/10,"fgood"]],u:"%",dp:1,lw:118,max:16,
+        note:"Stocks 16%, bonds 6%. The gap between the bars is what diversification saves."});
+    });
+  },
   rrif:function(root){
     var T={71:5.28,72:5.40,73:5.53,74:5.67,75:5.82,76:5.98,77:6.17,78:6.36,79:6.58,80:6.82,81:7.08,82:7.38,83:7.71,84:8.08,85:8.51,86:8.99,87:9.55,88:10.21,89:10.99,90:11.92,91:13.06,92:14.49,93:16.34,94:18.79,95:20};
     function rate(a){return a<71?100/(90-a):T[Math.min(a,95)]}
