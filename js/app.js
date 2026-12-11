@@ -426,6 +426,23 @@ function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 var WIDGETS={
+  intestate:function(root){
+    root.innerHTML='<div id="itg"></div>'+slider("ite","Estate ($):",100000,2000000,50000,950000,"")+slider("itk","Children:",0,4,1,2,"");
+    bind(root,["ite","itk"],function(){
+      var E=val(root,"ite"),k=val(root,"itk"),sp=k===0||E<=350000?E:350000+(E-350000)*(k===1?0.5:1/3),each=k?(E-sp)/k:0,parts=[["Spouse",Math.round(sp),"fc1"]];
+      for(var i=1;i<=k;i++)parts.push(["Child "+i,Math.round(each),i%2?"fc2":"fgood"]);
+      root.querySelector("#itg").innerHTML=figN({k:"split",parts:parts,u:"$",total:"Estate",
+        note:"Ontario, married spouse, no will. A common-law partner would get nothing under these rules; with no spouse, the children split it all."});
+    });
+  },
+  deathtax:function(root){
+    root.innerHTML='<div id="dtg"></div>'+slider("dtr","RRSP or RRIF ($):",0,1000000,25000,400000,"")+slider("dtg2","Unrealized capital gains ($):",0,1000000,25000,200000,"");
+    bind(root,["dtr","dtg2"],function(){
+      var R=val(root,"dtr"),G=val(root,"dtg2"),tr=Math.round(R*0.45),tg=Math.round(G*0.5*0.5);
+      root.querySelector("#dtg").innerHTML=figN({k:"bars",items:[["Tax on the RRSP/RRIF",tr,"fbad"],["Tax on gains",tg,"fc2"],["Left to a spouse",0,"fgood"]],u:"$",lw:140,max:450000,
+        note:"Rough: RRSP/RRIF taxed at a 45% average, gains ½ taxable at 50%. Total with no spouse: "+U.money(tr+tg)+". Left to a spouse, both roll over: $0 now."});
+    });
+  },
   npvprof:function(root){
     var A=[-1000,1000,200,50],B=[-1000,100,300,1050];
     function npv(c,r){return c.reduce(function(s,x,i){return s+x/Math.pow(1+r,i)},0)}

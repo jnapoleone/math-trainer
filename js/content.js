@@ -3685,6 +3685,130 @@ var SKILLS={
       [["The buyback: EPS goes up","EPS rises because there are fewer shares, but the company is worth $100M less."],["The dividend: it's real cash","A buyback is cash too, paid to those who sell."]],
       "Value is the same; differences come from taxes, signalling and flexibility. In Canada, dividends and capital gains are taxed differently.");
   }
+]},
+
+"est-will":{name:"Wills and intestacy",gens:[
+  function(){
+    var E=pick([500000,800000,1100000,1400000]),n=pick([1,2,3]),f=n===1?1/2:1/3,a=Math.round(350000+(E-350000)*f);
+    return{t:"num",q:"Ontario example, no will: a married spouse gets the first $350,000, then "+(n===1?"half":"a third")+" of the rest (with "+(n===1?"one child":n+" children")+"). The estate is "+money(E)+". How much does the spouse get?",a:a,pre:"$",tol:1,
+      fig:{k:"split",parts:[["Spouse: first $350,000",350000,"fc1"],["The rest",E-350000,"fmuted"]],u:"$",total:"Estate"},
+      hints:[[Math.round(E*f),"The spouse gets $350,000 first, then "+(n===1?"half":"a third")+" of what's left."],[350000,"Add the spouse's share of the remaining "+money(E-350000)+"."]],
+      why:"$350,000 + "+(n===1?"½":"⅓")+" × "+money(E-350000)+" = "+money(a)};
+  },
+  function(){
+    var E=pick([650000,950000,1250000]),n=pick([2,3,4]),a=Math.round((E-350000)*2/3/n);
+    return{t:"num",q:"Same rules, "+n+" children: the spouse gets $350,000 plus a third of the rest; the children split the other two thirds equally. The estate is "+money(E)+". How much does each child get?",a:a,pre:"$",tol:1,
+      hints:[[Math.round(E/n),"First take out the spouse's $350,000 and their third."],[Math.round((E-350000)*2/3),"That's all the children together. Split it "+n+" ways."]],
+      why:"⅔ × "+money(E-350000)+" = "+money(Math.round((E-350000)*2/3))+", ÷ "+n+" = "+money(a)};
+  },
+  function(){
+    return choice("In Ontario, someone dies with no will. Their common-law partner of 15 years: what do they inherit under the intestacy rules?","Nothing automatically: they'd have to go to court for support",
+      [["The same as a married spouse","Ontario's intestacy rules only cover married spouses."],["Half the estate","There's no automatic share for a common-law partner."]],
+      "One of the strongest reasons for a will if you're not married. Rules differ by province: some do include common-law partners.");
+  },
+  function(){
+    var c=pick([["Who carries out your will: gathering assets, paying debts and taxes, and handing out what's left?","Your executor (in Ontario, the estate trustee)",[["Your lawyer, automatically","A lawyer can help, but you name the executor."],["The government","Only if nobody suitable applies."]]],
+      ["Your children are 4 and 7. Where do you name who should raise them if you die?","In your will",[["In a power of attorney","Those cover you while you're alive but unable to decide."],["Nowhere: the court always decides","A court makes the final call, but your choice in the will carries a lot of weight."]]]]);
+    return choice(c[0],c[1],c[2],"A will names the executor and a guardian for minor children, and says who gets what.");
+  }
+]},
+
+"est-tax":{name:"Taxes at death",gens:[
+  function(){
+    var A=pick([50000,100000,200000]),V=A+pick([100000,200000,400000]),a=(V-A)/2;
+    return{t:"num",q:"At death you're treated as selling everything (a deemed disposition). Your non-registered shares cost "+money(A)+" and are worth "+money(V)+". Half of a capital gain is taxable. What's the taxable capital gain?",a:a,pre:"$",
+      hints:[[V/2,"The gain is value minus cost: "+fmt(V)+" − "+fmt(A)+"."],[V-A,"Only half of a capital gain is taxable."]],why:"("+money(V)+" − "+money(A)+") × ½ = "+money(a)};
+  },
+  function(){
+    var G=pick([200000,300000,500000]),t=pick([45,50,53]),a=r2(G/2*t/100);
+    return{t:"num",q:"A "+money(G)+" capital gain is triggered at death. Half is taxable, at a "+t+"% marginal rate. How much tax?",a:a,pre:"$",
+      hints:[[r2(G*t/100),"Only half of the gain is taxed."]],why:money(G)+" × ½ × "+t+"% = "+money(a)};
+  },
+  function(){
+    var B=pick([300000,500000,800000]),t=pick([40,45,48]),a=B*t/100;
+    return{t:"num",q:"A RRIF of "+money(B)+" goes to adult children, not a spouse. The whole balance is income on the final tax return, taxed at an average of about "+t+"%. How much tax?",a:a,pre:"$",
+      hints:[[B/2*t/100,"RRIF money isn't a capital gain: all of it is income."]],why:money(B)+" × "+t+"% = "+money(a)+". A huge final income pushes most of it into top brackets."};
+  },
+  function(){
+    return choice("Which account usually creates the biggest tax bill at death, if there's no spouse to roll it to?","The RRSP or RRIF: the whole balance counts as income",
+      [["The TFSA","TFSA balances pass tax-free (only growth after death is taxable)."],["A non-registered account","Only the gains are taxed, and only half of them."]],
+      "Left to a spouse, an RRSP or RRIF can roll over tax-deferred to their own plan.");
+  },
+  function(){
+    return choice("You leave your RRSP to your spouse. What happens to the tax?","It rolls into their RRSP or RRIF and is taxed later, when they withdraw",
+      [["It's all taxed on your final return","That's what happens without a spouse (or eligible dependent)."],["It's tax-free forever","It's deferred, not forgiven."]],
+      "Spousal rollovers also apply to capital property: the gain is deferred until the spouse sells or dies.");
+  }
+]},
+
+"est-prob":{name:"Probate and beneficiaries",gens:[
+  function(){
+    var E=pick([300000,500000,850000,1200000]),a=r2((E-50000)*0.015);
+    return{t:"num",q:"Ontario's estate administration tax (probate): nothing on the first $50,000, then 1.5% of the rest. An estate going through probate is worth "+money(E)+". How much tax?",a:a,pre:"$",
+      hints:[[r2(E*0.015),"The first $50,000 is free."]],why:"1.5% × ("+money(E)+" − $50,000) = "+money(a)};
+  },
+  function(){
+    var R=pick([200000,400000,600000]),a=r2(R*0.015);
+    return{t:"num",q:"Your "+money(R)+" RRSP names your daughter as beneficiary, so it goes straight to her instead of through your estate. At Ontario's 1.5% probate rate, how much probate does that avoid?",a:a,pre:"$",
+      hints:[[r2(R*0.15),"1.5% is 0.015, not 0.15."]],why:money(R)+" × 1.5% = "+money(a)+". (Income tax on the RRSP is still owed by the estate.)"};
+  },
+  function(){
+    return choice("Which of these passes outside your estate, avoiding probate?","An RRSP with a named beneficiary",
+      [["A non-registered account in your name alone","It goes through your estate under your will."],["Your car, left to a friend in your will","Anything distributed by the will goes through the estate."]],
+      "Named beneficiaries on RRSPs, RRIFs, TFSAs and life insurance, and joint ownership with right of survivorship, skip the estate. (In Quebec, notarial wills don't need probate at all.)");
+  },
+  function(){
+    return choice("To avoid probate, a parent adds an adult child to their investment account as a joint owner. What's the main risk?","The child's creditors or a divorce could reach the money, and siblings may fight over it",
+      [["None: it's the standard way to avoid probate","It can backfire: the child legally co-owns it."],["The account becomes taxable to the child","Tax stays with the parent in most cases. The legal risks are the issue."]],
+      "Probate is 1.5% in Ontario. Saving it can cost far more if things go wrong. Get advice before using joint ownership.");
+  }
+]},
+
+"est-home":{name:"Homes, cottages and the tax bill",gens:[
+  function(){
+    var A=pick([150000,200000,300000]),V=A+pick([300000,400000,600000]),t=pick([50,53]),a=r2((V-A)/2*t/100);
+    return{t:"num",q:"A family cottage cost "+money(A)+" and is worth "+money(V)+" at death. It isn't your principal residence. Half the gain is taxable at "+t+"%. How much tax is owed?",a:a,pre:"$",
+      hints:[[r2((V-A)*t/100),"Only half the gain is taxable."],[r2(V/2*t/100),"Tax the gain, not the whole value: "+fmt(V)+" − "+fmt(A)+"."]],why:"("+money(V)+" − "+money(A)+") × ½ × "+t+"% = "+money(a)};
+  },
+  function(){
+    var A=pick([150000,200000]),R=pick([30000,50000,80000]),V=pick([550000,650000]),a=V-A-R;
+    return{t:"num",q:"A cottage cost "+money(A)+". You later spent "+money(R)+" on a new wing (a capital improvement, which adds to its cost base). It's worth "+money(V)+". What's the capital gain?",a:a,pre:"$",
+      hints:[[V-A,"Improvements add to the cost base: subtract the "+money(R)+" too."]],why:money(V)+" − ("+money(A)+" + "+money(R)+") = "+money(a)+". Keep renovation receipts."};
+  },
+  function(){
+    var G=pick([400000,600000,900000]);
+    return choice("Your family home, designated as your principal residence for every year you owned it, has gained "+money(G)+". How much capital gains tax is owed at death?","$0",
+      [[money(G*0.25),"That's what an ordinary half-taxable gain might cost. The principal residence exemption removes it."],[money(G*0.5),"The principal residence exemption covers the whole gain."]],
+      "A family can designate one property per year. Usually that's the home, but it can be the cottage if its gain per year is bigger.");
+  },
+  function(){
+    return choice("You own a home and a cottage. Only one can be your principal residence for a given year. Which should you usually designate?","Whichever has the bigger gain per year owned",
+      [["Always the home you live in most","You can designate any property you ordinarily inhabit, including a cottage."],["Whichever is worth more","Value doesn't matter: the exemption shelters gains, so pick the bigger gain per year."]],
+      "A last-to-die life insurance policy is also commonly used to pay the tax on a cottage, so it doesn't have to be sold.");
+  }
+]},
+
+"est-share":{name:"Fair shares and gifts",gens:[
+  function(){
+    var T=pick([1200000,1500000,1800000]),n=3,C=pick([300000,400000]),a=Math.round(T/n-C);
+    return{t:"num",q:"Your estate is worth "+money(T)+" in total, including a cottage worth "+money(C)+" that goes to one of your "+n+" children. To keep it equal, how much cash should that child get on top of the cottage?",a:a,pre:"$",tol:1,
+      hints:[[Math.round(T/n),"That's each child's equal share. The cottage counts toward it."]],why:money(T)+" ÷ "+n+" = "+money(Math.round(T/n))+" each. Cottage "+money(C)+", plus "+money(a)+" cash."};
+  },
+  function(){
+    var A=pick([20000,50000]),V=A+pick([30000,60000,100000]),a=(V-A)/2;
+    return{t:"num",q:"While alive, you give your adult son stock worth "+money(V)+" that you bought for "+money(A)+". Gifting it counts as selling it at today's value. What's your taxable capital gain?",a:a,pre:"$",
+      hints:[[0,"There's no gift tax, but a gift of appreciated property triggers your capital gain."],[V-A,"Only half of a capital gain is taxable."]],why:"("+money(V)+" − "+money(A)+") × ½ = "+money(a)};
+  },
+  function(){
+    return choice("Does Canada have a gift tax or an inheritance tax?","No, but gifting or dying with appreciated assets counts as selling them",
+      [["Yes: 40% on gifts above $10,000","That resembles the US system, not Canada's."],["Only on gifts to non-family","Canada has no gift tax at all."]],
+      "Cash gifts to adult children are tax-free. Gifts to a spouse or minor children can bring attribution rules: income may be taxed back to you.");
+  },
+  function(){
+    return choice("When should you review your will and beneficiary designations?","After big life changes: marriage, separation, a child, a move to another province",
+      [["Only once, when you write it","Life changes can make an old will wrong, or partly invalid."],["Every year, by law","There's no legal requirement; review it when life changes."]],
+      "Check that beneficiary designations match the will. A designation on an RRSP usually beats the will for that account.");
+  }
 ]}
 
 };
@@ -4533,7 +4657,7 @@ var UNITS=[
     code:"assert(assets === liabilities + equity); // it always balances"},
   {t:"read",html:"<p><b>Current</b> means due or usable within a year. The <b>current ratio</b> asks: can it pay the bills due this year?</p>",
     fig:{k:"table",title:"Balance sheet ($M)",rows:[["Assets","","head"],["Cash",100,"sub"],["Owed by customers",150,"sub"],["Inventory",150,"sub"],["Current assets",400,"total"],["Buildings and equipment",800,"sub"],["Total assets",1200,"total hl"],["Liabilities and equity","","head"],["Current liabilities",250,"sub"],["Long-term debt",450,"sub"],["Shareholders' equity",500,"sub"],["Total",1200,"total hl"]]}},
-  {t:"num",q:"From that balance sheet: current assets $400M, current liabilities $250M. What's the current ratio?",a:1.6,tol:0.01,hints:[[0.63,"Flip it: current assets ÷ current liabilities."],[150,"Divide, don't subtract."]],why:"400 ÷ 250 = 1.6: it has $1.60 of short-term assets per $1 of short-term bills."},
+  {fig:{k:"table",title:"Balance sheet ($M)",rows:[["Assets","","head"],["Cash",100,"sub"],["Owed by customers",150,"sub"],["Inventory",150,"sub"],["Current assets",400,"total"],["Buildings and equipment",800,"sub"],["Total assets",1200,"total hl"],["Liabilities and equity","","head"],["Current liabilities",250,"sub"],["Long-term debt",450,"sub"],["Shareholders' equity",500,"sub"],["Total",1200,"total hl"]]},t:"num",q:"From that balance sheet: current assets $400M, current liabilities $250M. What's the current ratio?",a:1.6,tol:0.01,hints:[[0.63,"Flip it: current assets ÷ current liabilities."],[150,"Divide, don't subtract."]],why:"400 ÷ 250 = 1.6: it has $1.60 of short-term assets per $1 of short-term bills."},
   {t:"num",q:"Long-term debt is $450M and equity $500M. What's the debt-to-equity ratio?",a:0.9,tol:0.01,fig:{k:"pie",parts:[["Debt",450,"fc2"],["Equity",500,"fc1"]],u:"$",dp:0,center:"Funding"},hints:[[1.11,"Debt on top: 450 ÷ 500."]],why:"450 ÷ 500 = 0.9. More debt means bigger swings in profit, and more risk (like leverage in Unit 12)."},
   {t:"gen",n:3}
 ]},
@@ -4673,7 +4797,7 @@ var UNITS=[
 {id:"bayes-1",title:"Conditional probability",skill:"bayes-cond",steps:[
   {t:"read",html:"<p><b>P(A | B)</b> reads \"the chance of A <b>given</b> B\": out of the cases where B happened, how often did A?</p><p><span class='f'>P(A | B) = P(A and B) ÷ P(B)</span></p><p>In counts: zoom in on the B group, then count A inside it.</p>",
     fig:{k:"grid",n:8,n2:32,cap:"40 own stocks (coloured): 8 of them also own bonds"},code:"const pAgivenB = countBoth / countB;"},
-  {t:"num",q:"From that picture: given someone owns stocks, what's the chance they also own bonds?",a:20,post:"%",hints:[[8,"That's out of all 100. Only count the 40 stock owners."],[40,"That's the share who own stocks."]],why:"8 ÷ 40 = 20%"},
+  {fig:{k:"grid",n:8,n2:32,cap:"40 own stocks (coloured): 8 of them also own bonds"},t:"num",q:"From that picture: given someone owns stocks, what's the chance they also own bonds?",a:20,post:"%",hints:[[8,"That's out of all 100. Only count the 40 stock owners."],[40,"That's the share who own stocks."]],why:"8 ÷ 40 = 20%"},
   {t:"choice",q:"Almost all NBA players are tall. Does that mean most tall people play in the NBA?",opts:["No: P(tall | NBA) isn't P(NBA | tall)","Yes","Only very tall people"],a:0,fb:{1:"Flipping the condition changes the question completely.",2:"Even among very tall people, almost none play in the NBA."},why:"The two directions can be wildly different. The next lessons show how to flip them correctly."},
   {t:"gen",n:3}
 ]},
@@ -4692,7 +4816,7 @@ var UNITS=[
 {id:"bayes-3",title:"Bayes' rule",skill:"bayes-rule",steps:[
   {t:"read",html:"<p>The counting trick, as a formula. H is the idea (hypothesis), E the evidence:</p><p><span class='f'>P(H | E) = P(E | H) × P(H) ÷ P(E)</span></p><p>P(H) is your <b>prior</b>, what you believed before. P(H | E) is the <b>posterior</b>, after the evidence. P(E) counts every way E can happen: through H and through not-H.</p>",
     fig:{k:"tree",root:"Startup",b:[["20% succeed","80% experienced founder"],["80% fail","30% experienced founder"]]},code:"const pE = pEgivenH * pH + pEgivenNotH * (1 - pH);\nconst posterior = pEgivenH * pH / pE;"},
-  {t:"num",q:"From that tree: a startup has an experienced founder. What's its chance of success?",a:40,post:"%",tol:0.05,hints:[[80,"That's P(experienced | success). Flip it."],[16,"That's P(success and experienced). Divide by all experienced: 0.16 + 0.24."]],why:"0.2 × 0.8 = 0.16; 0.8 × 0.3 = 0.24. 0.16 ÷ 0.40 = 40%: up from 20%, but still less likely than not."},
+  {fig:{k:"tree",root:"Startup",b:[["20% succeed","80% experienced founder"],["80% fail","30% experienced founder"]]},t:"num",q:"From that tree: a startup has an experienced founder. What's its chance of success?",a:40,post:"%",tol:0.05,hints:[[80,"That's P(experienced | success). Flip it."],[16,"That's P(success and experienced). Divide by all experienced: 0.16 + 0.24."]],why:"0.2 × 0.8 = 0.16; 0.8 × 0.3 = 0.24. 0.16 ÷ 0.40 = 40%: up from 20%, but still less likely than not."},
   {t:"gen",n:3}
 ]},
 
@@ -5121,7 +5245,7 @@ var UNITS=[
   {t:"num",q:"Your child has $2,000 of unused grant room. If you put in $5,000 a year, how many years until it's all used? (Each year: $500 for that year plus $500 catch-up.)",a:4,hints:[[2,"Only $500 of each year's $1,000 is catch-up."]],why:"$2,000 ÷ $500 a year = 4 years."},
   {t:"read",html:"<p>When the student withdraws for school:</p><p>• <b>Contributions</b> come back <b>tax-free</b>: you already paid tax on that money.<br>• <b>Grants and growth</b> come out as Educational Assistance Payments, taxed as the <b>student's</b> income. Students usually earn little, so the tax is often small or zero.</p>",
     fig:{k:"split",parts:[["Contributions",36000,"fc1"],["Grants",7200,"fgood"],["Growth",20000,"fc2"]],u:"$",total:"Total"}},
-  {t:"num",q:"From that RESP, how much is taxed as the student's income?",a:27200,pre:"$",hints:[[63200,"Contributions come back tax-free."],[20000,"The grants are taxed too, once they come out."]],why:"$7,200 + $20,000 = $27,200"},
+  {fig:{k:"split",parts:[["Contributions",36000,"fc1"],["Grants",7200,"fgood"],["Growth",20000,"fc2"]],u:"$",total:"Total"},t:"num",q:"From that RESP, how much is taxed as the student's income?",a:27200,pre:"$",hints:[[63200,"Contributions come back tax-free."],[20000,"The grants are taxed too, once they come out."]],why:"$7,200 + $20,000 = $27,200"},
   {t:"read",html:"<p>If the child doesn't go to school after high school, you get your contributions back tax-free and the grants go back to the government. The growth can move into your RRSP if you have room (up to $50,000), or come out taxed with an extra 20%. A plan can stay open for many years, and a family plan can switch to a sibling.</p>"},
   {t:"gen",n:3}
 ]},
@@ -5190,7 +5314,7 @@ var UNITS=[
 {id:"beh-4",title:"Chasing returns and panic selling",skill:"beh-chase",steps:[
   {t:"read",html:"<p>Money pours into funds after great years and flees after bad ones. So the average investor buys high and sells low, and earns <b>less than the funds they own</b>. Researchers measure this as the gap between a fund's return and its investors' dollar-weighted return.</p>",
     fig:{k:"bars",items:[["Year 1 (you had $1,000)",20,"fgood"],["Year 2 (you had $11,200)",-20,"fbad"]],u:"%",lw:150,note:"You added $10,000 after the good year"}},
-  {t:"num",q:"From that chart: you put in $1,000, it grew 20%, you added $10,000, then it fell 20%. You put in $11,000. What do you have now?",a:8960,pre:"$",hints:[[10560,"That treats all $11,000 as in for both years. Year 2 applied to $11,200."]],why:"($1,200 + $10,000) × 0.8 = $8,960. You lost $2,040, while the fund itself was down only 4%."},
+  {fig:{k:"bars",items:[["Year 1 (you had $1,000)",20,"fgood"],["Year 2 (you had $11,200)",-20,"fbad"]],u:"%",lw:150,note:"You added $10,000 after the good year"},t:"num",q:"From that chart: you put in $1,000, it grew 20%, you added $10,000, then it fell 20%. You put in $11,000. What do you have now?",a:8960,pre:"$",hints:[[10560,"That treats all $11,000 as in for both years. Year 2 applied to $11,200."]],why:"($1,200 + $10,000) × 0.8 = $8,960. You lost $2,040, while the fund itself was down only 4%."},
   {t:"read",html:"<p>Panic selling is the same mistake in reverse. The biggest up days tend to come right around the worst days, so selling in a crash and waiting for calm usually means missing the rebound. Slide how long the seller waits:</p>",widget:"panic"},
   {t:"gen",n:3}
 ]},
@@ -5229,7 +5353,7 @@ var UNITS=[
 {id:"wd-3",title:"Which account first?",skill:"wd-order",steps:[
   {t:"read",html:"<p>The order you draw from accounts changes your lifetime tax. Two ideas:</p><p>• <b>Smooth your taxable income.</b> Tax brackets are progressive (Unit 10), so $40,000 a year for 20 years is taxed less than $20,000 for 10 years then $60,000 for 10.<br>• <b>The early years are cheap.</b> Between retiring and starting CPP, OAS and RRIF minimums, your income may be low. Withdrawing some RRSP money then, an <b>RRSP meltdown</b>, fills low brackets that would otherwise go unused.</p>",
     fig:{k:"bars",items:[["Withdraw at 20% now",6000,"fgood"],["Withdraw at 35% later",10500,"fbad"]],u:"$",lw:132,note:"Tax on $30,000 of RRSP money"}},
-  {t:"num",q:"From that chart: how much tax does withdrawing the $30,000 early save?",a:4500,pre:"$",hints:[[6000,"That's the tax now. Subtract it from the tax later."]],why:"$10,500 − $6,000 = $4,500"},
+  {fig:{k:"bars",items:[["Withdraw at 20% now",6000,"fgood"],["Withdraw at 35% later",10500,"fbad"]],u:"$",lw:132,note:"Tax on $30,000 of RRSP money"},t:"num",q:"From that chart: how much tax does withdrawing the $30,000 early save?",a:4500,pre:"$",hints:[[6000,"That's the tax now. Subtract it from the tax later."]],why:"$10,500 − $6,000 = $4,500"},
   {t:"read",html:"<p>Watch the <b>OAS clawback</b>: above a threshold (about $90,000 of income; it rises yearly), OAS shrinks by 15% of the excess. Large RRIF withdrawals late in life can trigger it. And from 65, couples can <b>split</b> up to half of RRIF income to even out their tax.</p><p><b>TFSA</b> withdrawals aren't income at all, so they're handy for big one-off costs, and a good account to leave to heirs.</p>",
     code:"const clawback = 0.15\n  * Math.max(0, income - threshold);"},
   {t:"num",q:"Your income is $104,000. The OAS threshold is $90,000. How much OAS is clawed back?",a:2100,pre:"$",hints:[[15600,"Only the part above $90,000 counts."]],why:"15% × $14,000 = $2,100"},
@@ -5307,7 +5431,7 @@ var UNITS=[
   {t:"read",html:"<p>A company is funded by <b>equity</b> (shareholders) and <b>debt</b> (lenders). Each wants a return. The blended cost is the <b>weighted average cost of capital</b>:</p><p><span class='f'>WACC = E/V × r<sub>E</sub> + D/V × r<sub>D</sub> × (1 − t)</span></p><p>V = E + D at market values. The (1 − t) is there because interest is tax-deductible. The WACC is the hurdle rate: projects as risky as the company must earn at least this, or they destroy value.</p>",
     fig:{k:"split",parts:[["Equity: 70% at 10%",70,"fc1"],["Debt: 30% at 5% × (1 − 0.25)",30,"fc2"]],u:"%",nopct:true},
     code:"const wacc = (E / V) * rE\n  + (D / V) * rD * (1 - tax);"},
-  {t:"num",q:"From the chart: 70% equity at 10%, 30% debt at 5% before tax, tax rate 25%. What's the WACC?",a:8.13,post:"%",tol:0.01,hints:[[8.5,"Use the after-tax cost of debt: 5% × 0.75 = 3.75%."]],why:"0.7 × 10 + 0.3 × 3.75 = 7 + 1.125 = 8.125%"},
+  {fig:{k:"split",parts:[["Equity: 70% at 10%",70,"fc1"],["Debt: 30% at 5% × (1 − 0.25)",30,"fc2"]],u:"%",nopct:true},t:"num",q:"From the chart: 70% equity at 10%, 30% debt at 5% before tax, tax rate 25%. What's the WACC?",a:8.13,post:"%",tol:0.01,hints:[[8.5,"Use the after-tax cost of debt: 5% × 0.75 = 3.75%."]],why:"0.7 × 10 + 0.3 × 3.75 = 7 + 1.125 = 8.125%"},
   {t:"read",html:"<p>Where does r<sub>E</sub> come from? A common answer is <b>CAPM</b> (Unit 18 covered the idea of a required return):</p><p><span class='f'>r<sub>E</sub> = risk-free + β × market risk premium</span></p><p>β measures how much the stock moves with the market: 1 is average, 1.5 swings 50% more.</p>"},
   {t:"num",q:"Risk-free 3.5%, β = 1.2, market risk premium 5.5%. What's the cost of equity?",a:10.1,post:"%",tol:0.01,hints:[[10.8,"Only the premium is multiplied by β: 3.5 + 1.2 × 5.5."]],why:"3.5 + 6.6 = 10.1%"},
   {t:"gen",n:3}
@@ -5317,7 +5441,7 @@ var UNITS=[
   {t:"read",html:"<p>To value a project, discount its <b>free cash flow</b>: cash it actually generates, after taxes and investment.</p><p><span class='f'>FCF = EBIT × (1 − t) + depreciation − capital spending − rise in working capital</span></p><p>Depreciation is added back because it's not a cash payment; it only lowers taxes (the <b>depreciation tax shield</b>). Working capital is cash tied up in inventory and unpaid bills.</p>",
     fig:{k:"table",title:"Free cash flow ($k)",rows:[["EBIT × (1 − 25%)",300],["+ Depreciation",60,"sub"],["− Capital spending",-100,"sub neg"],["− Rise in working capital",-20,"sub neg"],["Free cash flow","?","total"]]},
     code:"const fcf = ebit * (1 - tax) + dep\n  - capex - deltaNwc;"},
-  {t:"num",q:"From the table: what's the free cash flow, in $k?",a:240,pre:"$",hints:[[300,"Add depreciation, then subtract capex and working capital."],[360,"Subtract the capex and working capital too."]],why:"300 + 60 − 100 − 20 = $240k"},
+  {fig:{k:"table",title:"Free cash flow ($k)",rows:[["EBIT × (1 − 25%)",300],["+ Depreciation",60,"sub"],["− Capital spending",-100,"sub neg"],["− Rise in working capital",-20,"sub neg"],["Free cash flow","?","total"]]},t:"num",q:"From the table: what's the free cash flow, in $k?",a:240,pre:"$",hints:[[300,"Add depreciation, then subtract capex and working capital."],[360,"Subtract the capex and working capital too."]],why:"300 + 60 − 100 − 20 = $240k"},
   {t:"read",html:"<p>Only <b>incremental</b> cash flows count: what changes because you do the project.</p><p>• <b>Sunk costs</b> (a study already paid for): ignore.<br>• <b>Opportunity costs</b> (land you could sell instead): count.<br>• <b>Side effects</b> (a new product eating sales of an old one): count.<br>• <b>Financing</b> (interest): leave out. It's in the discount rate, the WACC.</p>"},
   {t:"gen",n:3}
 ]},
@@ -5339,9 +5463,54 @@ var UNITS=[
 {id:"cf-5",title:"Paying shareholders",skill:"cf-pay",steps:[
   {t:"read",html:"<p>Profit not reinvested can go back to shareholders two ways:</p><p>• <b>Dividends</b>: cash to every shareholder. <b>Dividend yield</b> = dividend ÷ price; <b>payout ratio</b> = dividends ÷ earnings.<br>• <b>Buybacks</b>: the company buys its own shares. Fewer shares, so each owns more.</p><p>Ignoring taxes, they're worth the same: either way the cash leaves the company, and the company is worth that much less.</p>",
     fig:{k:"bars",items:[["Before: 50M shares",2,"fc1"],["After a $200M buyback",2.22,"fgood"]],u:"$",dp:2,lw:150,note:"EPS with $100M of net income; shares bought at $40"}},
-  {t:"num",q:"From the chart: $100M of net income, 50M shares. The company buys back $200M of stock at $40. What's the new EPS?",a:2.22,pre:"$",tol:0.005,hints:[[2,"That's before. $200M ÷ $40 = 5M shares fewer."]],why:"50M − 5M = 45M shares. $100M ÷ 45M ≈ $2.22"},
+  {t:"num",q:"Same company ($100M of net income, 50M shares), but the buyback is $200M at $50 a share. What's the new EPS?",a:2.17,pre:"$",tol:0.005,hints:[[2,"That's before. $200M ÷ $50 = 4M shares fewer."],[2.22,"That was at $40. At $50, only 4M shares are bought."]],why:"50M − 4M = 46M shares. $100M ÷ 46M ≈ $2.17"},
   {t:"read",html:"<p>Higher EPS doesn't mean shareholders gained: the company also has $200M less cash. Real differences come from <b>taxes</b> (in Canada, eligible dividends get a dividend tax credit; buybacks create capital gains only for those who sell), <b>signals</b> (cutting a dividend is read as bad news) and <b>flexibility</b> (buybacks are easier to stop).</p>",
     code:"const newShares =\n  shares - spent / price;\nconst eps = netIncome / newShares;"},
+  {t:"gen",n:3}
+]}
+
+]},
+
+{id:"est",title:"Estate planning and wills",blurb:"What happens to your money when you die: wills, taxes at death, probate, homes and cottages, and fair shares (Canadian rules, Ontario examples).",lessons:[
+
+{id:"est-1",title:"Why a will matters",skill:"est-will",steps:[
+  {t:"read",html:"<p>A <b>will</b> says who gets what, names an <b>executor</b> (estate trustee in Ontario) to carry it out, and names a <b>guardian</b> for minor children.</p><p>Without one, you die <b>intestate</b> and provincial rules decide. Ontario's, as an example:</p><p>• Married spouse, no children: the spouse gets everything.<br>• Spouse and children: the spouse gets the first <b>$350,000</b>, then half the rest (one child) or a third (two or more). The children share what's left.<br>• <b>Common-law partners get nothing</b> automatically.</p><p>Rules differ by province. This is general information, not legal advice.</p>",
+    code:"const share = kids === 1 ? 1/2 : 1/3;\nconst spouse = 350000\n  + (estate - 350000) * share;"},
+  {t:"read",html:"<p>Slide the estate size and number of children to see the Ontario split with no will:</p>",widget:"intestate"},
+  {t:"num",q:"No will, Ontario. A $950,000 estate, a married spouse and two children. How much does the spouse get?",a:550000,pre:"$",hints:[[316666.67,"The spouse gets $350,000 first."],[350000,"Plus a third of the remaining $600,000."]],why:"$350,000 + ⅓ × $600,000 = $550,000. Each child gets $200,000."},
+  {t:"read",html:"<p>Also part of an estate plan: <b>powers of attorney</b>, for property and for personal care. They name who decides for you if you're alive but can't decide yourself, after a stroke, say. A will does nothing until you die.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"est-2",title:"Taxes at death",skill:"est-tax",steps:[
+  {t:"read",html:"<p>Canada has no inheritance tax, but your final tax return can be large:</p><p>• <b>Deemed disposition</b>: you're treated as selling everything at market value. Half of each capital gain is taxable.<br>• <b>RRSPs and RRIFs</b>: the whole balance counts as income that year, often taxed at top rates.<br>• <b>TFSAs</b>: pass tax-free.</p><p>Leaving things to a <b>spouse</b> defers it: RRSPs roll into their plan and gains carry over, taxed only when they sell or die.</p>",
+    fig:{k:"bars",items:[["RRIF $400,000",180000,"fbad"],["Stock gain $200,000",50000,"fc2"],["TFSA $100,000",0,"fgood"]],u:"$",lw:132,note:"Rough tax at death with no spouse (RRIF at ~45% average; gain ½ taxable at 50%)"}},
+  {t:"num",q:"Your non-registered shares have a $300,000 gain at death. Half is taxable, at 50%. How much tax?",a:75000,pre:"$",hints:[[150000,"Only half of the gain is taxable."]],why:"$300,000 × ½ × 50% = $75,000"},
+  {t:"read",html:"<p>Try your own mix:</p>",widget:"deathtax"},
+  {t:"gen",n:3}
+]},
+
+{id:"est-3",title:"Probate and beneficiaries",skill:"est-prob",steps:[
+  {t:"read",html:"<p><b>Probate</b> is the court confirming the will and the executor. Provinces charge a fee or tax on assets that pass through the estate. Ontario's estate administration tax: nothing on the first $50,000, then <b>1.5%</b>.</p><p>Some assets <b>skip the estate</b>, and so skip probate:</p><p>• RRSPs, RRIFs, TFSAs and life insurance with a <b>named beneficiary</b>.<br>• Property held <b>jointly with right of survivorship</b> (common for spouses).</p><p>They're also paid out faster, and stay private: a probated will becomes a public record.</p>",
+    fig:{k:"split",parts:[["Named beneficiaries: no probate",600000,"fgood"],["Through the estate: probate",400000,"fc1"]],u:"$",total:"Everything you own"},
+    code:"const probate = 0.015\n  * Math.max(0, estate - 50000);"},
+  {fig:{k:"split",parts:[["Named beneficiaries: no probate",600000,"fgood"],["Through the estate: probate",400000,"fc1"]],u:"$",total:"Everything you own"},t:"num",q:"From the chart: $400,000 goes through the estate. What's Ontario's probate tax on it?",a:5250,pre:"$",hints:[[6000,"The first $50,000 is free."]],why:"1.5% × $350,000 = $5,250. Had everything gone through the estate: 1.5% × $950,000 = $14,250."},
+  {t:"read",html:"<p>Be careful with tricks to dodge probate. Adding an adult child as joint owner of your accounts can expose the money to their creditors or divorce, and cause fights among siblings. Saving 1.5% isn't worth that. Get advice.</p>"},
+  {t:"gen",n:3}
+]},
+
+{id:"est-4",title:"Homes, cottages and the tax bill",skill:"est-home",steps:[
+  {t:"read",html:"<p>Your <b>principal residence</b> is usually exempt from capital gains tax. A family can designate one property per year.</p><p>A <b>cottage</b> that isn't designated is taxed like any other gain at death: half the gain is taxable. A big tax bill can force a sale. Common fixes:</p><p>• Keep receipts: <b>capital improvements</b> (a new roof, an addition) add to the cost base and shrink the gain.<br>• Designate the property with the bigger <b>gain per year</b> as the principal residence.<br>• A <b>last-to-die life insurance</b> policy sized to pay the tax.</p>",
+    fig:{k:"wf",items:[["Worth at death",700000],["Bought for",-200000],["Improvements",-50000]],total:"Gain",u:"$"}},
+  {fig:{k:"wf",items:[["Worth at death",700000],["Bought for",-200000],["Improvements",-50000]],total:"Gain",u:"$"},t:"num",q:"From the chart: a $450,000 gain on a cottage, half taxable at 50%. How much tax is owed?",a:112500,pre:"$",hints:[[225000,"Only half the gain is taxable. Then apply 50%."]],why:"$450,000 × ½ × 50% = $112,500"},
+  {t:"gen",n:3}
+]},
+
+{id:"est-5",title:"Fair shares and gifts",skill:"est-share",steps:[
+  {t:"read",html:"<p><b>Equal isn't always simple.</b> If one child gets the cottage, count its value toward their share and top up the others with cash. Also remember the tax: an RRSP left to one child and a TFSA to another may look equal but aren't. The estate pays the RRSP's tax, out of everyone's share.</p>",
+    fig:{k:"bars",items:[["Child 1: cottage + cash",500000,"fc1"],["Child 2: cash",500000,"fc2"],["Child 3: cash",500000,"fc2"]],u:"$",lw:150,note:"$1,500,000 estate; the cottage is worth $400,000"}},
+  {fig:{k:"bars",items:[["Child 1: cottage + cash",500000,"fc1"],["Child 2: cash",500000,"fc2"],["Child 3: cash",500000,"fc2"]],u:"$",lw:150,note:"$1,500,000 estate; the cottage is worth $400,000"},t:"num",q:"From the chart: how much cash goes to child 1 along with the $400,000 cottage?",a:100000,pre:"$",hints:[[500000,"That's the full equal share. The cottage counts toward it."]],why:"$500,000 − $400,000 = $100,000"},
+  {t:"read",html:"<p><b>Gifts while alive</b>: Canada has no gift tax. Cash gifts to adult children are simply tax-free, and you get to see them used. But giving away appreciated property (shares, a cottage) counts as selling it, so you pay tax on the gain. Gifts to a spouse or minor child can trigger attribution rules, taxing the income back to you.</p><p>Review your will and beneficiary designations after big changes: marriage, separation, children, a move.</p>"},
   {t:"gen",n:3}
 ]}
 
