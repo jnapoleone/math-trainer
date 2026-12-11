@@ -51,4 +51,6 @@ Scripts load as `js/*.js?v=N`. When you change any of them, bump `N` in `index.h
 - The web app URL and `SYNC_KEY` are entered on each device and kept only in that browser. Never put them in the code: Pages sites are public.
 - Log fields must match `WORD` in `Code.gs` (letters, digits, `_.:-`). Never log anything typed beyond numbers.
 - After changing `Code.gs`, the user pastes it into Apps Script and redeploys as a new version of the same deployment, which keeps the URL.
-- localStorage keys (`mt.v1`, `mt.prefs`, `mt.sync`, `mt.queue`, `mt.device`): renaming them loses progress on devices.
+- localStorage keys (`mt.v1`, `mt.prefs`, `mt.sync`, `mt.queue`, `mt.device`, `mt.sess`): renaming them loses progress on devices.
+- `mt.sess` holds the session in progress (its generated steps, position and score so far), saved at every step, so leaving mid-lesson keeps your place. The home screen offers Resume, and tapping that lesson resumes it. `doneAt` marks a step whose answer was already counted, so resuming skips it rather than counting it twice. It is cleared when the session finishes.
+- Every question has a "Stuck? Show me how" sheet: a worked example (the same generator with new numbers, or for a fixed lesson question a problem from the lesson's skill) and the lesson's explanation again. A generator's `why` is shown there as the worked solution, so write it as the full calculation, not just the result.

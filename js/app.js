@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 var UNITS=MT.UNITS,SKILLS=MT.SKILLS,U=MT.util;
-var K_STATE="mt.v1",K_PREFS="mt.prefs";
+var K_STATE="mt.v1",K_PREFS="mt.prefs",K_SESS="mt.sess";
 var INTERVALS=[0,1,3,7,16,35,60,90,120,180]; /* days until the next review, by box */
 var app=document.getElementById("app");
 
@@ -103,9 +103,12 @@ function home(){
     +'<div class="stat"><b>'+streak()+'</b><span>day streak</span></div>'
     +'<div class="stat ringbox">'+ring(d.n,prefs.goal)+'<span class="ringtxt"><b>'+d.n+'</b>/'+prefs.goal+'</span><span>today</span></div>'
     +'<div class="stat"><b>'+totalXp()+'</b><span>XP</span></div></div>';
+  var sv=savedSess();
+  if(sv)h+='<div class="hero resume"><span class="kicker">Pick up where you left off</span><span class="title">'+esc(sv.title)+'</span><span class="sub">Step '+(sv.i+1)+' of '+sv.steps.length+'</span>'
+    +'<div class="row"><button class="btn primary" data-act="resume">Resume</button><button class="btn ghost" data-act="discard">Start fresh</button></div></div>';
   if(due.length)h+='<button class="hero review" data-act="review"><span class="kicker">Review</span><span class="title">'+due.length+' skill'+(due.length>1?"s":"")+' due</span><span class="sub">'+due.map(function(id){return SKILLS[id].name}).slice(0,3).join(" · ")+'</span></button>';
-  if(nx)h+='<button class="hero" data-act="lesson" data-id="'+nx.id+'"><span class="kicker">'+(Object.keys(state.lessons).length?"Next lesson":"Start here")+'</span><span class="title">'+esc(nx.title)+'</span><span class="sub">'+esc(nx.unit.title)+' · lesson '+(nx.unit.lessons.indexOf(nx)+1)+'</span></button>';
-  else if(!due.length)h+='<div class="hero done"><span class="title">All lessons done</span><span class="sub">Practise any skill below. New units are on the way.</span></div>';
+  if(nx&&!(sv&&sv.lesson===nx.id))h+='<button class="hero" data-act="lesson" data-id="'+nx.id+'"><span class="kicker">'+(Object.keys(state.lessons).length?"Next lesson":"Start here")+'</span><span class="title">'+esc(nx.title)+'</span><span class="sub">'+esc(nx.unit.title)+' · lesson '+(nx.unit.lessons.indexOf(nx)+1)+'</span></button>';
+  else if(!nx&&!due.length)h+='<div class="hero done"><span class="title">All lessons done</span><span class="sub">Practise any skill below. New units are on the way.</span></div>';
   UNITS.forEach(function(u,ui){
     h+='<section class="unit"><h2><span>Unit '+(ui+1)+'</span>'+esc(u.title)+'</h2><p>'+esc(u.blurb)+'</p><ol>';
     u.lessons.forEach(function(l,li){
@@ -119,10 +122,13 @@ function home(){
   app.innerHTML=h;app.className="home";
   on('[data-act="settings"]',"click",settings);
   on('[data-act="review"]',"click",startReview);
+  on('[data-act="resume"]',"click",resume);
+  on('[data-act="discard"]',"click",function(){clearSess();home()});
   on('[data-act="lesson"]',"click",function(){openLesson(BY_ID[this.dataset.id])});
 }
 
 function openLesson(l){
+  var sv=savedSess();if(sv&&sv.lesson===l.id){resume();return}
   if(isDone(l)){
     sheet('<h3>'+esc(l.title)+'</h3><p class="muted">'+esc(SKILLS[l.skill].name)+' · mastery '+Math.min(skill(l.skill).b,5)+' of 5</p>'
       +'<button class="btn primary" data-s="practice">Practise 5 problems</button><button class="btn" data-s="replay">Replay the lesson</button>',
@@ -174,9 +180,26 @@ function begin(s){
   Sync.log("start",s.lesson?s.lesson.id:s.type);
   step();
 }
-function quit(){
-  if(sess&&sess.asked>0&&!confirm("Leave now? Your answers so far still count, but this "+(sess.type==="lesson"?"lesson won't be marked done.":"session won't update your review schedule.")))return;
-  sess=null;home();Sync.soon();
+/* Leaving keeps your place: the session is saved after every step (saveSess) and offered on the home screen. */
+function quit(){sess=null;home();Sync.soon()}
+function saveSess(doneAt){
+  if(!sess)return;
+  put(K_SESS,JSON.stringify({type:sess.type,lesson:sess.lesson?sess.lesson.id:null,title:sess.title,steps:sess.steps,i:sess.i,
+    asked:sess.asked,right:sess.right,xp:sess.xp,results:sess.results,sub:sess.sub,doneAt:doneAt==null?-1:doneAt,t:Date.now()}));
+}
+function savedSess(){
+  var v=json(K_SESS);
+  if(!v||!Array.isArray(v.steps)||!v.steps.length||typeof v.i!=="number"||v.i>=v.steps.length)return null;
+  if(v.type==="lesson"&&!BY_ID[v.lesson])return null;
+  return v;
+}
+function clearSess(){try{localStorage.removeItem(K_SESS)}catch(e){}}
+function resume(){
+  var v=savedSess();if(!v)return;
+  sess=Object.assign(v,{lesson:v.lesson?BY_ID[v.lesson]:null,results:v.results||{},sub:v.sub||{}});
+  if(sess.doneAt===sess.i)sess.i++; /* that step's answer was already counted */
+  if(sess.i>=sess.steps.length){finish();return}
+  step();
 }
 
 /* ---------- the player ---------- */
@@ -190,6 +213,7 @@ function step(){
   view="player";
   var s=sess.steps[sess.i];
   cur={s:s,phase:"ask",tries:0,input:"",sel:-1,wrongSel:{}};
+  saveSess();
   var h='<header class="pbar"><button class="icon" data-act="quit" aria-label="Leave">'+ICON.close+'</button>'
     +'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+sess.steps.length+'" aria-valuenow="'+sess.i+'"><i style="width:'+(100*sess.i/sess.steps.length)+'%"></i></div>'
     +'<button class="icon codebtn" data-act="code" aria-pressed="'+(prefs.code?"true":"false")+'" aria-label="Show code">&lt;/&gt;</button></header>';
@@ -206,10 +230,12 @@ function step(){
     }else{
       h+='<div class="answer" aria-live="polite"><span class="pre">'+esc(s.pre||"")+'</span><span class="val" id="val"></span><span class="caret"></span><span class="post">'+esc(s.post||"")+'</span></div>';
     }
+    h+='<button class="link stuck" data-act="stuck">Stuck? Show me how</button>';
   }
   h+='</main><div class="dock" id="dock"></div>';
   app.innerHTML=h;app.className="player"+(prefs.code?"":" nocode");
   on('[data-act="quit"]',"click",quit);
+  on('[data-act="stuck"]',"click",help);
   on('[data-act="code"]',"click",function(){prefs.code=!prefs.code;savePrefs();app.classList.toggle("nocode",!prefs.code);this.setAttribute("aria-pressed",String(prefs.code))});
   if(s.t==="read"&&s.widget&&WIDGETS[s.widget])WIDGETS[s.widget](document.getElementById("widget"));
   if(s.t==="choice")on(".opt","click",function(){
@@ -326,7 +352,7 @@ function record(ok){
   sess.asked++;
   var sk=cur.s.skill;if(sk)sess.results[sk]=(sess.results[sk]!==false)&&ok;
   var sb=cur.s.sub;if(sb)sess.sub[sb]=(sess.sub[sb]!==false)&&ok;
-  save();
+  save();saveSess(sess.i);
   Sync.log("answer",cur.s.item,ok?"right":"wrong","first");
 }
 function next(){
@@ -335,6 +361,7 @@ function next(){
   finish();
 }
 function finish(){
+  clearSess();
   var s=sess,score=s.asked?Math.round(100*s.right/s.asked):100,firstTime=false;
   if(s.type==="lesson"){
     var l=s.lesson,rec=state.lessons[l.id]||{done:0,best:0};
@@ -363,6 +390,45 @@ function finish(){
   app.innerHTML=h;app.className="done";
   on('[data-act="home"]',"click",function(){sess=null;home()});
   app.querySelector(".btn").focus();
+}
+
+/* ---------- "Stuck? Show me how": the explanation again, plus a solved problem of the same kind ---------- */
+function readsFor(s){
+  var out=[];
+  if(sess&&sess.type==="lesson"&&!s.sub){
+    for(var i=sess.i-1;i>=0&&out.length<2;i--){var r=sess.steps[i];if(r.t==="read"&&!(r.widget&&r.html.length<200))out.unshift(r)}
+    if(out.length)return{title:sess.lesson.title,steps:out};
+  }
+  var sk=s.sub||s.skill,l=null;
+  for(var k=0;k<ALL.length;k++)if(ALL[k].skill===sk){l=ALL[k];break}
+  if(!l)return null;
+  l.steps.forEach(function(r){if(r.t==="read"&&!(r.widget&&r.html.length<200))out.push(r)});
+  return out.length?{title:l.title,steps:out}:null;
+}
+function example(s){
+  var gi=-1,sk=s.sub||s.skill,m=/^(.*)\.g(\d+)$/.exec(s.item||"");
+  if(m&&SKILLS[m[1]]){sk=m[1];gi=+m[2]}
+  if(!SKILLS[sk]||SKILLS[sk].mix)return null;
+  var g=SKILLS[sk].gens,ex=null;
+  for(var k=0;k<6;k++){ex=g[gi>=0?gi:Math.floor(Math.random()*g.length)]();if(ex.q!==s.q)break}
+  if(ex)ex.same=gi>=0;
+  return ex;
+}
+function help(){
+  var s=cur.s,h='<div class="help">',rd=readsFor(s),ex=example(s);
+  if(ex){
+    h+='<h3>A worked example</h3><p class="muted small">'+(ex.same?"Same kind of question, different numbers.":"A practice question on this lesson's topic, solved.")+'</p>'
+      +'<div class="exq">'+ex.q+'</div>'+srcBlock(ex.src)+figBlock(ex.fig)
+      +'<div class="fb info"><div class="fbt">Answer: '+answerText(ex)+'</div>'+(ex.why?'<div class="fbb">'+ex.why+'</div>':"")+'</div>';
+  }
+  if(rd){
+    h+='<h3>From the lesson</h3><p class="muted small">'+esc(rd.title)+'</p>';
+    rd.steps.forEach(function(r){h+='<div class="read">'+r.html+'</div>'+srcBlock(r.src)+figBlock(r.fig)+(prefs.code?codeBlock(r.code):"")});
+  }
+  if(!ex&&!rd)h+='<p>Re-read the question slowly and look at the figure: what is given, and what is asked for?</p>';
+  sheet(h+'</div>',{});
+  var c=document.querySelector(".sheet .btn.ghost");if(c)c.textContent="Back to the question";
+  var sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0;
 }
 
 /* ---------- desktop keyboard ---------- */
