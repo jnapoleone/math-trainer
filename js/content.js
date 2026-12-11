@@ -173,47 +173,48 @@ var SKILLS={
 
 "grow-factor":{name:"Growth factors",gens:[
   function(){
-    var p=pick([3,4,5,6,7,8,9,12,15,2.5,25,-5,-10,-12,-20,-3]),a=r4(1+p/100);
-    var words=p>0?"a <b>"+p+"% increase</b>":"a <b>"+(-p)+"% drop</b>";
+    var p=pick([3,4,5,6,7,8,9,12,15,2.5,25,-5,-10,-12,-20,-3]),a=r4(1+p/100),d=r4(Math.abs(p)/100);
+    var words=p>0?"a <b>"+p+"% rise</b>":"a <b>"+(-p)+"% drop</b>";
     return{t:"num",q:"What's the growth factor for "+words+"?",a:a,
-      hints:[[r4(p/100),"That's just the rate. Add the 100% you keep: 1 + ("+r4(p/100)+")."],[r4(1-p/100),"That's the factor for the opposite direction."],[r4(1+p/10),"Check the decimal: "+Math.abs(p)+"% = "+r4(Math.abs(p)/100)+"."]],
-      why:"1 "+(p>0?"+ ":"− ")+r4(Math.abs(p)/100)+" = "+a};
+      hints:[[r4(p/100),"That's just the rate. Add the 100% you keep: 1 + ("+r4(p/100)+")."],[r4(1-p/100),"That's the factor for the opposite direction."],[r4(1+p/10),"Check the decimal: "+Math.abs(p)+"% = "+d+"."]],
+      why:Math.abs(p)+"% as a decimal: "+d+"<br>"+(p>0?"A rise, so add it to 1: 1 + ":"A drop, so take it from 1: 1 − ")+d+" = "+a};
   },
   function(){
-    var f=pick([1.04,1.09,1.15,1.025,0.92,0.85,0.97,1.5,2]),a=r2((f-1)*100);
-    return{t:"num",q:"A growth factor of <b>"+f+"</b> means what percent change? (Use − for a drop.)",a:a,post:"%",
-      hints:[[r2(f*100),"Subtract 1 first (the part you keep), then multiply by 100."],[r4(f-1),"That's the decimal. Multiply by 100 for the percent."]],
-      why:"("+f+" − 1) × 100 = "+signed(a)};
+    var f=pick([1.04,1.09,1.15,1.025,0.92,0.85,0.97,1.5,2]),d=r4(f-1),a=r2(d*100);
+    return{t:"num",q:"A growth factor of <b>"+f+"</b> means what percent change? (Type − for a drop.)",a:a,post:"%",
+      hints:[[r2(f*100),"Subtract 1 first (the part you keep), then multiply by 100."],[d,"That's the decimal. Multiply by 100 for the percent."]],
+      why:"Subtract 1: "+f+" − 1 = "+(d<0?"−"+(-d):d)+"<br>Multiply by 100: "+signed(a)+(a<0?" (a drop)":" (a rise)")};
   },
   function(){
-    var b=pick([1000,2000,2500,4000,5000,800]),p=pick([3,4,5,6,8,10]),a=r2(b*(1+p/100));
+    var b=pick([1000,2000,2500,4000,5000,800]),p=pick([3,4,5,6,8,10]),f=r4(1+p/100),a=r2(b*f);
     return{t:"num",q:"A "+money(b)+" balance grows "+p+"% this year. What's the new balance?",a:a,pre:"$",
-      hints:[[r2(b*p/100),"That's the interest alone. The new balance includes what you started with."]],
-      why:b+" × "+(1+p/100)+" = "+money(a),code:"let balance = "+b+";\nbalance *= "+(1+p/100)+"; // +"+p+"%"};
+      hints:[[r2(b*p/100),"That's the growth alone. The new balance includes what you started with."]],
+      why:"Growth factor: 1 + "+r4(p/100)+" = "+f+"<br>New balance: "+fmt(b)+" × "+f+" = "+money(a),code:"let balance = "+b+";\nbalance *= "+f+"; // +"+p+"%"};
   }
 ]},
 
 "grow-simple":{name:"Simple vs. compound",gens:[
   function(){
-    var P=pick([1000,2000,5000,10000,500]),r=pick([10,5,20]),n=pick([2,3]),a=r2(P*Math.pow(1+r/100,n));
-    return{t:"num",q:money(P)+" earns "+r+"% a year, <b>compounded</b>. What's the balance after "+n+" years?",a:a,pre:"$",
+    var P=pick([1000,2000,5000,10000,500]),r=pick([10,5,20]),n=pick([2,3]),f=r4(1+r/100),b=P,lines=["Growth factor: "+f];
+    for(var y=1;y<=n;y++){var nb=r2(b*f);lines.push("Year "+y+": "+fmt(b)+" × "+f+" = "+money(nb));b=nb}
+    return{t:"num",q:money(P)+" earns "+r+"% a year, <b>compounded</b>. What's the balance after "+n+" years?",a:b,pre:"$",
       hints:[[r2(P*(1+r*n/100)),"That's simple interest. With compounding, each year's "+r+"% is on the bigger balance."]],
-      why:P+" × "+(1+r/100)+(n===2?"²":"³")+" = "+money(a)};
+      why:lines.join("<br>")};
   },
   function(){
-    var P=pick([1000,2000,5000]),r=pick([4,5,6,10]),n=pick([5,10,20]),a=r2(P*(1+r*n/100));
-    return{t:"num",q:money(P)+" earns <b>simple interest</b> of "+r+"% a year: "+money(P*r/100)+" every year. What's the balance after "+n+" years?",a:a,pre:"$",
-      hints:[[r2(P*Math.pow(1+r/100,n)),"That's compound interest. Simple interest pays the same dollars every year."],[r2(P*r*n/100),"That's the interest alone. Add the "+money(P)+" you started with."]],
-      why:P+" + "+n+" × "+P*r/100+" = "+money(a)};
+    var P=pick([1000,2000,5000]),r=pick([4,5,6,10]),n=pick([5,10,20]),I=P*r/100,a=r2(P+I*n);
+    return{t:"num",q:money(P)+" earns <b>simple interest</b> of "+r+"% a year: "+money(I)+" every year. What's the balance after "+n+" years?",a:a,pre:"$",
+      hints:[[r2(P*Math.pow(1+r/100,n)),"That's compound interest. Simple interest pays the same dollars every year."],[r2(I*n),"That's the interest alone. Add the "+money(P)+" you started with."]],
+      why:"Interest each year: "+r+"% of "+fmt(P)+" = "+money(I)+"<br>"+n+" years: "+n+" × "+fmt(I)+" = "+money(I*n)+"<br>Balance: "+fmt(P)+" + "+fmt(I*n)+" = "+money(a)};
   },
   function(){
-    var P=pick([100,1000,200]),f=pick([1.1,1.5,2]),n=3,r=Math.round((f-1)*100);
-    var right=money(r2(P*Math.pow(f,n)));
+    var P=pick([100,1000,200]),f=pick([1.1,1.5,2]),n=3,r=Math.round((f-1)*100),b1=r2(P*f),b2=r2(b1*f),b3=r2(b2*f);
+    var right=money(b3);
     return choice("What is <b>b</b> after this loop runs?",right,
       [[money(r2(P*(1+(f-1)*n))),"That's simple growth: it adds the same "+money(P*(f-1))+" each time. Here each pass multiplies the new b."],
        [money(r2(P*f*n)),"That multiplies by "+f+" once and then by 3. The loop multiplies by "+f+" three times."],
-       [money(r2(P*f)),"The loop body runs 3 times, not once."]],
-      P+" × "+f+" × "+f+" × "+f+" = "+right,
+       [money(b1),"The loop body runs 3 times, not once."]],
+      "The loop runs 3 times, multiplying b by "+f+" each time:<br>"+fmt(P)+" × "+f+" = "+fmt(b1)+"<br>"+fmt(b1)+" × "+f+" = "+fmt(b2)+"<br>"+fmt(b2)+" × "+f+" = "+right,
       "let b = "+P+";\nfor (let y = 0; y < 3; y++) {\n  b *= "+f+"; // +"+r+"%\n}");
   }
 ]},
@@ -224,23 +225,23 @@ var SKILLS={
     var P=pick([1000,2000,5000,10000,25000]),a=r2(P*c[2]);
     return{t:"num",q:"(1."+(c[0]<10?"0":"")+c[0]+")<sup>"+c[1]+"</sup> ≈ "+c[2]+". What does "+money(P)+" grow to in "+c[1]+" years at "+c[0]+"% a year?",a:a,pre:"$",tol:P*0.001+1,
       hints:[[r2(P*(1+c[0]*c[1]/100)),"That's simple interest. Use the factor: "+money(P)+" × "+c[2]+"."],[r2(P/c[2]),"That divides by the factor, which goes back in time. Growing forward multiplies."]],
-      why:P+" × "+c[2]+" = "+money(a)};
+      why:"The factor is given: "+c[2]+"<br>Growing forward, so multiply<br>FV = "+fmt(P)+" × "+c[2]+" = "+money(a)};
   },
   function(){
     var c=pick([[5,10,1.629],[7,10,1.967],[6,12,2.012],[4,20,2.191],[10,10,2.594],[6,20,3.207]]);
     var T=pick([10000,20000,50000,100000]),a=r2(T/c[2]);
     return{t:"num",q:"(1."+(c[0]<10?"0":"")+c[0]+")<sup>"+c[1]+"</sup> ≈ "+c[2]+". How much do you need to invest today to have "+money(T)+" in "+c[1]+" years at "+c[0]+"%?",a:a,pre:"$",tol:T*0.001+1,
       hints:[[r2(T*c[2]),"That grows "+money(T)+" forward. To go back in time, divide by the factor."]],
-      why:T+" ÷ "+c[2]+" = "+money(a)};
+      why:"The factor is given: "+c[2]+"<br>Going back in time, so divide<br>PV = "+fmt(T)+" ÷ "+c[2]+" = "+money(a)};
   },
   function(){
     var P=pick([1000,2000,5000]),r=pick([4,5,6,8]),n=pick([10,15,20]),g="1.0"+r;
     return choice("Which works out "+money(P)+" invested at "+r+"% a year for "+n+" years?",
-      P+" × "+g+"<sup>"+n+"</sup>",
-      [[P+" × 0.0"+r+"<sup>"+n+"</sup>","0.0"+r+" is the rate on its own. The factor is 1 + rate."],
-       [P+" × "+g+" × "+n,"That multiplies by "+n+" instead of compounding "+n+" times."],
-       [P+" × (1 + 0.0"+r+" × "+n+")","That's simple interest: no interest on interest."]],
-      "Compounding "+n+" times means multiplying by "+g+", "+n+" times: "+g+"<sup>"+n+"</sup>.",
+      fmt(P)+" × "+g+"<sup>"+n+"</sup>",
+      [[fmt(P)+" × 0.0"+r+"<sup>"+n+"</sup>","0.0"+r+" is the rate on its own. The factor is 1 + rate."],
+       [fmt(P)+" × "+g+" × "+n,"That multiplies by "+n+" instead of compounding "+n+" times."],
+       [fmt(P)+" × (1 + 0.0"+r+" × "+n+")","That's simple interest: no interest on interest."]],
+      "P = "+fmt(P)+", r = 0.0"+r+", n = "+n+"<br>FV = P × (1 + r)<sup>n</sup> = "+fmt(P)+" × "+g+"<sup>"+n+"</sup>",
       "const fv = "+P+" * Math.pow("+g+", "+n+");");
   }
 ]},
@@ -250,43 +251,44 @@ var SKILLS={
     var r=pick([2,3,4,6,8,9,12,18,24]),a=72/r;
     return{t:"num",q:"Using the Rule of 72, about how many years does money take to double at <b>"+r+"%</b> a year?",a:a,post:" years",
       hints:[[r2(r/72),"Flip it: 72 ÷ rate."],[r2(100/r),"Use 72, not 100: 72 ÷ "+r+"."]],
-      why:"72 ÷ "+r+" = "+a+" years"};
+      why:"Years to double ≈ 72 ÷ rate<br>72 ÷ "+r+" = "+a+" years"};
   },
   function(){
     var n=pick([4,6,8,9,12,18,24]),a=72/n;
     return{t:"num",q:"You want your money to double in <b>"+n+" years</b>. About what yearly return do you need?",a:a,post:"%",
       hints:[[r2(100/n),"Use 72, not 100: 72 ÷ "+n+"."]],
-      why:"72 ÷ "+n+" = "+a+"%"};
+      why:"Rate ≈ 72 ÷ years<br>72 ÷ "+n+" = "+a+"%"};
   },
   function(){
     var r=pick([6,8,9,12,18]),d=pick([2,3,4]),P=pick([1000,5000,10000]),yrs=72/r*d,a=P*Math.pow(2,d);
     return{t:"num",q:"About how much does "+money(P)+" grow to in "+yrs+" years at "+r+"%? (How many times does it double?)",a:a,pre:"$",
       hints:[[P*d,"Doubling "+d+" times is × 2"+(d===2?"²":d===3?"³":"⁴")+" = × "+Math.pow(2,d)+", not × "+d+"."],[P*2,"It doubles every "+72/r+" years, so in "+yrs+" years it doubles "+d+" times."]],
-      why:"72 ÷ "+r+" = "+72/r+" years per doubling. "+yrs+" years = "+d+" doublings: "+P+" × "+Math.pow(2,d)+" = "+money(a)};
+      why:"Doubling time: 72 ÷ "+r+" = "+72/r+" years<br>"+yrs+" ÷ "+72/r+" = "+d+" doublings: × "+Math.pow(2,d)+"<br>"+fmt(P)+" × "+Math.pow(2,d)+" = "+money(a)};
   }
 ]},
 
 "grow-real":{name:"Inflation and real returns",gens:[
   function(){
     var n=pick([4,5,6,7,8,10]),i=pick([1,2,2.5,3,4,6]),a=r2(n-i);
-    return{t:"num",q:"An investment returns "+n+"% a year and inflation is "+i+"%. Roughly what's the <b>real</b> return? (Use − if negative.)",a:a,post:"%",tol:0.05,
+    return{t:"num",q:"An investment returns "+n+"% a year and inflation is "+i+"%. Roughly what's the <b>real</b> return? (Type − for a negative.)",a:a,post:"%",tol:0.05,
       hints:[[r2(n+i),"Inflation eats into your return, so subtract it."]],
-      why:n+" − "+i+" ≈ "+pct(a)+" a year in buying power"};
+      why:"Real ≈ return − inflation<br>"+n+" − "+i+" = "+pct(a)+(a<0?": you lose buying power":" a year in buying power")};
   },
   function(){
     var c=pick([[2,10,1.219],[3,10,1.344],[2,20,1.486],[3,20,1.806],[4,10,1.48],[5,10,1.629],[3,24,2.033]]);
     var a=r2(1000/c[2]);
     return{t:"num",q:"Prices rise "+c[0]+"% a year for "+c[1]+" years (1.0"+c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+"). In today's dollars, what will $1,000 then be worth?",a:a,pre:"$",tol:1.5,
       hints:[[r2(1000*c[2]),"That's how much prices grew. Your money buys less, so divide by the factor."],[r2(1000*(1-c[0]*c[1]/100)),"Close, but inflation compounds. Divide by the factor: 1000 ÷ "+c[2]+"."]],
-      why:"1000 ÷ "+c[2]+" = "+money(a)};
+      why:"Prices end up "+c[2]+" times higher<br>Undo it by dividing: 1,000 ÷ "+c[2]+" = "+money(a)};
   },
   function(){
     var i=pick([2,3,4,6,8]),a=72/i;
     return{t:"num",q:"With inflation at "+i+"% a year, about how many years until prices double (and cash buys half as much)?",a:a,post:" years",
       hints:[[r2(100/i),"Use the Rule of 72: 72 ÷ "+i+"."]],
-      why:"72 ÷ "+i+" = "+a+" years"};
+      why:"Rule of 72: 72 ÷ rate<br>72 ÷ "+i+" = "+a+" years"};
   }
 ]},
+
 "alg-eval":{name:"Using formulas",gens:[
   function(){
     var p=pick([5,8,12,20,25]),c=pick([1,2,3,4]),q=pick([40,100,150,200,250]),F=pick([200,500,1000]);
@@ -3932,58 +3934,97 @@ var UNITS=[
 {id:"grow",title:"Compound growth",blurb:"How money (and debt) snowballs.",lessons:[
 
 {id:"grow-1",title:"Growth factors",skill:"grow-factor",steps:[
-  {fig:{k:"split",parts:[["What you had",100,"fc1"],["Growth",5,"fc2"]],u:"%",dp:0,total:"After: × 1.05",nopct:true},t:"read",html:"<p>+5% means you keep the 100% you had and add 5%: <b>× 1.05</b>.</p><p>That 1.05 is the <b>growth factor</b>. A 5% drop is × 0.95.</p>",
-    code:"balance *= 1.05; // +5%\nbalance *= 0.95; // -5%"},
-  {t:"choice",q:"What's the growth factor for <b>+8%</b>?",opts:["1.08","0.08","8","1.8"],a:0,
-    fb:{1:"0.08 is the rate. Add the 1 you keep: 1 + 0.08.",2:"8% is 0.08 as a decimal.",3:"8% is 0.08, so 1 + 0.08 = 1.08. 1.8 would be +80%."},why:"1 + 0.08 = 1.08"},
-  {t:"num",q:"What's the growth factor for a <b>12% drop</b>?",a:0.88,hints:[[1.12,"That's for a 12% rise. A drop is 1 − 0.12."],[0.12,"That's the size of the drop. You keep 1 − 0.12."]],why:"1 − 0.12 = 0.88"},
-  {t:"num",q:"A growth factor of <b>1.035</b> means what percent growth?",a:3.5,post:"%",hints:[[35,"Check the decimal: 0.035 is 3.5%."],[0.035,"That's the decimal. Multiply by 100 for the percent."]],why:"1.035 − 1 = 0.035 = 3.5%"},
+  {t:"read",html:"<p>Money changes by percents all the time: savings earn <b>4%</b>, rent goes up <b>3%</b>, a stock drops <b>10%</b>.</p><p>In Unit 1 you added a percent in two steps: find the percent, then add it. This lesson does it in <b>one multiply</b>, using a number called the <b>growth factor</b>. Everything else in this unit is built on it.</p>"},
+  {fig:{k:"split",parts:[["What you had",100,"fc1"],["Growth",5,"fc2"]],u:"%",dp:0,total:"After: 105% = × 1.05",nopct:true},t:"read",html:"<p>After a <b>5% rise</b> you still have the 100% you started with, plus 5% more. That's 105%, which as a decimal is <b>1.05</b>.</p><p>So “add 5%” is the same as “multiply by 1.05”. That 1.05 is the <b>growth factor</b>.</p>"
+    +we("Growth factor for a 5% rise",["Write 5% as a decimal: 5 ÷ 100 = 0.05","Add the 1 (the 100% you keep): 1 + 0.05 = <b>1.05</b>"]),
+    code:"balance *= 1.05; // +5%"},
+  {t:"choice",q:"What's the growth factor for a <b>rise of 8%</b>?",opts:["1.08","0.08","8","1.8"],a:0,
+    fb:{1:"0.08 is the rate on its own. Add the 1 you keep: 1 + 0.08.",2:"8% is 0.08 as a decimal.",3:"8% is 0.08, so 1 + 0.08 = 1.08. 1.8 would be +80%."},why:"8% as a decimal: 0.08<br>Add the 1 you keep: 1 + 0.08 = 1.08"},
+  {fig:{k:"split",parts:[["What's left",88,"fc1"],["Lost",12,"fc3"]],u:"%",dp:0,total:"After: 88% = × 0.88",nopct:true},t:"read",html:"<p>A <b>drop</b> works the same way, but you take the percent away from the 1.</p>"
+    +we("Growth factor for a 12% drop",["Write 12% as a decimal: 0.12","Take it from the 1: 1 − 0.12 = <b>0.88</b>","You keep 88% of what you had"])
+    +"<p>A factor <b>above 1</b> means growth. <b>Below 1</b> means shrinking.</p>",
+    code:"balance *= 0.88; // -12%"},
+  {t:"num",q:"What's the growth factor for a <b>6% drop</b>?",a:0.94,hints:[[1.06,"That's for a 6% rise. A drop is 1 − 0.06."],[0.06,"That's the size of the drop. You keep 1 − 0.06."],[0.4,"6% is 0.06, not 0.6."]],why:"6% as a decimal: 0.06<br>A drop, so take it from 1: 1 − 0.06 = 0.94"},
+  {t:"read",html:"<p>You'll often see a factor and need the percent. Run the steps backwards: <b>subtract 1</b>, then <b>multiply by 100</b>.</p>"
+    +we("What change does a factor of 1.035 mean?",["Subtract 1: 1.035 − 1 = 0.035","Multiply by 100: 0.035 × 100 = 3.5","Answer: a <b>3.5% rise</b>"])
+    +we("What change does a factor of 0.9 mean?",["Subtract 1: 0.9 − 1 = −0.1","Multiply by 100: −10","Answer: a <b>10% drop</b> (negative means a drop)"])},
+  {t:"num",q:"A growth factor of <b>1.045</b> means what percent change?",a:4.5,post:"%",hints:[[45,"Check the decimal: 0.045 is 4.5%."],[0.045,"That's the decimal. Multiply by 100 for the percent."],[104.5,"Subtract 1 first (the part you keep)."]],why:"Subtract 1: 1.045 − 1 = 0.045<br>Multiply by 100: 4.5%"},
+  {t:"read",html:"<p>Now use it. To get the new amount, <b>multiply the old amount by the factor</b>.</p>"
+    +we("$2,000 in savings grows 4% this year. What's the new balance?",["Growth factor: 1 + 0.04 = 1.04","New balance: 2,000 × 1.04 = <b>$2,080</b>","Check: 4% of 2,000 is $80, and 2,000 + 80 = $2,080 ✓"]),
+    code:"let balance = 2000;\nbalance *= 1.04; // 2080"},
+  {t:"num",q:"$5,000 grows <b>6%</b> this year. What's the new balance?",a:5300,pre:"$",hints:[[300,"That's the growth alone. The new balance includes the $5,000 you started with."],[5600,"6% is 0.06: the factor is 1.06."]],why:"Growth factor: 1.06<br>New balance: 5,000 × 1.06 = $5,300"},
   {t:"gen",n:3}
 ]},
 
 {id:"grow-2",title:"Interest on interest",skill:"grow-simple",steps:[
-  {t:"choice",q:"Guess first: $1,000 earns 10% a year, compounded, for 20 years. About how much do you end with?",opts:["$6,700","$3,000","$2,000","$20,000"],a:0,
+  {t:"read",html:"<p>When you leave money in a savings account, the bank pays you <b>interest</b>: a percent of your balance, usually once a year in these lessons.</p><p>There are two ways it can be paid:</p><p>• <b>Simple interest</b>: the percent is always taken of the amount you <b>first put in</b>.<br>• <b>Compound interest</b>: the percent is taken of the balance <b>now</b>, which includes interest you've already earned.</p><p>Almost all real savings, investments and debts compound.</p>"},
+  {t:"choice",q:"Guess first (no maths needed): $1,000 earns 10% a year, compounded, for 20 years. About how much do you end with?",opts:["$6,700","$3,000","$2,000","$20,000"],a:0,
     fb:{1:"That's simple interest: $100 a year for 20 years. Compounding also earns interest on the interest.",2:"That's just 10% × 10 years. It's more than that.",3:"Too high: that would need about 16% a year."},
-    why:"1,000 × 1.1²⁰ ≈ $6,727. More than double what simple interest gives."},
-  {fig:{k:"line",s:[[1000,1100,1210,1331,1464.1,1610.51,1771.56,1948.72,2143.59,2357.95,2593.74],[1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000]],names:["Compound","Simple"],x:["Now","Year 10"],u:"$",dp:0,lo:1000,marks:[[0,10,"$2,594"],[1,10,"$2,000"]]},t:"read",html:"<p><b>Simple interest</b> pays the same $100 every year.</p><p><b>Compound interest</b> pays 10% on whatever the balance is now, so each year's interest is bigger.</p><p class='ex'>$1,000 → $1,100 → $1,210 → $1,331 …</p>",
-    code:"let b = 1000;\nfor (let year = 1; year <= 20; year++) {\n  b *= 1.10;\n}\n// b ≈ 6727.50"},
-  {t:"read",html:"<p>Play with the rate and the years. The gap between the lines is interest earned on interest.</p>",widget:"compound"},
-  {fig:{k:"chain",nodes:["$1,000","$1,100","?"],ops:["× 1.10","× 1.10"]},t:"num",q:"$1,000 at 10% compounded. What's the balance after <b>2 years</b>?",a:1210,pre:"$",hints:[[1200,"That's simple interest. Year 2 earns 10% of $1,100, not of $1,000."]],why:"1,000 → 1,100 → 1,100 × 1.1 = $1,210"},
-  {t:"num",q:"And after <b>3 years</b>?",a:1331,pre:"$",hints:[[1300,"That's simple interest. Year 3 earns 10% of $1,210."],[1320,"Year 3 earns 10% of $1,210 = $121."]],why:"1,210 × 1.1 = $1,331"},
+    why:"1,000 × 1.1²⁰ ≈ $6,727<br>That's more than double the $3,000 simple interest gives. The rest of this lesson shows why."},
+  {t:"read",html:"<p><b>Simple interest</b> pays the same dollar amount every year, because it's always a percent of the starting amount.</p>"
+    +we("$1,000 earns 10% simple interest. What's the balance after 3 years?",["Interest each year: 10% of 1,000 = $100","3 years of interest: 3 × 100 = $300","Balance: 1,000 + 300 = <b>$1,300</b>"])},
+  {t:"num",q:"$2,000 earns <b>5% simple interest</b>. What's the balance after <b>4 years</b>?",a:2400,pre:"$",hints:[[400,"That's the interest alone. Add the $2,000 you started with."],[2100,"That's one year. Each of the 4 years pays $100."]],why:"Interest each year: 5% of 2,000 = $100<br>4 years: 4 × 100 = $400<br>Balance: 2,000 + 400 = $2,400"},
+  {fig:{k:"line",s:[[1000,1100,1210,1331,1464.1,1610.51,1771.56,1948.72,2143.59,2357.95,2593.74],[1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000]],names:["Compound","Simple"],x:["Now","Year 10"],u:"$",dp:0,lo:1000,marks:[[0,10,"$2,594"],[1,10,"$2,000"]]},t:"read",html:"<p><b>Compound interest</b> multiplies the balance by the growth factor once a year. Each year's interest is a bit bigger, because it's paid on last year's interest too.</p>"
+    +we("$1,000 earns 10% compounded. What's the balance after 3 years?",["Growth factor: 1.10","Year 1: 1,000 × 1.10 = $1,100","Year 2: 1,100 × 1.10 = $1,210 (interest $110: $10 of it is interest on interest)","Year 3: 1,210 × 1.10 = <b>$1,331</b>"]),
+    code:"let b = 1000;\nfor (let year = 1; year <= 3; year++) {\n  b *= 1.10;\n}\n// b = 1331"},
+  {fig:{k:"chain",nodes:["$2,000","$2,200","?"],ops:["× 1.10","× 1.10"]},t:"num",q:"$2,000 earns 10% <b>compounded</b>. What's the balance after <b>2 years</b>?",a:2420,pre:"$",hints:[[2400,"That's simple interest. Year 2 earns 10% of $2,200, not of $2,000."],[220,"That's year 2's interest alone. Add it to $2,200."]],why:"Year 1: 2,000 × 1.10 = $2,200<br>Year 2: 2,200 × 1.10 = $2,420"},
+  {t:"read",html:"<p>Play with the rate and the years. The shaded gap between the lines is interest earned on interest. It's small at first and huge later.</p>",widget:"compound"},
   {t:"choice",q:"Simple interest grows by the same ___ each year. Compound interest grows by the same ___.",opts:["dollar amount; percent","percent; dollar amount","percent; percent","dollar amount; dollar amount"],a:0,
-    why:"That's the difference between a straight line and a curve that keeps getting steeper."},
+    why:"Simple: the same $100 every year, so a straight line.<br>Compound: the same 10% of a growing balance, so a curve that keeps getting steeper."},
   {t:"gen",n:3}
 ]},
 
 {id:"grow-3",title:"The compound growth formula",skill:"grow-fv",steps:[
-  {t:"read",html:"<p>Multiplying by 1.10 twenty times is 1.10<sup>20</sup>. In general:</p><p><span class='f'>FV = P × (1 + r)<sup>n</sup></span></p><p>P is what you start with, r the yearly rate, n the number of years, and FV the future value.</p>",
-    code:"const fv = p * Math.pow(1 + r, n);\n// same result as the loop"},
-  {t:"read",html:"<p>You don't need to work out powers in your head. Questions here give you the factor, and a calculator does the rest.</p><p class='ex'>1.07<sup>10</sup> ≈ 1.967: at 7%, money nearly doubles in 10 years.</p>"},
-  {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. What does $5,000 grow to in 10 years at 7%?",a:9835,pre:"$",tol:10,hints:[[8500,"That's simple interest. Use the factor: 5,000 × 1.967."]],why:"5,000 × 1.967 = $9,835"},
-  {fig:{k:"chain",nodes:["PV","FV"],ops:["× (1 + r)ⁿ"],back:"÷ (1 + r)ⁿ"},t:"read",html:"<p>Run it <b>backwards</b> to find what a future amount is worth today. That's <b>present value</b>:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p>",
+  {t:"read",html:"<p>Multiplying year by year works, but 30 years is a lot of steps. A short way to write “multiply by 1.10, three times” is <b>1.10<sup>3</sup></b>.</p><p>The small raised number is an <b>exponent</b>. It says how many times to multiply the number by itself.</p>"
+    +we("What does 1.10<sup>3</sup> mean?",["Multiply 1.10 by itself 3 times: 1.10 × 1.10 × 1.10","= 1.331","So 3 years at 10% multiplies your money by 1.331"]),
+    code:"Math.pow(1.10, 3); // 1.331"},
+  {t:"read",html:"<p>That gives the formula for compound growth:</p><p><span class='f'>FV = P × (1 + r)<sup>n</sup></span></p><p>• <b>P</b>: what you start with (the principal)<br>• <b>r</b>: the yearly rate as a decimal<br>• <b>n</b>: the number of years<br>• <b>FV</b>: what it grows to (the future value)</p>"
+    +we("$1,000 at 10% for 3 years",["P = 1,000, r = 0.10, n = 3","Growth factor: (1 + 0.10)<sup>3</sup> = 1.10<sup>3</sup> = 1.331","FV = 1,000 × 1.331 = <b>$1,331</b>. Same as going year by year."]),
+    code:"const fv = p * Math.pow(1 + r, n);"},
+  {t:"choice",q:"Which works out <b>$2,000</b> invested at <b>6%</b> a year for <b>15 years</b>?",opts:["2,000 × 1.06<sup>15</sup>","2,000 × 0.06<sup>15</sup>","2,000 × 1.06 × 15","2,000 × (1 + 0.06 × 15)"],a:0,
+    fb:{1:"0.06 is the rate on its own. The factor is 1 + 0.06.",2:"That multiplies by 15 instead of compounding 15 times.",3:"That's simple interest: no interest on interest."},
+    why:"P = 2,000, r = 0.06, n = 15<br>FV = 2,000 × (1 + 0.06)<sup>15</sup> = 2,000 × 1.06<sup>15</sup>"},
+  {t:"read",html:"<p>You don't need to work out powers in your head. Questions here give you the factor, and you do one multiply.</p>"
+    +we("1.07<sup>10</sup> ≈ 1.967. What does $3,000 grow to in 10 years at 7%?",["The factor is given: 1.07<sup>10</sup> ≈ 1.967","FV = 3,000 × 1.967 = <b>$5,901</b>","At 7%, money nearly doubles in 10 years"])},
+  {t:"num",q:"1.05<sup>20</sup> ≈ 2.653. What does <b>$4,000</b> grow to in 20 years at 5%?",a:10612,pre:"$",tol:10,hints:[[8000,"That's simple interest. Use the factor: 4,000 × 2.653."],[1507.73,"That divides by the factor. Growing forward multiplies."]],why:"The factor is given: 2.653<br>FV = 4,000 × 2.653 = $10,612"},
+  {fig:{k:"chain",nodes:["PV","FV"],ops:["× (1 + r)ⁿ"],back:"÷ (1 + r)ⁿ"},t:"read",html:"<p>Now run it <b>backwards</b>: you know what you want later, and ask what you need today. That's called <b>present value</b> (PV). Going forward multiplies, so going back <b>divides</b>:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p>"
+    +we("1.06<sup>12</sup> ≈ 2.012. How much do you need today to have $20,000 in 12 years at 6%?",["Going back in time, so divide by the factor","PV = 20,000 ÷ 2.012 ≈ <b>$9,940</b>","Check: 9,940 × 2.012 ≈ 20,000 ✓"]),
     code:"const pv = fv / Math.pow(1 + r, n);"},
-  {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. How much do you need today to have $10,000 in 10 years at 7%?",a:5083.88,pre:"$",tol:10,hints:[[19670,"That grows $10,000 forward. Divide to go back in time."]],why:"10,000 ÷ 1.967 ≈ $5,084"},
+  {t:"num",q:"1.07<sup>10</sup> ≈ 1.967. How much do you need today to have <b>$10,000</b> in 10 years at 7%?",a:5083.88,pre:"$",tol:10,hints:[[19670,"That grows $10,000 forward. Divide to go back in time."]],why:"Going back in time, so divide<br>PV = 10,000 ÷ 1.967 ≈ $5,084"},
   {t:"gen",n:3}
 ]},
 
 {id:"grow-4",title:"The Rule of 72",skill:"grow-72",steps:[
-  {fig:{k:"line",s:[[1,1.08,1.17,1.26,1.36,1.47,1.59,1.71,1.85,2,2.16,2.33,2.52,2.72,2.94,3.17,3.43,3.7,4]],x:["Now","18 yrs"],u:"×",dp:1,marks:[[0,9,"×2 at 9 yrs"],[0,18,"×4 at 18"]]},t:"read",html:"<p>A quick way to estimate doubling time:</p><p><span class='f'>years to double ≈ 72 ÷ rate</span></p><p class='ex'>At 8%, money doubles in about 72 ÷ 8 = 9 years.</p>",code:"const years = 72 / ratePct; // estimate"},
-  {t:"read",html:"<p>Drag the rate. The estimate stays close to the exact answer for everyday rates.</p>",widget:"doubling"},
-  {t:"num",q:"At <b>6%</b>, about how many years until money doubles?",a:12,post:" years",hints:[[16.67,"Use 72, not 100."]],why:"72 ÷ 6 = 12"},
-  {t:"num",q:"You want to double your money in <b>8 years</b>. What return do you need?",a:9,post:"%",hints:[[12.5,"Use 72, not 100: 72 ÷ 8."]],why:"72 ÷ 8 = 9%"},
-  {fig:{k:"chain",nodes:["$10,000","…","…","?"],ops:["8 yrs","8 yrs","8 yrs"]},t:"num",q:"About how much does $10,000 grow to in 24 years at 9%? (How many doublings is that?)",a:80000,pre:"$",
-    hints:[[30000,"Three doublings is × 2 × 2 × 2 = × 8, not × 3."],[20000,"9% doubles every 8 years. 24 years is three doublings."]],why:"72 ÷ 9 = 8 years per doubling. 24 years = 3 doublings: 10,000 × 8 = $80,000"},
-  {t:"read",html:"<p>It works against you too. Credit card debt at 24% doubles in about <b>3 years</b>. Inflation at 3% halves what cash buys in about <b>24 years</b>.</p>"},
+  {t:"read",html:"<p>A question that comes up a lot: <b>how long until my money doubles?</b></p><p>The exact answer needs logarithms (a later unit). But there's a shortcut that's close enough for everyday rates:</p><p><span class='f'>years to double ≈ 72 ÷ rate</span></p><p>Use the rate as a plain number: for 8%, use 8, not 0.08.</p>"},
+  {fig:{k:"line",s:[[1,1.08,1.17,1.26,1.36,1.47,1.59,1.71,1.85,2,2.16,2.33,2.52,2.72,2.94,3.17,3.43,3.7,4]],x:["Now","18 yrs"],u:"×",dp:1,marks:[[0,9,"×2 at 9 yrs"],[0,18,"×4 at 18"]]},t:"read",html:we("At 8% a year, about how long until money doubles?",["72 ÷ 8 = 9","About <b>9 years</b>","Check: 1.08<sup>9</sup> ≈ 1.999, so it really is about double ✓"]),code:"const years = 72 / ratePct; // estimate"},
+  {t:"read",html:"<p>Drag the rate. The shortcut stays close to the exact answer for everyday rates.</p>",widget:"doubling"},
+  {t:"num",q:"At <b>6%</b> a year, about how many years until money doubles?",a:12,post:" years",hints:[[16.67,"Use 72, not 100."],[0.08,"Flip it: 72 ÷ 6."]],why:"Rule of 72: 72 ÷ rate<br>72 ÷ 6 = 12 years"},
+  {t:"read",html:"<p>It works the other way too. If you know the years, divide 72 by the years to get the rate.</p>"
+    +we("You want to double your money in 6 years. What yearly return do you need?",["Swap the roles: rate ≈ 72 ÷ years","72 ÷ 6 = <b>12%</b> a year"])},
+  {t:"num",q:"You want to double your money in <b>8 years</b>. About what yearly return do you need?",a:9,post:"%",hints:[[12.5,"Use 72, not 100: 72 ÷ 8."]],why:"Rate ≈ 72 ÷ years<br>72 ÷ 8 = 9%"},
+  {fig:{k:"chain",nodes:["$5,000","$10,000","$20,000","$40,000"],ops:["6 yrs","6 yrs","6 yrs"]},t:"read",html:"<p>Over a long time, money doubles again and again. Count the doublings, then multiply by 2 that many times.</p>"
+    +we("About what does $5,000 grow to in 18 years at 12%?",["Doubling time: 72 ÷ 12 = 6 years","18 years ÷ 6 = 3 doublings","3 doublings: × 2 × 2 × 2 = × 8 (not × 3)","5,000 × 8 = <b>$40,000</b>"])},
+  {t:"num",q:"About how much does <b>$10,000</b> grow to in <b>24 years</b> at 9%?",a:80000,pre:"$",
+    hints:[[30000,"Three doublings is × 2 × 2 × 2 = × 8, not × 3."],[20000,"9% doubles every 8 years. 24 years is three doublings."]],why:"Doubling time: 72 ÷ 9 = 8 years<br>24 ÷ 8 = 3 doublings: × 8<br>10,000 × 8 = $80,000"},
+  {t:"read",html:"<p>It works against you too. Anything that grows at a percent doubles the same way, including <b>debt</b> and <b>prices</b>.</p>"
+    +we("Credit card debt at 24% that you don't pay. How long until it doubles?",["72 ÷ 24 = 3","About <b>3 years</b>"])},
+  {t:"num",q:"A store card charges <b>18%</b> a year. If you pay nothing, about how many years until the debt doubles?",a:4,post:" years",hints:[[5.56,"Use 72, not 100: 72 ÷ 18."]],why:"72 ÷ 18 = 4 years"},
   {t:"gen",n:3}
 ]},
 
 {id:"grow-5",title:"Inflation and real returns",skill:"grow-real",steps:[
-  {t:"read",html:"<p>Inflation means prices rise, so each dollar buys less. At 3% inflation, $100 next year buys what about $97 buys today.</p>",widget:"inflation"},
-  {fig:{k:"split",parts:[["Real return",1,"fc1"],["Inflation",3,"fc2"]],u:"%",dp:0,total:"Savings rate",nopct:true},t:"read",html:"<p>What matters is your <b>real return</b>, the growth in what your money can buy:</p><p><span class='f'>real ≈ return − inflation</span></p><p class='ex'>Savings at 4% with 3% inflation: really about +1%.</p>",
+  {t:"read",html:"<p><b>Inflation</b> means prices rise over time. At 3% inflation, groceries that cost $100 this year cost $103 next year.</p><p>So the same $100 bill buys a bit less each year. Drag the sliders to see how fast that adds up.</p>",widget:"inflation"},
+  {fig:{k:"split",parts:[["Real return",1,"fc1"],["Inflation",3,"fc2"]],u:"%",dp:0,total:"Savings rate: 4%",nopct:true},t:"read",html:"<p>What matters is how much more you can <b>buy</b>, not how many dollars you have. That's your <b>real return</b>:</p><p><span class='f'>real return ≈ return − inflation</span></p>"
+    +we("Savings pay 4% and inflation is 3%. Real return?",["Your money grows 4%","Prices grow 3%","Real return ≈ 4 − 3 = <b>about 1%</b>: you can buy 1% more than last year"]),
     code:"// the exact version:\nconst real = (1 + nominal) / (1 + inflation) - 1;\n// (1.04 / 1.03) - 1 ≈ 0.0097"},
-  {t:"num",q:"An investment returns 7% and inflation is 2.5%. Roughly what's the real return?",a:4.5,post:"%",hints:[[9.5,"Inflation takes away from your return, so subtract it."]],why:"7 − 2.5 = 4.5%"},
-  {t:"num",q:"A savings account pays 1% and inflation is 3%. Real return? (Use − if negative.)",a:-2,post:"%",hints:[[2,"Your money grows slower than prices, so the real return is negative."],[4,"Subtract inflation: 1 − 3."]],why:"1 − 3 = −2%: you're losing buying power."},
-  {t:"choice",q:"Prices rise 3% a year. Using the Rule of 72, about how long until they double?",opts:["24 years","33 years","3 years","72 years"],a:0,fb:{1:"Use 72, not 100.",2:"That's not dividing: 72 ÷ 3."},why:"72 ÷ 3 = 24 years"},
+  {t:"num",q:"An investment returns <b>7%</b> and inflation is <b>2.5%</b>. Roughly what's the real return?",a:4.5,post:"%",hints:[[9.5,"Inflation takes away from your return, so subtract it."]],why:"Real ≈ return − inflation<br>7 − 2.5 = 4.5%"},
+  {t:"read",html:"<p>The real return can be <b>negative</b>. Your balance goes up, but prices go up faster, so you can buy less.</p>"
+    +we("An account pays 1% and inflation is 3%. Real return?",["1 − 3 = <b>−2%</b>","Your dollars grew, but they buy about 2% less than a year ago"])},
+  {t:"num",q:"A savings account pays <b>2%</b> and inflation is <b>5%</b>. Real return? (Type − for a negative.)",a:-3,post:"%",hints:[[3,"Your money grows slower than prices, so the real return is negative."],[7,"Subtract inflation: 2 − 5."]],why:"Real ≈ return − inflation<br>2 − 5 = −3%: you're losing buying power"},
+  {t:"read",html:"<p>To see what a future amount is worth in <b>today's dollars</b>, undo the price rise: divide by the inflation growth factor. It's the same as present value from lesson 3.</p>"
+    +we("Prices rise 2% a year for 10 years (1.02<sup>10</sup> ≈ 1.219). What is $1,000 then worth in today's dollars?",["Prices end up 1.219 times higher","Undo it by dividing: 1,000 ÷ 1.219 ≈ <b>$820</b>","So $1,000 then buys what $820 buys now"])},
+  {t:"num",q:"Prices rise 4% a year for 10 years (1.04<sup>10</sup> ≈ 1.48). What is <b>$1,000</b> then worth in today's dollars?",a:675.68,pre:"$",tol:1.5,hints:[[1480,"That's how much prices grew. Your money buys less, so divide."],[600,"Close, but inflation compounds. Divide by the factor: 1,000 ÷ 1.48."]],why:"Prices end up 1.48 times higher<br>1,000 ÷ 1.48 ≈ $675.68"},
+  {t:"choice",q:"Prices rise 3% a year. Using the Rule of 72, about how long until they double?",opts:["24 years","33 years","3 years","72 years"],a:0,fb:{1:"Use 72, not 100.",2:"Divide: 72 ÷ 3.",3:"Divide 72 by the rate: 72 ÷ 3."},why:"72 ÷ 3 = 24 years<br>After that, cash buys half what it does today"},
   {t:"gen",n:3}
 ]}
 
