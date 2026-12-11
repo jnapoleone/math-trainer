@@ -20,6 +20,8 @@ function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function r2(x){return Math.round(x*100)/100}
 function r4(x){return Math.round(x*10000)/10000}
+/* a worked example box for read steps: we("question", ["step 1", "step 2", ...]) */
+function we(q,steps){return "<div class='we'><p class='wet'>Worked example</p><p class='weq'>"+q+"</p><ol>"+steps.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ol></div>"}
 function fmt(x,dp){
   dp=dp==null?2:dp;
   return Number(x).toLocaleString("en-US",{maximumFractionDigits:dp});
@@ -59,20 +61,20 @@ var SKILLS={
     var d=pick([0.03,0.05,0.07,0.12,0.25,0.4,0.45,0.6,0.08,0.125,0.9,1.25,1.5,0.015,0.035]);
     return{t:"num",q:"Write <b>"+d+"</b> as a percent.",a:r4(d*100),post:"%",
       hints:[[d,"That's the decimal unchanged. Multiply by 100: move the point two places right."],[r4(d*10),"Move the point two places, not one."],[r4(d*1000),"Too far. Move the point two places right."]],
-      why:d+" × 100 = "+fmt(d*100,4)+"%"};
+      why:"Multiply by 100: "+d+" × 100 = "+fmt(d*100,4)+"<br>(The point moves two places right.) Add the % sign: "+fmt(d*100,4)+"%"};
   },
   function(){
     var p=pick([4,8,15,30,45,60,75,2.5,120,250,0.5,12.5]);
     return{t:"num",q:"Write <b>"+p+"%</b> as a decimal.",a:r4(p/100),
       hints:[[p,"Percent means out of 100, so divide by 100."],[r4(p/10),"Move the point two places left, not one."],[r4(p/1000),"Too far. Move the point two places left."]],
-      why:p+" ÷ 100 = "+fmt(p/100,4)};
+      why:"Drop the % sign and divide by 100: "+p+" ÷ 100 = "+fmt(p/100,4)+"<br>(The point moves two places left.)"};
   },
   function(){
     var f=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[7,10],[3,20],[9,20],[7,25],[1,25],[3,2]]);
     var d=f[0]/f[1];
     return{t:"num",q:"Write <b>"+f[0]+"/"+f[1]+"</b> as a percent.",a:r4(d*100),post:"%",
       hints:[[r4(d),"That's the decimal. Multiply by 100 to get the percent."]],
-      why:f[0]+" ÷ "+f[1]+" = "+fmt(d,4)+", and × 100 = "+fmt(d*100,4)+"%"};
+      why:"Divide top by bottom: "+f[0]+" ÷ "+f[1]+" = "+fmt(d,4)+"<br>Multiply by 100: "+fmt(d,4)+" × 100 = "+fmt(d*100,4)+"%"};
   }
 ]},
 
@@ -81,31 +83,31 @@ var SKILLS={
     var p=pick([5,10,15,20,25,30,40,50,60,75]),y=20*ri(1,20),a=p*y/100;
     return{fig:{k:"grid",n:p,cap:p+" of every 100"},t:"num",q:"What is <b>"+p+"% of "+y+"</b>?",a:a,
       hints:[[p*y,"Turn the percent into a decimal first: "+p+"% = "+p/100+"."],[y-a,"That's what's left after taking "+p+"% away. The question asks for the "+p+"% itself."]],
-      why:p/100+" × "+y+" = "+fmt(a)};
+      why:p+"% as a decimal: "+p/100+"<br>Multiply: "+p/100+" × "+y+" = "+fmt(a)};
   },
   function(){
     var bill=pick([40,48,60,80,120,36,90,150]),tip=pick([15,18,20]),a=r2(bill*tip/100);
     return{t:"num",q:"A "+money(bill)+" restaurant bill. You tip "+tip+"%. How much is the tip?",a:a,pre:"$",
       hints:[[r2(bill+a),"That's the bill plus the tip. The question asks for the tip alone."]],
-      why:tip/100+" × "+bill+" = "+money(a)};
+      why:"The tip is "+tip+"% of "+money(bill)+"<br>"+tip+"% as a decimal: "+tip/100+"<br>Multiply: "+tip/100+" × "+bill+" = "+money(a)};
   },
   function(){
     var price=pick([20,50,80,100,150,200,250,40]),tax=pick([5,8,13,15]),a=r2(price*(1+tax/100));
     return{t:"num",q:"A "+money(price)+" item plus "+tax+"% sales tax. What's the total?",a:a,pre:"$",
       hints:[[r2(price*tax/100),"That's just the tax. The total is the price plus the tax."]],
-      why:price+" × "+(1+tax/100)+" = "+money(a)};
+      why:"Tax: "+tax/100+" × "+price+" = "+money(r2(price*tax/100))+"<br>Total: "+money(price)+" + "+money(r2(price*tax/100))+" = "+money(a)+"<br>(Shortcut: "+price+" × "+(1+tax/100)+")"};
   },
   function(){
     var price=pick([40,60,80,120,250,500,90]),off=pick([10,15,20,25,30,40]),a=r2(price*(1-off/100));
     return{t:"num",q:"A "+money(price)+" jacket is "+off+"% off. What's the sale price?",a:a,pre:"$",
       hints:[[r2(price*off/100),"That's the discount. Subtract it from the price."],[r2(price*(1+off/100)),"A discount lowers the price. Multiply by (1 − "+off/100+")."]],
-      why:price+" × "+r2(1-off/100)+" = "+money(a)};
+      why:"Discount: "+off/100+" × "+price+" = "+money(r2(price*off/100))+"<br>Sale price: "+money(price)+" − "+money(r2(price*off/100))+" = "+money(a)+"<br>(Shortcut: you pay "+(100-off)+"%, so "+price+" × "+r2(1-off/100)+")"};
   },
   function(){
     var c=pick([[8,50],[4,75],[16,25],[12,50],[6,50],[18,50],[36,25],[44,25],[3,200]]),a=c[0]*c[1]/100;
     return{t:"num",q:"What is <b>"+c[0]+"% of "+c[1]+"</b>? Try the swap trick.",a:a,
       hints:[[c[0]*c[1],"Divide by 100: percent means out of 100."]],
-      why:c[0]+"% of "+c[1]+" = "+c[1]+"% of "+c[0]+" = "+fmt(a)};
+      why:"Swap: "+c[0]+"% of "+c[1]+" = "+c[1]+"% of "+c[0]+"<br>"+c[1]+"% as a decimal: "+c[1]/100+"<br>Multiply: "+c[1]/100+" × "+c[0]+" = "+fmt(a)};
   }
 ]},
 
@@ -116,19 +118,19 @@ var SKILLS={
     while(Math.abs(n*100-Math.round(n*100))>1e-6&&tries<20);
     return{fig:{k:"bars",items:[["Before",o],["After",n,"fc2"]],u:"$"},t:"num",q:"A price goes from <b>"+money(o)+"</b> to <b>"+money(n)+"</b>. What's the percent change? (Use − for a drop.)",a:p,post:"%",
       hints:[[r2((n-o)/n*100),"You divided by the new price. Divide by where it started: "+money(o)+"."],[r2(n-o),"That's the change in dollars. Divide it by the starting price."],[-p,"Check the sign: the price went "+(p>0?"up":"down")+"."]],
-      why:"("+fmt(n)+" − "+fmt(o)+") ÷ "+fmt(o)+" = "+signed(p)};
+      why:"Change: "+fmt(n)+" − "+fmt(o)+" = "+fmt(r2(n-o))+"<br>Divide by the start: "+fmt(r2(n-o))+" ÷ "+fmt(o)+" = "+fmt(p/100)+"<br>As a percent: "+signed(p)};
   },
   function(){
     var o=pick([40,60,80,120,200,250,400]),p=pick([-25,-20,-10,10,15,20,25,50]),a=r2(o*(1+p/100));
     return{t:"num",q:"A "+money(o)+" stock "+(p>0?"rises ":"falls ")+Math.abs(p)+"%. What's it worth now?",a:a,pre:"$",
       hints:[[r2(Math.abs(o*p/100)),"That's the size of the change. Apply it to the starting price."],[r2(o*(1-p/100)),"Check the direction: it "+(p>0?"rose":"fell")+"."]],
-      why:o+" × "+r2(1+p/100)+" = "+money(a)};
+      why:"A "+(p>0?"rise":"fall")+" of "+Math.abs(p)+"% is a multiplier of "+r2(1+p/100)+"<br>"+o+" × "+r2(1+p/100)+" = "+money(a)};
   },
   function(){
     var o=pick([40000,48000,50000,60000,80000]),p=pick([5,10,20,25,50]),n=o*(1+p/100);
     return{t:"num",q:"After a "+p+"% raise, a salary is <b>"+money(n)+"</b>. What was it before the raise?",a:o,pre:"$",
       hints:[[r2(n*(1-p/100)),"Taking "+p+"% off the new salary doesn't undo the raise: the "+p+"% was of the old salary. Divide by "+(1+p/100)+"."]],
-      why:fmt(n)+" ÷ "+(1+p/100)+" = "+money(o)};
+      why:"New = old × "+(1+p/100)+"<br>So old = "+fmt(n)+" ÷ "+(1+p/100)+" = "+money(o)+"<br>Check: "+p+"% of "+fmt(o)+" is "+fmt(o*p/100)+", and "+fmt(o)+" + "+fmt(o*p/100)+" = "+fmt(n)+" ✓"};
   }
 ]},
 
@@ -138,13 +140,13 @@ var SKILLS={
     var a=r2(((1+c[0]/100)*(1+c[1]/100)-1)*100);
     return{fig:{k:"chain",nodes:["start","?","?"],ops:[signed(c[0]),signed(c[1])]},t:"num",q:"A price changes <b>"+signed(c[0])+"</b>, then <b>"+signed(c[1])+"</b>. What's the overall percent change? (Use − for a drop.)",a:a,post:"%",
       hints:[[c[0]+c[1],"Percents don't add when they happen one after another. Multiply the factors: "+r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+"."]],
-      why:r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+" = "+r4((1+c[0]/100)*(1+c[1]/100))+", so "+signed(a)};
+      why:"Multipliers: "+signed(c[0])+" is × "+r2(1+c[0]/100)+", "+signed(c[1])+" is × "+r2(1+c[1]/100)+"<br>Multiply: "+r2(1+c[0]/100)+" × "+r2(1+c[1]/100)+" = "+r4((1+c[0]/100)*(1+c[1]/100))+"<br>Subtract 1 for the change: "+signed(a)};
   },
   function(){
     var l=pick([10,20,25,40,50,60,75,80,90]),a=r2(l/(100-l)*100);
     return{fig:{k:"numline",lo:0,hi:100,ticks:[0,25,50,75,100],m:[[100,"start"],[100-l,"after the loss","fdot2"]],jumps:[[100,100-l,"−"+l+"%"],[100-l,100,"+?"]]},t:"num",q:"An investment loses <b>"+l+"%</b>. What percent gain gets it back to where it started?",a:a,post:"%",tol:0.1,
       hints:[[l,"The gain happens on a smaller amount, so it has to be bigger than "+l+"%."]],
-      why:"After the loss you have "+r2(1-l/100)+" of the start. To get back you need × 1/"+r2(1-l/100)+" = × "+r2(1/(1-l/100))+", a gain of "+fmt(a,1)+"%."};
+      why:"Start with $100. After −"+l+"% you have $"+(100-l)+"<br>Back to $100 needs +$"+l+"<br>As a percent of $"+(100-l)+": "+l+" ÷ "+(100-l)+" = "+fmt(a,1)+"%"};
   }
 ]},
 
@@ -153,19 +155,19 @@ var SKILLS={
     var c=pick([[2,3],[4,5],[1.5,4.5],[5,4],[3,6],[0.5,1],[6,4.5],[2.5,5],[8,6]]),a=r2(c[1]-c[0]);
     return{t:"num",q:"An interest rate goes from "+c[0]+"% to "+c[1]+"%. How many <b>percentage points</b> did it change? (Use − for a drop.)",a:a,post:" pts",
       hints:[[r2((c[1]-c[0])/c[0]*100),"That's the percent change. Percentage points are a plain subtraction: "+c[1]+" − "+c[0]+"."]],
-      why:c[1]+" − "+c[0]+" = "+fmt(a)+" percentage points"};
+      why:"Percentage points are a plain subtraction:<br>"+c[1]+" − "+c[0]+" = "+fmt(a)+" points"};
   },
   function(){
     var c=pick([[2,3],[4,5],[1.5,4.5],[5,4],[3,6],[0.5,1],[6,4.5],[2.5,5],[8,6]]),a=r2((c[1]-c[0])/c[0]*100);
     return{t:"num",q:"An interest rate goes from "+c[0]+"% to "+c[1]+"%. What's the <b>percent change</b> in the rate? (Use − for a drop.)",a:a,post:"%",
       hints:[[r2(c[1]-c[0]),"That's the change in percentage points. For percent change, divide by the starting rate."],[r2(c[1]/c[0]*100),"That's the new rate as a percent of the old one. Subtract 100 for the change."]],
-      why:"("+c[1]+" − "+c[0]+") ÷ "+c[0]+" = "+signed(a)};
+      why:"Change in points: "+c[1]+" − "+c[0]+" = "+fmt(r2(c[1]-c[0]))+"<br>Divide by the starting rate: "+fmt(r2(c[1]-c[0]))+" ÷ "+c[0]+" = "+fmt(r4((c[1]-c[0])/c[0]))+"<br>As a percent: "+signed(a)};
   },
   function(){
     var c=pick([[8,2],[6,1.5],[10,1],[5,1],[7,2],[4,1],[8,1],[6,2]]),a=r2(c[1]/c[0]*100);
     return{t:"num",q:"A fund earns "+c[0]+"% a year before fees, and the fee is "+c[1]+"% a year. What percent of the return do the fees take?",a:a,post:"%",tol:0.1,
       hints:[[c[1],"That's the fee rate. Compare the fee with the return: "+c[1]+" ÷ "+c[0]+"."],[r2(c[0]-c[1]),"That's what you keep. The question asks what share the fee takes."]],
-      why:c[1]+" ÷ "+c[0]+" = "+fmt(a,1)+"% of the return"};
+      why:"Fee ÷ return: "+c[1]+" ÷ "+c[0]+" = "+fmt(r4(c[1]/c[0]))+"<br>"+fmt(a,1)+"% of the return goes to fees"};
   }
 ]},
 
@@ -3818,70 +3820,110 @@ var UNITS=[
 {id:"pct",title:"Percentages",blurb:"The language of prices, returns and fees.",lessons:[
 
 {id:"pct-1",title:"Percent means out of 100",skill:"pct-convert",steps:[
-  {t:"read",html:"<p><b>Per cent</b> means <b>per hundred</b>. 25% is 25 out of every 100.</p><p>Drag the slider and watch the same amount written three ways.</p>",widget:"grid"},
-  {t:"read",html:"<p>Decimal → percent: <b>× 100</b> (move the point two places right).</p><p>Percent → decimal: <b>÷ 100</b> (two places left).</p><p class='ex'>0.25 → 25% &nbsp;·&nbsp; 7% → 0.07</p>",
-    code:"const pct = 0.25 * 100; // 25\nconst dec = 7 / 100;     // 0.07"},
-  {t:"choice",q:"Which is the same as <b>0.07</b>?",opts:["7%","70%","0.07%","0.7%"],a:0,
-    fb:{1:"0.07 × 100 = 7, not 70. Move the point two places right.",2:"0.07 is already a decimal. Multiply by 100 to get the percent.",3:"Move the point two places right, not one."},
-    why:"0.07 × 100 = 7%"},
-  {fig:{k:"grid",n:75,cap:"3 of every 4 squares"},t:"num",q:"Write <b>3/4</b> as a percent.",a:75,post:"%",hints:[[0.75,"That's the decimal. Multiply by 100 to get the percent."],[34,"3/4 means 3 divided by 4."]],why:"3 ÷ 4 = 0.75, and × 100 = 75%"},
-  {fig:{k:"bars",items:[["100%",100],["150%",150,"fc2"]],u:"%",dp:0},t:"read",html:"<p>Percents can go past 100. <b>150%</b> of something is 1.5 times it.</p>"},
-  {t:"num",q:"Write <b>150%</b> as a decimal.",a:1.5,hints:[[15,"Divide by 100: move the point two places left."],[0.15,"Too far. 150 ÷ 100 = 1.5"]],why:"150 ÷ 100 = 1.5"},
+  {t:"read",html:"<p>Percents are everywhere in money: <b>13% sales tax</b>, a <b>5% raise</b>, a fund that <b>returned 7%</b>.</p><p><b>Per cent</b> means <b>per hundred</b>. 25% means 25 out of every 100.</p><p>Drag the slider. The grid has 100 squares; the coloured ones are the percent.</p>",widget:"grid"},
+  {t:"read",html:"<p>The same amount can be written three ways:</p><p>• As a <b>percent</b>: 25%<br>• As a <b>fraction</b>: 25/100, which is 1/4<br>• As a <b>decimal</b>: 0.25 (twenty-five hundredths)</p><p>Calculators and spreadsheets use the decimal, so you'll switch between them a lot. Two rules do it:</p><p>• Decimal → percent: <b>multiply by 100</b><br>• Percent → decimal: <b>divide by 100</b></p>",
+    fig:{k:"table",title:"One amount, three ways",rows:[["Percent","25%"],["Fraction","1/4"],["Decimal","0.25"]]}},
+  {t:"read",html:"<p><b>Decimal → percent.</b> Multiplying by 100 moves the decimal point two places to the right.</p>"
+    +we("Write 0.07 as a percent",["Multiply by 100: 0.07 × 100 = 7. (The point moves two places right: 0.07 → 7.)","Add the % sign: <b>7%</b>"])
+    +we("Write 0.5 as a percent",["Multiply by 100: 0.5 × 100 = 50","Answer: <b>50%</b>. (Half of something is 50% of it.)"]),
+    code:"const pct = 0.07 * 100; // 7"},
+  {t:"choice",q:"Which percent is the same as the decimal <b>0.07</b>?",opts:["7%","70%","0.07%","0.7%"],a:0,
+    fb:{1:"0.07 × 100 = 7, not 70. Move the point two places right.",2:"0.07 is the decimal. Multiply by 100 to get the percent.",3:"Move the point two places right, not one."},
+    why:"0.07 × 100 = 7, so 7%"},
+  {t:"read",html:"<p><b>Percent → decimal.</b> Dividing by 100 moves the decimal point two places to the left.</p>"
+    +we("Write 45% as a decimal",["Drop the % sign: 45","Divide by 100: 45 ÷ 100 = <b>0.45</b>"])
+    +we("Write 3% as a decimal",["Divide by 100: 3 ÷ 100 = <b>0.03</b>","Careful: not 0.3. The point moves two places: 3 → 0.3 → 0.03."]),
+    code:"const dec = 3 / 100; // 0.03"},
+  {t:"num",q:"Write <b>8%</b> as a decimal.",a:0.08,hints:[[0.8,"Move the point two places left: 8 → 0.8 → 0.08."],[800,"Percent to decimal: divide by 100, don't multiply."]],why:"8 ÷ 100 = 0.08"},
+  {t:"read",html:"<p>Percents can be <b>bigger than 100</b>. 100% is the whole thing; 150% is one and a half times it. A house that doubled in price is worth 200% of what you paid.</p>"
+    +we("Write 150% as a decimal",["Divide by 100: 150 ÷ 100 = <b>1.5</b>","So 150% of something means 1.5 times it"]),
+    fig:{k:"bars",items:[["100%",100],["150%",150,"fc2"]],u:"%",dp:0}},
+  {t:"num",q:"Write <b>250%</b> as a decimal.",a:2.5,hints:[[25,"Divide by 100: move the point two places left."],[0.25,"Too far: 250 ÷ 100 = 2.5."]],why:"250 ÷ 100 = 2.5: two and a half times."},
+  {t:"read",html:"<p><b>Fraction → percent.</b> A fraction like 3/4 means 3 divided by 4. So: divide, then multiply by 100.</p>"
+    +we("Write 1/4 as a percent",["Divide top by bottom: 1 ÷ 4 = 0.25","Multiply by 100: 0.25 × 100 = <b>25%</b>"]),
+    fig:{k:"grid",n:25,cap:"1 of every 4 squares = 25 of every 100"}},
+  {fig:{k:"grid",n:75,cap:"3 of every 4 squares"},t:"num",q:"Write <b>3/4</b> as a percent.",a:75,post:"%",hints:[[0.75,"That's the decimal. Multiply by 100 to get the percent."],[34,"3/4 means 3 divided by 4."]],why:"Divide: 3 ÷ 4 = 0.75<br>Multiply by 100: 0.75 × 100 = 75%"},
   {t:"gen",n:3}
 ]},
 
 {id:"pct-2",title:"A percent of a number",skill:"pct-of",steps:[
-  {fig:{k:"chain",nodes:["50","10"],ops:["× 0.20"]},t:"read",html:"<p>In math, <b>of</b> means <b>multiply</b>.</p><p class='ex'>20% of 50 = 0.20 × 50 = 10</p>",code:"const tip = 0.20 * 50; // 10"},
-  {fig:{k:"chain",nodes:["80","8","24"],ops:["÷ 10","× 3"],note:"Find 10%, then scale it"},t:"read",html:"<p>Mental shortcut: find <b>10%</b> first by moving the point one place left. Then scale it.</p><p class='ex'>10% of 80 = 8<br>so 30% = 24, 5% = 4, 15% = 8 + 4 = 12</p>"},
-  {t:"num",q:"What is <b>10% of 240</b>?",a:24,hints:[[2.4,"Move the point one place left, not two."]],why:"240 → 24.0"},
-  {t:"num",q:"A $60 meal. You tip 15%. How much is the tip?",a:9,pre:"$",hints:[[69,"That's the total with tip. The question asks for the tip alone."],[0.9,"10% of 60 is 6, not 0.6."]],why:"10% = $6, 5% = $3, so 15% = $9"},
-  {t:"read",html:"<p>The <b>swap trick</b>: x% of y = y% of x.</p><p class='ex'>8% of 50 is awkward. 50% of 8 = 4. Same answer.</p>"},
-  {t:"num",q:"What is <b>4% of 25</b>?",a:1,hints:[[100,"Divide by 100: 4 × 25 = 100, and ÷ 100 = 1."]],why:"4% of 25 = 25% of 4 = 1"},
-  {fig:{k:"chain",nodes:["$80","$90.40"],ops:["× 1.13"]},t:"read",html:"<p>To <b>add</b> a percent, multiply by 1 + the rate. To <b>take off</b> a percent, multiply by 1 − the rate.</p><p class='ex'>$80 + 13% tax = 80 × 1.13 = $90.40<br>$80 − 25% off = 80 × 0.75 = $60</p>",
+  {t:"read",html:"<p>“What's 20% of 50?” comes up all the time: tips, tax, discounts, how much of your pay goes to rent.</p><p>In math, the word <b>of</b> means <b>multiply</b>. So the recipe is:</p><p>1. Turn the percent into a decimal (÷ 100).<br>2. Multiply.</p>"
+    +we("What is 20% of 50?",["20% as a decimal: 20 ÷ 100 = 0.20","Multiply: 0.20 × 50 = <b>10</b>"]),
+    fig:{k:"chain",nodes:["50","10"],ops:["× 0.20"]},code:"const part = 0.20 * 50; // 10"},
+  {t:"num",q:"What is <b>30% of 70</b>?",a:21,hints:[[2100,"Turn 30% into a decimal first: 0.30. Then 0.30 × 70."],[49,"That's what's left after taking 30% away. The question asks for the 30% itself."]],why:"30% as a decimal: 0.30<br>Multiply: 0.30 × 70 = 21"},
+  {t:"read",html:"<p>A shortcut for doing it in your head: <b>10%</b> of anything is easy. Just divide by 10 (move the point one place left). Then build other percents from it.</p>"
+    +we("What is 15% of $80?",["10% of 80: move the point one place left: 8","5% is half of 10%: half of 8 is 4","15% = 10% + 5% = 8 + 4 = <b>$12</b>"]),
+    fig:{k:"chain",nodes:["80","8","12"],ops:["÷ 10","+ half"],note:"10%, then add 5%"}},
+  {t:"num",q:"What is <b>10% of 240</b>?",a:24,hints:[[2.4,"Move the point one place left, not two."]],why:"10% means divide by 10: 240 ÷ 10 = 24"},
+  {t:"num",q:"A $60 meal. You leave a 15% tip. How much is the tip alone?",a:9,pre:"$",hints:[[69,"That's the meal plus the tip. The question asks for the tip alone."],[0.9,"10% of 60 is 6, not 0.6."]],why:"10% of $60 = $6<br>5% is half of that: $3<br>15% = $6 + $3 = $9"},
+  {t:"read",html:"<p><b>Adding</b> a percent (like tax) or <b>taking one off</b> (like a sale) is two steps: find the percent, then add or subtract it.</p>"
+    +we("$80 plus 13% tax",["Tax: 0.13 × 80 = $10.40","Total: 80 + 10.40 = <b>$90.40</b>","Shortcut: 80 × 1.13 = $90.40. (The 1 keeps the price, the 0.13 adds the tax.)"])
+    +we("$80 with 25% off",["Discount: 0.25 × 80 = $20","Sale price: 80 − 20 = <b>$60</b>","Shortcut: you pay 75%, so 80 × 0.75 = $60"]),
     code:"const withTax = 80 * 1.13; // 90.4\nconst onSale  = 80 * 0.75; // 60"},
-  {t:"num",q:"A $200 item plus 13% tax. What's the total?",a:226,pre:"$",hints:[[26,"That's just the tax. Add it to the price."]],why:"200 × 1.13 = $226"},
+  {t:"num",q:"A $200 item plus 13% tax. What's the total you pay?",a:226,pre:"$",hints:[[26,"That's just the tax. Add it to the $200."]],why:"Tax: 0.13 × 200 = $26<br>Total: 200 + 26 = $226 (or 200 × 1.13)"},
+  {t:"num",q:"A $120 coat is 25% off. What's the sale price?",a:90,pre:"$",hints:[[30,"That's the discount. Subtract it from $120."],[150,"A discount lowers the price: subtract the 25%."]],why:"Discount: 0.25 × 120 = $30<br>Sale price: 120 − 30 = $90 (or 120 × 0.75)"},
+  {t:"read",html:"<p>One more trick: you can <b>swap</b> the numbers. x% of y is always the same as y% of x.</p>"
+    +we("What is 8% of 50?",["Awkward as written, so swap: 8% of 50 = 50% of 8","50% means half: half of 8 = <b>4</b>"])},
+  {t:"num",q:"What is <b>4% of 25</b>? Try the swap.",a:1,hints:[[100,"Swap it: 4% of 25 = 25% of 4. 25% is a quarter."]],why:"Swap: 4% of 25 = 25% of 4<br>25% is a quarter: 4 ÷ 4 = 1"},
   {t:"gen",n:4}
 ]},
 
 {id:"pct-3",title:"Percent change",skill:"pct-change",steps:[
-  {t:"read",html:"<p><span class='f'>percent change = (new − old) ÷ old</span></p><p>Always divide by where you <b>started</b>.</p>",
-    code:"const change = (newPrice - oldPrice) / oldPrice;\n// (50 - 40) / 40 = 0.25 → +25%"},
-  {fig:{k:"numline",lo:30,hi:60,ticks:[30,40,50,60],m:[[40,"$40"],[50,"$50","fdot2"]],jumps:[[40,50,"?"]]},t:"num",q:"A stock goes from <b>$40</b> to <b>$50</b>. What's the percent change?",a:25,post:"%",
-    hints:[[20,"You divided by the new price (10 ÷ 50). Divide by where it started: 10 ÷ 40."],[10,"That's the change in dollars. Divide it by the starting price."]],why:"(50 − 40) ÷ 40 = 0.25 = +25%"},
-  {t:"num",q:"Then it falls from <b>$50</b> back to <b>$40</b>. Percent change? (Use − for a drop.)",a:-20,post:"%",
-    hints:[[20,"It fell, so the change is negative."],[-25,"You divided by the new price. This time it started at $50."],[-10,"That's the dollar change. Divide by the starting price."]],why:"(40 − 50) ÷ 50 = −0.20 = −20%"},
-  {fig:{k:"bars",items:[["$40 → $50",25,"fgood"],["$50 → $40",-20]],u:"%",dp:0},t:"read",html:"<p>The same $10 move is <b>+25%</b> going up but only <b>−20%</b> going down, because the starting point changed.</p>"},
+  {t:"read",html:"<p>A stock goes from $40 to $50. It's up $10, but is that a lot? It depends where it started: $10 on $40 is big, $10 on $1,000 is tiny.</p><p><b>Percent change</b> measures the change compared with the starting value:</p><p><span class='f'>percent change = (new − old) ÷ old</span></p><p>Always divide by where you <b>started</b>.</p>",
+    code:"const change = (newPrice - oldPrice) / oldPrice;"},
+  {t:"read",html:we("A stock goes from $40 to $50. Percent change?",["Change: new − old = 50 − 40 = 10","Divide by the start: 10 ÷ 40 = 0.25","As a percent: 0.25 × 100 = <b>+25%</b>"]),
+    fig:{k:"numline",lo:30,hi:60,ticks:[30,40,50,60],m:[[40,"$40"],[50,"$50","fdot2"]],jumps:[[40,50,"+$10"]]}},
+  {t:"num",q:"A stock goes from <b>$50</b> to <b>$60</b>. What's the percent change?",a:20,post:"%",
+    hints:[[10,"That's the change in dollars. Divide it by the starting price, $50."],[16.67,"You divided by the new price. Divide by where it started: 10 ÷ 50."]],why:"Change: 60 − 50 = 10<br>Divide by the start: 10 ÷ 50 = 0.20<br>As a percent: +20%"},
+  {t:"read",html:"<p>When something <b>falls</b>, the change is negative, so the percent change is negative too.</p>"
+    +we("A stock falls from $50 to $40. Percent change?",["Change: 40 − 50 = −10","Divide by the start: −10 ÷ 50 = −0.20","<b>−20%</b>: a 20% drop"])
+    +"<p>Notice: the same $10 move is <b>+25%</b> going up from $40 but only <b>−20%</b> going down from $50, because the starting point is different.</p>",
+    fig:{k:"bars",items:[["$40 → $50",25,"fgood"],["$50 → $40",-20]],u:"%",dp:0}},
+  {t:"num",q:"A price falls from <b>$80</b> to <b>$60</b>. What's the percent change? (Use − for a drop.)",a:-25,post:"%",
+    hints:[[25,"It fell, so the answer is negative."],[-33.33,"You divided by the new price. Divide by where it started, $80."],[-20,"That's the dollar change. Divide it by $80."]],why:"Change: 60 − 80 = −20<br>Divide by the start: −20 ÷ 80 = −0.25<br>As a percent: −25%"},
   {t:"choice",q:"Rent goes from $1,500 to $1,620. By what percent did it rise?",opts:["8%","7.4%","12%","120%"],a:0,
-    fb:{1:"That's 120 ÷ 1,620: you divided by the new rent.",2:"Check the division: 120 ÷ 1,500 = 0.08.",3:"$120 is the dollar increase. Divide it by $1,500."},why:"120 ÷ 1,500 = 0.08 = 8%"},
-  {fig:{k:"chain",nodes:["old","$150"],ops:["× 1.25"],back:"÷ 1.25 to go back"},t:"read",html:"<p>Going <b>backwards</b> is a classic trap. If a price rose 25% to $150, the old price is <b>not</b> $150 − 25%.</p><p class='ex'>old × 1.25 = 150 → old = 150 ÷ 1.25 = $120</p>",
-    code:"const oldPrice = 150 / 1.25; // 120"},
+    fb:{1:"That's 120 ÷ 1,620: you divided by the new rent.",2:"Check the division: 120 ÷ 1,500 = 0.08.",3:"$120 is the dollar increase. Divide it by $1,500."},why:"Change: 1,620 − 1,500 = 120<br>Divide by the start: 120 ÷ 1,500 = 0.08 = 8%"},
+  {t:"read",html:"<p>Going <b>backwards</b> is a classic trap: you know the new price and the percent, and want the old price.</p>"
+    +we("After a 25% rise, a price is $150. What was it before?",["The new price is the old price × 1.25, so old × 1.25 = 150","Undo the × by dividing: old = 150 ÷ 1.25 = <b>$120</b>","Check: 25% of 120 is 30, and 120 + 30 = 150 ✓"])
+    +"<p>The wrong way: 150 − 25% of 150 = $112.50. The 25% was of the <i>old</i> price, not the new one.</p>",
+    fig:{k:"chain",nodes:["old","$150"],ops:["× 1.25"],back:"÷ 1.25 to go back"},code:"const oldPrice = 150 / 1.25; // 120"},
+  {t:"num",q:"After a 10% raise, a salary is <b>$55,000</b>. What was it before the raise?",a:50000,pre:"$",hints:[[49500,"Taking 10% off $55,000 doesn't undo it: the 10% was of the old salary. Divide by 1.10."]],why:"New = old × 1.10<br>So old = 55,000 ÷ 1.10 = $50,000<br>Check: 10% of 50,000 is 5,000, and 50,000 + 5,000 = 55,000 ✓"},
   {t:"gen",n:4}
 ]},
 
 {id:"pct-4",title:"Ups and downs don't cancel",skill:"pct-chain",steps:[
+  {t:"read",html:"<p>A neat way to handle percent changes is a <b>multiplier</b>: the number you multiply by.</p><p><span class='f'>multiplier = 1 + the change as a decimal</span></p><p>A rise of 10% is × 1.10 (keep all of it, plus 10%). A drop of 10% is × 0.90 (keep 90%).</p>",
+    fig:{k:"table",title:"Change → multiplier",rows:[["+50%","× 1.5"],["+10%","× 1.1"],["−10%","× 0.9"],["−50%","× 0.5"]]},code:"const up10 = 1 + 0.10;   // 1.1\nconst down10 = 1 - 0.10; // 0.9"},
+  {t:"num",q:"What's the multiplier for a <b>20% drop</b>?",a:0.8,hints:[[0.2,"That's the size of the drop. You keep 1 − 0.20."],[1.2,"That's a 20% rise. For a drop, subtract: 1 − 0.20."]],why:"1 − 0.20 = 0.8: after a 20% drop you keep 80%."},
   {t:"choice",q:"A stock drops <b>50%</b>, then rises <b>50%</b>. Where does it end up?",opts:["Back where it started","Down 25%","Up 25%","Down 50%"],a:1,
-    fb:{0:"Try it with $100: −50% gives $50. +50% of $50 is $25, so you end at $75.",2:"Try it with $100: −50% gives $50, then +50% gives $75.",3:"The rise does help: $50 + 50% = $75."},
+    fb:{0:"Try it with $100: −50% gives $50. Then +50% of $50 is $25, so you end at $75.",2:"Try it with $100: −50% gives $50, then +50% gives $75.",3:"The rise does help: $50 + 50% = $75."},
     why:"$100 → $50 → $75. The 50% gain was on a smaller amount."},
-  {fig:{k:"chain",nodes:["$100","$50","$75"],ops:["× 0.5","× 1.5"]},t:"read",html:"<p>Use <b>multipliers</b>: −50% is × 0.5 and +50% is × 1.5.</p><p class='ex'>0.5 × 1.5 = 0.75 → down 25%</p><p>Changes in a row <b>multiply</b>. They don't add.</p>",
-    code:"let p = 100;\np *= 0.5; // -50% → 50\np *= 1.5; // +50% → 75"},
-  {t:"read",html:"<p>That's why losses hurt so much. Drag to see the gain you'd need to get back to even.</p>",widget:"recover"},
-  {t:"num",q:"After a <b>20%</b> loss, what gain gets you back to even?",a:25,post:"%",hints:[[20,"The gain is on a smaller amount, so it has to be bigger than 20%."]],why:"$100 → $80. Getting from 80 back to 100 is +20 on 80 = +25%."},
-  {fig:{k:"chain",nodes:["$100","?","?"],ops:["+10%","−10%"]},t:"num",q:"A price rises <b>10%</b>, then falls <b>10%</b>. Overall percent change?",a:-1,post:"%",hints:[[0,"Try $100: +10% → $110, then −10% of $110 is $11."]],why:"1.1 × 0.9 = 0.99, so −1%"},
-  {t:"choice",q:"An investment grows <b>20%</b> one year and <b>30%</b> the next. Total growth?",opts:["56%","50%","60%","25%"],a:0,
-    fb:{1:"Percents in a row don't add. Multiply: 1.2 × 1.3."},why:"1.2 × 1.3 = 1.56, so +56%"},
+  {t:"read",html:"<p>Changes one after another <b>multiply</b>. They don't add.</p>"
+    +we("−50% then +50%, starting at $100",["After −50%: 100 × 0.5 = $50","After +50%: 50 × 1.5 = $75","In one step: 0.5 × 1.5 = 0.75, so you keep 75%: <b>down 25%</b>"]),
+    fig:{k:"chain",nodes:["$100","$50","$75"],ops:["× 0.5","× 1.5"]},code:"let p = 100;\np *= 0.5; // -50% → 50\np *= 1.5; // +50% → 75"},
+  {fig:{k:"chain",nodes:["$100","?","?"],ops:["+10%","−10%"]},t:"num",q:"A price rises <b>10%</b>, then falls <b>10%</b>. What's the overall percent change? (Use − for a drop.)",a:-1,post:"%",hints:[[0,"Try $100: +10% gives $110. Then −10% of $110 is $11, not $10."]],why:"Multipliers: 1.1 and 0.9<br>Multiply: 1.1 × 0.9 = 0.99<br>You keep 99%: a 1% drop"},
+  {t:"choice",q:"An investment grows <b>20%</b> one year and <b>30%</b> the next. What's the total growth?",opts:["56%","50%","60%","25%"],a:0,
+    fb:{1:"Percents in a row don't add. Multiply the multipliers: 1.2 × 1.3."},why:"Multiply: 1.2 × 1.3 = 1.56<br>1.56 means +56%"},
+  {t:"read",html:"<p>This is why losses hurt so much: after a fall, you need a <b>bigger</b> percent gain to get back, because the gain is on a smaller amount.</p>"
+    +we("After a 20% loss, what gain gets you back to even?",["Start with $100. After −20% you have $80","To get from $80 back to $100 you need +$20","As a percent of where you are now: 20 ÷ 80 = <b>25%</b>"])+"<p>Drag to see other losses:</p>",widget:"recover"},
+  {t:"num",q:"An investment loses <b>40%</b>. What percent gain gets it back to where it started?",a:66.67,post:"%",tol:0.1,hints:[[40,"The gain is on a smaller amount, $60, so it has to be bigger than 40%."]],why:"$100 → $60<br>Back to $100 needs +$40<br>40 ÷ 60 ≈ 0.667 = 66.7%"},
   {t:"gen",n:3}
 ]},
 
 {id:"pct-5",title:"Percentage points and fees",skill:"pct-points",steps:[
-  {fig:{k:"bars",items:[["Before",2],["After",3,"fc2"]],u:"%",dp:1,note:"+1 percentage point, but +50%"},t:"read",html:"<p>A rate going from 2% to 3% is up <b>1 percentage point</b>.</p><p>But it's up <b>50%</b>, because 1 is half of 2.</p><p>News stories and sales pitches mix these up all the time.</p>"},
-  {t:"choice",q:"A mortgage rate goes from 4% to 5%. Which is right?",opts:["Up 1 point, which is a 25% increase","Up 1%, which is 1 point","Up 25 points","Up 5%"],a:0,
-    fb:{1:"\"Up 1%\" would mean 4% × 1.01 = 4.04%. The rate went up 1 point, a 25% increase.",2:"Points are a plain subtraction: 5 − 4 = 1."},
-    why:"5 − 4 = 1 point, and 1 ÷ 4 = 25% higher. On a mortgage that's a lot more interest."},
-  {t:"num",q:"A savings rate goes from 1.5% to 4.5%. How many percentage points is that?",a:3,post:" pts",hints:[[200,"That's the percent change. Points are a plain subtraction."]],why:"4.5 − 1.5 = 3 points"},
-  {t:"num",q:"Same change: 1.5% → 4.5%. What's the percent change in the rate?",a:200,post:"%",
-    hints:[[3,"That's points. For percent change, divide by the starting rate: 3 ÷ 1.5."],[300,"The new rate is 300% <i>of</i> the old one. The <i>increase</i> is 200%."]],why:"3 ÷ 1.5 = 2 = +200%"},
-  {fig:{k:"split",parts:[["You keep",5,"fc1"],["Fee",2,"fc2"]],u:"%",dp:0,total:"Fund earns",nopct:true},t:"read",html:"<p>Fees work the same way. A fund that earns 7% with a 2% fee leaves you 5%.</p><p class='ex'>The fee takes 2 ÷ 7 ≈ 29% of your return, every year.</p>"},
-  {t:"num",q:"A fund earns 8% a year. The fee is 2%. What percent of the return do the fees take?",a:25,post:"%",hints:[[2,"That's the fee rate. Compare it with the return: 2 ÷ 8."],[6,"That's what you keep."]],why:"2 ÷ 8 = 25%"},
+  {t:"read",html:"<p>When a <b>rate</b> changes (an interest rate, a tax rate), there are two ways to describe it.</p><p>Say a rate goes from 2% to 3%:</p><p>• In <b>percentage points</b>: just subtract. 3 − 2 = <b>1 point</b>.<br>• As a <b>percent change</b>: divide by where it started. 1 ÷ 2 = <b>50%</b> higher.</p><p>Both are true. Headlines and sales pitches pick whichever sounds better.</p>",
+    fig:{k:"bars",items:[["Before",2],["After",3,"fc2"]],u:"%",dp:1,note:"+1 percentage point, but 50% higher"}},
+  {t:"read",html:we("A mortgage rate goes from 4% to 5%",["In points: 5 − 4 = <b>1 percentage point</b>","As a percent change: 1 ÷ 4 = 0.25 = <b>25% higher</b>","So “up 1 point” and “up 25%” describe the same change. On a mortgage, 25% more interest is a lot."])},
+  {t:"choice",q:"A rate goes from 5% to 6%. Which description is right?",opts:["Up 1 point, which is 20% higher","Up 1%, which is 1 point","Up 20 points","Up 6%"],a:0,
+    fb:{1:"“Up 1%” would mean 5% × 1.01 = 5.05%. The rate went up 1 point, which is 20% higher.",2:"Points are a plain subtraction: 6 − 5 = 1.",3:"6% is the new rate, not the change."},
+    why:"Points: 6 − 5 = 1<br>Percent change: 1 ÷ 5 = 20%"},
+  {t:"num",q:"A savings rate goes from 1.5% to 4.5%. How many <b>percentage points</b> is that?",a:3,post:" pts",hints:[[200,"That's the percent change. Points are a plain subtraction."]],why:"4.5 − 1.5 = 3 points"},
+  {t:"num",q:"Same change: 1.5% → 4.5%. What's the <b>percent change</b> in the rate?",a:200,post:"%",
+    hints:[[3,"That's points. For percent change, divide by the starting rate: 3 ÷ 1.5."],[300,"The new rate is 300% <i>of</i> the old one. The <i>increase</i> is 200%."]],why:"Change: 3 points<br>Divide by the start: 3 ÷ 1.5 = 2<br>2 = +200%: the rate tripled"},
+  {t:"read",html:"<p>Fees are another place where this matters. Funds charge a yearly fee as a percent of your money. If a fund earns 7% and charges 2%, you keep 5%.</p><p>A 2% fee sounds small, but compare it with what the fund <i>earns</i>:</p>"
+    +we("A fund earns 7% and charges 2%. What share of the return does the fee take?",["Fee ÷ return: 2 ÷ 7 ≈ 0.29","≈ <b>29%</b> of your return goes to the fee, every year"]),
+    fig:{k:"split",parts:[["You keep",5,"fc1"],["Fee",2,"fc2"]],u:"%",dp:0,total:"Fund earns",nopct:true}},
+  {t:"num",q:"A fund earns 8% a year. The fee is 2%. What percent of the return do the fees take?",a:25,post:"%",hints:[[2,"That's the fee rate. Compare it with the return: 2 ÷ 8."],[6,"That's what you keep."]],why:"Fee ÷ return: 2 ÷ 8 = 0.25<br>25% of the return goes to fees"},
   {t:"gen",n:3}
 ]}
 
