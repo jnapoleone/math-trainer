@@ -5514,8 +5514,50 @@ var UNITS=[
   {t:"gen",n:3}
 ]}
 
+]},
+
+{id:"mix",title:"Mixed review",blurb:"Questions drawn from across the course, weighted toward the skills you miss most. Replay these any time.",lessons:[
+
+{id:"mix-1",title:"Core maths",skill:"mix-core",steps:[
+  {t:"read",html:"<p>Real problems don't tell you which unit they're from. Mixing topics makes you choose the method yourself, which is the skill you'll actually need.</p><p>This round draws from percentages, growth, algebra, logs, series, functions, exponents, Big-O and linear algebra. Each question shows its unit, so you know where to look if it's rusty.</p><p>Questions lean toward skills you've <b>missed</b> before, and toward ones <b>due for review</b>.</p>",
+    code:"// weight per skill\nconst w = 1 + 4 * missRate\n  + (isDue ? 1 : 0)\n  + (justMissed ? 1 : 0);"},
+  {t:"gen",n:8}
+]},
+
+{id:"mix-2",title:"Probability and risk",skill:"mix-risk",steps:[
+  {t:"read",html:"<p>This round mixes probability and expected value, statistics, Bayes, Monte Carlo, risk and return, and behavioural finance.</p><p>Before computing anything, ask: is this a probability, an average, a spread, or an update to a belief?</p>"},
+  {t:"gen",n:8}
+]},
+
+{id:"mix-3",title:"Investing",skill:"mix-invest",steps:[
+  {t:"read",html:"<p>This round mixes time value of money, bonds, options, funds and fees, financial statements, valuing stocks, currencies and corporate finance.</p><p>Most of these come back to one idea: money now vs. money later, at some rate. Look for the cash flows and the rate first.</p>"},
+  {t:"gen",n:8}
+]},
+
+{id:"mix-4",title:"Money and taxes",skill:"mix-money",steps:[
+  {t:"read",html:"<p>This round mixes taxes and registered accounts, mortgages, retirement, budgeting and debt, credit cards, rent vs. buy, insurance, RESP/FHSA/RDSP, withdrawals and estates.</p><p>Watch for the tax angle: is this taxed as income, as a capital gain, or not at all?</p>"},
+  {t:"gen",n:8}
+]},
+
+{id:"mix-5",title:"Everything, weighted to your misses",skill:"mix-all",steps:[
+  {t:"read",html:"<p>The whole course in one round. Questions come from any skill you've learned, picked more often the more you've missed it.</p><p>Replay this lesson whenever you like. Every answer also updates the review schedule of the skill it came from.</p>"},
+  {t:"gen",n:10}
+]}
+
 ]}
 ];
+
+/* ---------- mixed review: skills that draw from other units' skills ---------- */
+/* app.js picks which member skill to use (weighted toward misses); these gens pick uniformly, for tests. */
+[["mix-core","Mixed: core maths",["pct","grow","alg","log","sum","fn","exp","bigo","la"]],
+ ["mix-risk","Mixed: probability and risk",["prob","stat","bayes","mc","rr","beh"]],
+ ["mix-invest","Mixed: investing",["tvm","bond","opt","fund","fs","val","fx","cf"]],
+ ["mix-money","Mixed: money and taxes",["tax","mort","ret","debt","cc","rb","ins","gov","wd","est"]],
+ ["mix-all","Mixed: everything",null]].forEach(function(m){
+  var ids=[];
+  UNITS.forEach(function(u){if(u.id!=="mix"&&(!m[2]||m[2].indexOf(u.id)>=0))u.lessons.forEach(function(l){if(ids.indexOf(l.skill)<0)ids.push(l.skill)})});
+  SKILLS[m[0]]={name:m[1],mix:ids,gens:[function(){var id=pick(ids),g=SKILLS[id].gens,s=pick(g)();s.sub=id;return s}]};
+});
 
 var MT=(typeof globalThis!=="undefined"?globalThis:window).MT||{};
 MT.UNITS=UNITS;MT.SKILLS=SKILLS;MT.util={money:money,fmt:fmt,pct:pct,signed:signed,shuffle:shuffle,r2:r2};

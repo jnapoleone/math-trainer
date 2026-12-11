@@ -35,6 +35,7 @@ Bite-size, interactive math lessons for money and investing, built phone-first. 
 **Unit 31, Linear algebra lite:** vectors are arrays · the dot product · matrices: many dot products at once · solving two equations · diversification in matrix form
 **Unit 32, Corporate finance:** the cost of capital · project cash flows · choosing projects · debt and leverage · paying shareholders
 **Unit 33, Estate planning and wills:** why a will matters · taxes at death · probate and beneficiaries · homes, cottages and the tax bill · fair shares and gifts
+**Unit 34, Mixed review:** core maths · probability and risk · investing · money and taxes · everything, weighted to your misses
 
 Lessons and questions come with diagrams (cash-flow timelines, percent grids, probability trees, waterfalls, statements and more), and the practice problems draw fresh ones with their numbers.
 

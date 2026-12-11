@@ -41,8 +41,22 @@ function dueSkills(){
   return Object.keys(state.skills).filter(function(id){var s=state.skills[id];return SKILLS[id]&&s.b>0&&s.due<=t})
     .sort(function(a,b){return state.skills[a].due-state.skills[b].due});
 }
-var lastGen={};
+var lastGen={},lastSub={};
+/* where each skill is taught, for the "Unit N · title" tag on mixed questions */
+var SKILL_UNIT={};UNITS.forEach(function(u,ui){u.lessons.forEach(function(l){if(!(l.skill in SKILL_UNIT))SKILL_UNIT[l.skill]=ui})});
+/* Mixed skills (content.js: SKILLS[id].mix) draw from many skills. Pick one, weighted toward
+   skills with a high miss rate, due for review, or just missed (box 1). Learned skills only, once there are 3. */
+function pickSub(id){
+  var ids=SKILLS[id].mix,t=today(),learned=ids.filter(function(x){return skill(x).b>0}),pool=learned.length>=3?learned:ids;
+  var ws=pool.map(function(x){var s=skill(x),n=s.r+s.w;
+    if(x===lastSub[id]&&pool.length>1)return 0;
+    return 1+(n?4*s.w/n:0)+(s.b>0&&s.due<=t?1:0)+(s.b===1&&s.w>0?1:0)});
+  var tot=ws.reduce(function(a,b){return a+b},0),r=Math.random()*tot;
+  for(var i=0;i<pool.length;i++){r-=ws[i];if(r<0)return pool[i]}
+  return pool[pool.length-1];
+}
 function generate(id){
+  if(SKILLS[id].mix){var sub=pickSub(id);lastSub[id]=sub;var m=generate(sub);m.sub=sub;m.skill=id;return m}
   var g=SKILLS[id].gens,i;
   do{i=Math.floor(Math.random()*g.length)}while(g.length>1&&i===lastGen[id]);
   lastGen[id]=i;
@@ -156,7 +170,7 @@ function startReview(){
   begin({type:"review",title:"Review",steps:steps});
 }
 function begin(s){
-  sess=Object.assign(s,{i:0,asked:0,right:0,xp:0,results:{}});
+  sess=Object.assign(s,{i:0,asked:0,right:0,xp:0,results:{},sub:{}});
   Sync.log("start",s.lesson?s.lesson.id:s.type);
   step();
 }
@@ -183,6 +197,7 @@ function step(){
   if(s.t==="read"){
     h+='<div class="read">'+s.html+'</div>'+srcBlock(s.src)+figBlock(s.fig)+(s.widget?'<div class="widget" id="widget"></div>':"")+codeBlock(s.code);
   }else{
+    if(s.sub&&SKILL_UNIT[s.sub]!=null)h+='<p class="kicker srcunit">Unit '+(SKILL_UNIT[s.sub]+1)+' · '+esc(UNITS[SKILL_UNIT[s.sub]].title)+'</p>';
     h+='<div class="q">'+s.q+'</div>'+srcBlock(s.src)+figBlock(s.fig)+codeBlock(s.code);
     if(s.t==="choice"){
       h+='<div class="opts" role="radiogroup">';
@@ -310,6 +325,7 @@ function record(ok){
   d.n++;if(ok){d.x+=10;sess.xp+=10;sess.right++}
   sess.asked++;
   var sk=cur.s.skill;if(sk)sess.results[sk]=(sess.results[sk]!==false)&&ok;
+  var sb=cur.s.sub;if(sb)sess.sub[sb]=(sess.sub[sb]!==false)&&ok;
   save();
   Sync.log("answer",cur.s.item,ok?"right":"wrong","first");
 }
@@ -330,6 +346,8 @@ function finish(){
   }else{
     Object.keys(s.results).forEach(function(id){grade(id,s.results[id])});
   }
+  /* mixed questions also count for the skill they came from, if it's been learned */
+  Object.keys(s.sub).forEach(function(id){if(skill(id).b>0)grade(id,s.sub[id])});
   save();
   Sync.log("finish",s.lesson?s.lesson.id:s.type,"",s.right+"of"+s.asked);
   Sync.now();
