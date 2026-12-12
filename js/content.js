@@ -667,19 +667,19 @@ var SKILLS={
   function(){
     var m=pick([50,100,150,200,250]),b=pick([0,500,1000,2000]),x=ri(2,12),a=m*x+b;
     return{t:"num",q:"Your savings follow <span class='f'>y = "+m+"x"+(b?" + "+fmt(b):"")+"</span>, where x is months and y is dollars. How much is saved after "+x+" months?",a:a,pre:"$",
-      hints:[[m*x,"You left out the "+money(b)+" you started with."],[m+x+b,"mx means "+m+" × x."]],why:m+" × "+x+(b?" + "+fmt(b):"")+" = "+money(a)};
+      hints:[[m*x,"You left out the "+money(b)+" you started with."],[m+x+b,"mx means "+m+" × x."]],why:"Replace x with "+x+": "+m+" × "+x+(b?" + "+fmt(b):"")+"<br>"+(b?"= "+fmt(m*x)+" + "+fmt(b)+" ":"")+"= "+money(a)};
   },
   function(){
     var m=pick([100,200,250,500]),b=pick([500,1000,2000]),x=ri(3,20),y=m*x+b;
     return{t:"num",q:"Savings follow <span class='f'>y = "+m+"x + "+fmt(b)+"</span> (x in months). After how many months do they reach "+money(y)+"?",a:x,post:" months",
-      hints:[[r2(y/m),"Take off the starting "+money(b)+" first."],[r2((y+b)/m),"Subtract the "+money(b)+", don't add it."]],why:"("+fmt(y)+" − "+fmt(b)+") ÷ "+m+" = "+x};
+      hints:[[r2(y/m),"Take off the starting "+money(b)+" first."],[r2((y+b)/m),"Subtract the "+money(b)+", don't add it."]],why:"Set y = "+fmt(y)+": "+m+"x + "+fmt(b)+" = "+fmt(y)+"<br>Undo + "+fmt(b)+": "+fmt(y-b)+"<br>Undo × "+m+": "+fmt(y-b)+" ÷ "+m+" = "+x+" months"};
   },
   function(){
     var x=ri(3,24),y=pick([1200,2500,4000,8000]);
     return choice("A chart plots your balance (y, in dollars) against months (x). What does the point ("+x+", "+fmt(y)+") mean?",
       "After "+x+" months, the balance is "+money(y),
       [["After "+fmt(y)+" months, the balance is "+money(x),"x comes first: (x, y) = (months, dollars)."],["The balance grows "+money(y)+" a month","A point is one moment. Growth per month is the slope."],["You saved "+money(x*y)+" in total","A point is one value, not a product."]],
-      "Points are written (x, y): first across, then up.");
+      "Points are (x, y): x = "+x+" months across, y = "+money(y)+" up<br>After "+x+" months, the balance is "+money(y));
   }
 ]},
 
@@ -688,19 +688,19 @@ var SKILLS={
     var x1=ri(0,5),dx=ri(2,8),m=pick([50,100,150,200,300,-100,-200,-500]),y1=pick([1000,2000,5000,10000]),x2=x1+dx,y2=y1+m*dx;
     return{t:"num",q:"A line goes through ("+x1+", "+fmt(y1)+") and ("+x2+", "+fmt(y2)+"). What's its slope? (Use − if it goes down.)",a:m,
       hints:[[r2(dx/(m*dx)),"Flipped: slope is rise ÷ run = change in y ÷ change in x."],[m*dx,"That's the total rise. Divide by the run: "+dx+"."],[-m,"Check the sign: y went "+(m>0?"up":"down")+"."]],
-      why:"("+fmt(y2)+" − "+fmt(y1)+") ÷ ("+x2+" − "+x1+") = "+fmt(m*dx)+" ÷ "+dx+" = "+fmt(m)};
+      why:"Rise: "+fmt(y2)+" − "+fmt(y1)+" = "+(m<0?"−"+fmt(-m*dx):fmt(m*dx))+"<br>Run: "+x2+" − "+x1+" = "+dx+"<br>Slope: "+(m<0?"−"+fmt(-m*dx):fmt(m*dx))+" ÷ "+dx+" = "+(m<0?"−"+fmt(-m):fmt(m))};
   },
   function(){
     var c=pick([[30000,6,12000],[25000,5,10000],[40000,8,8000],[20000,4,8000]]),a=-(c[0]-c[2])/c[1];
     return{t:"num",q:"A car bought for "+money(c[0])+" is worth "+money(c[2])+" after "+c[1]+" years, losing value in a straight line. What's the slope, in dollars per year?",a:a,pre:"$",
       hints:[[-a,"It loses value, so the slope is negative."],[-(c[0]-c[2]),"That's the total drop. Divide by "+c[1]+" years."],[r2(c[2]/c[1]),"Use the change in value: "+fmt(c[2])+" − "+fmt(c[0])+"."]],
-      why:"("+fmt(c[2])+" − "+fmt(c[0])+") ÷ "+c[1]+" = "+money(a)+" per year"};
+      why:"Rise: "+fmt(c[2])+" − "+fmt(c[0])+" = −"+fmt(c[0]-c[2])+"<br>Run: "+c[1]+" years<br>Slope: −"+fmt(c[0]-c[2])+" ÷ "+c[1]+" = −"+money(-a)+" a year"};
   },
   function(){
     var c=pick([["Your balance (dollars) against time (months)","dollars per month"],["Total cost (dollars) against GB of data used","dollars per GB"],["Distance (km) against fuel (litres)","km per litre"],["Salary (dollars) against years worked","dollars per year"]]);
     return choice("What units does the slope of this graph have? "+c[0]+".",c[1],
       [[c[1].split(" per ").reverse().join(" per "),"Slope is y ÷ x: the y-units per x-unit."],["No units: it's just a number","Slope is a rate, so it has y-units per x-unit."]],
-      "Slope = change in y ÷ change in x, so its units are y-units per x-unit.");
+      "Slope = change in y ÷ change in x<br>So its units are y-units per x-unit: "+c[1]);
   }
 ]},
 
@@ -709,19 +709,19 @@ var SKILLS={
     var b=pick([10,15,20,30,50]),m=pick([2,3,5,10]),n=pick(["GB","hours","visits","rides"]);
     return choice("A plan costs "+money(b)+" a month plus "+money(m)+" per "+n.replace(/s$/,"")+". Which equation gives the monthly cost y for x "+n+"?",
       "y = "+m+"x + "+b,[["y = "+b+"x + "+m,"The per-"+n.replace(/s$/,"")+" price multiplies x. The fixed fee is the + part."],["y = "+(b+m)+"x","The "+money(b)+" is paid once a month, not per "+n.replace(/s$/,"")+"."],["y = "+m+"x − "+b,"The fee adds to the cost."]],
-      "m = "+m+" (the rate, per "+n.replace(/s$/,"")+"), b = "+b+" (the fixed part, where the line starts at x = 0).");
+      "The rate is "+money(m)+" per "+n.replace(/s$/,"")+": m = "+m+"<br>The fixed fee is "+money(b)+": b = "+b+"<br>y = "+m+"x + "+b);
   },
   function(){
     var m=pick([2,3,4,5,-2,-3]),b=pick([5,10,20,-10,40]),x=ri(1,5),y1=m*x+b,x2=x+ri(2,4),y2=m*x2+b;
     return{t:"num",q:"A line goes through ("+x+", "+y1+") and ("+x2+", "+y2+"). Where does it cross the y-axis (the b in y = mx + b)?",a:b,
       hints:[[m,"That's the slope. Now work back to x = 0: b = y − m × x."],[y1+m*x,"b = y − m × x: subtract, don't add."]],
-      why:"m = ("+y2+" − "+y1+") ÷ ("+x2+" − "+x+") = "+m+". Then b = "+y1+" − "+m+" × "+x+" = "+b};
+      why:"Slope: m = ("+y2+" − "+y1+") ÷ ("+x2+" − "+x+") = "+m+"<br>Work back from ("+x+", "+y1+"): b = "+y1+" − "+m+" × "+x+" = "+b};
   },
   function(){
     var b=pick([0,1000,5000]),m=pick([200,250,500]);
     return choice("Your savings follow y = "+m+"x"+(b?" + "+fmt(b):"")+". You start saving "+money(2*m)+" a month instead. What changes on the graph?",
       "The line gets twice as steep",[["The line moves up","Moving up is a change in b, the starting amount."],["The line gets less steep","Saving more per month is a bigger slope."],["Nothing changes","The slope is the monthly amount."]],
-      "m is the rate. Doubling it doubles the steepness; b, the start, stays the same.");
+      "The monthly amount is m, the slope<br>Doubling it from "+m+" to "+2*m+" doubles the steepness<br>b, the start, stays the same");
   }
 ]},
 
@@ -732,7 +732,7 @@ var SKILLS={
     var nx=r2(lin?s[3]+k:s[3]*k);
     return{t:"num",q:"What comes next? <b>"+s.map(function(v){return fmt(v)}).join(", ")+", …</b>",a:nx,tol:lin?0.01:0.5,
       hints:lin?[[r2(s[3]*(s[1]/s[0])),"Check: it goes up by the same amount each time, "+fmt(k)+"."]]:[[r2(s[3]+(s[3]-s[2])),"The jumps keep growing. Check the ratio: each term × "+k+"."]],
-      why:lin?"+"+fmt(k)+" each time (linear)":"× "+k+" each time (exponential)"};
+      why:lin?"Differences: +"+fmt(k)+" each time, so it's linear<br>"+fmt(s[3])+" + "+fmt(k)+" = "+fmt(nx):"Differences grow, so check ratios: "+fmt(s[1])+" ÷ "+fmt(s[0])+" = "+k+"<br>× "+k+" each time (exponential)<br>"+fmt(s[3])+" × "+k+" = "+fmt(nx)};
   },
   function(){
     var c=pick([
@@ -743,13 +743,13 @@ var SKILLS={
       ["Simple interest at 4% on $10,000.","Linear",["Exponential","Simple interest pays the same $400 every year."]],
       ["Unpaid credit card debt at 20% a year.","Exponential",["Linear","Interest is charged on the growing balance."]]
     ]);
-    return choice(c[0]+" Is that linear or exponential?",c[1],[c[2]],"Linear adds the same amount each step. Exponential multiplies by the same factor.");
+    return choice(c[0]+" Is that linear or exponential?",c[1],[c[2]],"Fixed dollars each step → linear<br>Fixed percent each step → exponential");
   },
   function(){
     var c=pick([[1000,100,1.1,"10%"],[1000,50,1.05,"5%"],[2000,200,1.1,"10%"]]);
     return choice("Plan A adds "+money(c[1])+" a year to "+money(c[0])+". Plan B grows "+money(c[0])+" by "+c[3]+" a year. In year 1 they add the same. In the long run?",
       "Plan B ends up far ahead",[["Plan A stays ahead","B's yearly gain grows each year, A's doesn't."],["They stay equal","Only year 1 matches. After that B's gain is "+c[3]+" of a bigger balance."]],
-      "Exponential growth always overtakes linear growth eventually.");
+      "Year 1: both add "+money(c[1])+"<br>After that, B adds "+c[3]+" of a bigger balance each year, while A still adds "+money(c[1])+"<br>Exponential growth always overtakes linear growth eventually");
   }
 ]},
 
@@ -758,19 +758,19 @@ var SKILLS={
     var p=pick([50,80,100,120,200,250,400]),d=pick([10,20,25,30,40,50]),t=r2(p*(1-d/100));
     return{t:"num",q:"A stock peaked at "+money(p)+" and later fell to "+money(t)+". What's the drawdown (the % drop from the peak)?",a:d,post:"%",
       hints:[[r2((p-t)/t*100),"Divide by the peak, where it fell from: "+money(p)+"."],[r2(p-t),"That's the dollar drop. Divide by the peak."]],
-      why:"("+fmt(p)+" − "+fmt(t)+") ÷ "+fmt(p)+" = "+d+"%"};
+      why:"Drop: "+fmt(p)+" − "+fmt(t)+" = "+money(r2(p-t))+"<br>Divide by the peak: "+fmt(r2(p-t))+" ÷ "+fmt(p)+" = "+r2(d/100)+"<br>Drawdown: "+d+"%"};
   },
   function(){
     var s=pick([10000,20000,50000]),y=pick([4,5,8,10]),g=pick([1000,2000,2500,5000]),e=s+g*y;
     return{t:"num",q:"A portfolio went from "+money(s)+" to "+money(e)+" over "+y+" years. What's the average change per year, in dollars?",a:g,pre:"$",
-      hints:[[e-s,"That's the total change. Divide by "+y+" years."],[r2(e/y),"Use the change: "+fmt(e)+" − "+fmt(s)+"."]],why:"("+fmt(e)+" − "+fmt(s)+") ÷ "+y+" = "+money(g)+" a year"};
+      hints:[[e-s,"That's the total change. Divide by "+y+" years."],[r2(e/y),"Use the change: "+fmt(e)+" − "+fmt(s)+"."]],why:"Total change: "+fmt(e)+" − "+fmt(s)+" = "+money(e-s)+"<br>Divide by the years: "+fmt(e-s)+" ÷ "+y+" = "+money(g)+" a year"};
   },
   function(){
     var c=pick([[100,200,10,"7.2%","1.072<sup>10</sup> ≈ 2.00"],[100,300,10,"11.6%","1.116<sup>10</sup> ≈ 2.99"],[100,400,20,"7.2%","1.072<sup>20</sup> ≈ 4.01"],[100,150,5,"8.4%","1.084<sup>5</sup> ≈ 1.50"]]);
     var simple=fmt((c[1]/c[0]-1)*100/c[2],1)+"%";
     return choice("An investment grew from "+money(c[0])+" to "+money(c[1])+" in "+c[2]+" years. What steady yearly growth would do that? ("+c[4]+")",c[3],
       [[simple,"That spreads the total gain evenly without compounding. Compounding needs a smaller yearly rate."],[fmt((c[1]/c[0]-1)*100,0)+"%","That's the total gain over all "+c[2]+" years."]],
-      "This is the compound annual growth rate (CAGR): the rate r where (1 + r)<sup>"+c[2]+"</sup> = "+fmt(c[1]/c[0])+".");
+      "Total growth: "+fmt(c[1])+" ÷ "+fmt(c[0])+" = × "+fmt(c[1]/c[0])+"<br>The factor given: "+c[4]+"<br>Growth rate (CAGR): "+c[3]+" a year");
   }
 ]},
 "prob-basic":{name:"Probability basics",gens:[
@@ -4323,58 +4323,88 @@ var UNITS=[
 {id:"fn",title:"Functions and graphs",blurb:"Slopes are rates. Lines add, curves multiply.",lessons:[
 
 {id:"fn-1",title:"Reading a graph",skill:"fn-read",steps:[
-  {fig:{k:"line",s:[[1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200,3400]],x:["Month 0","Month 12"],u:"$",dp:0,marks:[[0,6,"(6, 2,200)"]]},t:"read",html:"<p>A graph draws a function: every input x on the horizontal axis gets an output y on the vertical axis.</p><p>A point (x, y) means: at <b>this</b> x, the value is <b>that</b> y. First across, then up.</p>",
+  {t:"read",html:"<p>Money comes with charts: your balance over time, a stock's price, a loan shrinking.</p><p>A chart is a picture of a <b>function</b> (Unit 3): an input goes in, an output comes out.</p><p>• The <b>horizontal axis</b> (x) is the input, usually time.<br>• The <b>vertical axis</b> (y) is the output, usually dollars.</p>"},
+  {fig:{k:"line",s:[[1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200,3400]],x:["Month 0","Month 12"],u:"$",dp:0,marks:[[0,6,"(6, 2,200)"]]},t:"read",html:"<p>Every point on the line is written <b>(x, y)</b>: first across, then up.</p>"
+    +we("On a balance chart, what does the point (6, 2,200) mean?",["Points are (x, y), so x = 6 and y = 2,200","x is months across, y is dollars up","After 6 months, the balance is <b>$2,200</b>"])},
+  {t:"choice",q:"A chart plots your balance (y, dollars) against months (x). What does the point (9, 2,800) mean?",
+    opts:["After 9 months, the balance is $2,800","After 2,800 months, the balance is $9","The balance grows $2,800 a month"],a:0,
+    fb:{1:"x comes first: (months, dollars).",2:"A point is one moment in time. Growth per month is the slope (next lesson)."},why:"(x, y) = (9 months, $2,800)<br>After 9 months, the balance is $2,800"},
+  {t:"read",html:"<p>If you know the line's formula, you don't need to read the chart: plug in x.</p>"
+    +we("Savings follow y = 200x + 1,000 (x in months). Balance after 6 months?",["Replace x with 6: 200 × 6 + 1,000","× first: 1,200 + 1,000 = <b>$2,200</b>","That's the point (6, 2,200) on the chart"]),
     code:"const savings = month => 200 * month + 1000;\nsavings(6); // 2200 → the point (6, 2200)"},
-  {t:"choice",q:"A chart plots your balance (y, dollars) against months (x). What does the point (6, 2,200) mean?",
-    opts:["After 6 months, the balance is $2,200","After 2,200 months, the balance is $6","The balance grows $2,200 a month"],a:0,
-    fb:{1:"x comes first: (months, dollars).",2:"A point is one moment in time. Growth per month is the slope."},why:"(x, y) = (6 months, $2,200)"},
   {t:"num",q:"Savings follow <span class='f'>y = 200x + 1,000</span> (x in months). How much is saved after 12 months?",a:3400,pre:"$",
-    hints:[[2400,"You left out the $1,000 you started with."],[1212,"200x means 200 × x."]],why:"200 × 12 + 1,000 = $3,400"},
-  {t:"num",q:"Same savings. After how many months do they reach $5,000?",a:20,post:" months",hints:[[25,"Take off the starting $1,000 first."],[30,"Subtract the $1,000, don't add it."]],
-    why:"(5,000 − 1,000) ÷ 200 = 20. Reading a graph backwards is solving an equation."},
+    hints:[[2400,"You left out the $1,000 you started with."],[1212,"200x means 200 × x."]],why:"Replace x with 12: 200 × 12 + 1,000<br>= 2,400 + 1,000 = $3,400"},
+  {t:"read",html:"<p>Going the other way, from a y-value back to x, is solving an equation (Unit 3).</p>"
+    +we("Same savings. When do they reach $3,000?",["Set y = 3,000: 200x + 1,000 = 3,000","Undo + 1,000: 3,000 − 1,000 = 2,000","Undo × 200: 2,000 ÷ 200 = <b>10 months</b>"])},
+  {t:"num",q:"Same savings. After how many months do they reach <b>$5,000</b>?",a:20,post:" months",hints:[[25,"Take off the starting $1,000 first."],[30,"Subtract the $1,000, don't add it."]],
+    why:"Set y = 5,000: 200x + 1,000 = 5,000<br>Undo + 1,000: 4,000<br>Undo × 200: 4,000 ÷ 200 = 20 months"},
   {t:"gen",n:3}
 ]},
 
 {id:"fn-2",title:"Slope is a rate",skill:"fn-slope",steps:[
-  {fig:{k:"line",s:[[500,800,1100,1400,1700,2000,2300,2600,2900]],x:["Month 0","Month 8"],u:"$",dp:0,marks:[[0,2,"(2, 1,100)"],[0,6,"(6, 2,300)"]],note:"rise 1,200 ÷ run 4 = $300 a month"},t:"read",html:"<p>The <b>slope</b> says how steep a line is: how much y changes for each step of x.</p><p><span class='f'>slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁)</span></p><p>On money graphs, slope is a <b>rate</b>: dollars per month, dollars per year.</p>",
+  {fig:{k:"line",s:[[500,800,1100,1400,1700,2000,2300,2600,2900]],x:["Month 0","Month 8"],u:"$",dp:0,marks:[[0,2,"(2, 1,100)"],[0,6,"(6, 2,300)"]],note:"rise 1,200 ÷ run 4 = $300 a month"},t:"read",html:"<p>The <b>slope</b> says how steep a line is: how much y changes for each 1 step of x. On a money chart it's a <b>rate</b>, like dollars per month.</p><p><span class='f'>slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁)</span></p>"
+    +we("A balance was $1,100 in month 2 and $2,300 in month 6. Slope?",["Rise (change in y): 2,300 − 1,100 = 1,200","Run (change in x): 6 − 2 = 4","Slope: 1,200 ÷ 4 = <b>$300 a month</b>"]),
     code:"const slope = (y2 - y1) / (x2 - x1);"},
-  {t:"read",html:"<p>Drag the sliders. The triangle shows rise over a run of 1.</p>",widget:"slope"},
-  {t:"num",q:"Your balance was $1,500 in month 2 and $2,700 in month 6. What's the slope, in dollars per month?",a:300,pre:"$",
-    hints:[[1200,"That's the total rise. Divide by the run: 6 − 2 = 4 months."],[200,"The run is 6 − 2 = 4 months, not 6."],[450,"Use 2,700 − 1,500 for the rise."]],why:"(2,700 − 1,500) ÷ (6 − 2) = 1,200 ÷ 4 = $300 a month"},
-  {fig:{k:"line",s:[[30000,27000,24000,21000,18000]],x:["Year 0","Year 4"],u:"$",dp:0,marks:[[0,0,"$30,000"],[0,4,"$18,000"]]},t:"num",q:"A $30,000 car is worth $18,000 after 4 years, dropping in a straight line. What's the slope, in dollars per year? (Use − if it goes down.)",a:-3000,pre:"$",
-    hints:[[3000,"It's losing value, so the slope is negative."],[-12000,"That's the total drop. Divide by 4 years."]],why:"(18,000 − 30,000) ÷ 4 = −$3,000 a year"},
+  {t:"read",html:"<p>Drag the sliders. The little triangle shows the rise for a run of 1.</p>",widget:"slope"},
+  {t:"num",q:"Your balance was $1,500 in month 2 and $3,100 in month 6. What's the slope, in dollars per month?",a:400,pre:"$",
+    hints:[[1600,"That's the total rise. Divide by the run: 6 − 2 = 4 months."],[266.67,"The run is 6 − 2 = 4 months, not 6."],[0.0025,"Flipped: rise goes on top."]],why:"Rise: 3,100 − 1,500 = 1,600<br>Run: 6 − 2 = 4<br>Slope: 1,600 ÷ 4 = $400 a month"},
+  {t:"read",html:"<p>If the line goes <b>down</b>, the rise is negative, so the slope is negative.</p>"
+    +we("A laptop worth $1,200 is worth $600 after 3 years, dropping in a straight line. Slope?",["Rise: 600 − 1,200 = −600 (it fell)","Run: 3 years","Slope: −600 ÷ 3 = <b>−$200 a year</b>"])},
+  {fig:{k:"line",s:[[30000,27000,24000,21000,18000]],x:["Year 0","Year 4"],u:"$",dp:0,marks:[[0,0,"$30,000"],[0,4,"$18,000"]]},t:"num",q:"A $30,000 car is worth $18,000 after 4 years, dropping in a straight line. What's the slope, in dollars per year? (Type − if it goes down.)",a:-3000,pre:"$",
+    hints:[[3000,"It's losing value, so the slope is negative."],[-12000,"That's the total drop. Divide by 4 years."]],why:"Rise: 18,000 − 30,000 = −12,000<br>Run: 4 years<br>Slope: −12,000 ÷ 4 = −$3,000 a year"},
+  {t:"read",html:"<p>A slope's <b>units</b> are y-units <b>per</b> x-unit, because it's y-change ÷ x-change. That tells you what the rate means.</p>"
+    +we("A chart of distance (km) against time (hours). What units is the slope?",["Slope = change in km ÷ change in hours","Units: <b>km per hour</b>, a speed"])},
+  {t:"choice",q:"A chart plots total phone cost (dollars) against data used (GB). What units does the slope have?",opts:["dollars per GB","GB per dollar","No units: it's just a number"],a:0,
+    fb:{1:"Slope is y ÷ x: dollars (y) per GB (x).",2:"Slope is a rate, so it has y-units per x-unit."},why:"Slope = change in dollars ÷ change in GB<br>So it's dollars per GB: the price of each extra GB"},
   {t:"gen",n:3}
 ]},
 
 {id:"fn-3",title:"Lines: y = mx + b",skill:"fn-line",steps:[
-  {fig:{k:"line",s:[[20,25,30,35,40,45,50,55,60]],x:["0 GB","8 GB"],u:"$",dp:0,marks:[[0,0,"b = $20"],[0,4,"slope: +$5 per GB"]]},t:"read",html:"<p>Every straight line is <span class='f'>y = mx + b</span></p><p><b>m</b> is the slope (the rate). <b>b</b> is where the line crosses the y-axis, the value at x = 0 (the starting amount or fixed fee).</p><p class='ex'>Phone plan: $20 a month + $5 per GB → y = 5x + 20</p>",
+  {fig:{k:"line",s:[[20,25,30,35,40,45,50,55,60]],x:["0 GB","8 GB"],u:"$",dp:0,marks:[[0,0,"b = $20"],[0,4,"slope: +$5 per GB"]]},t:"read",html:"<p>Every straight line can be written <span class='f'>y = mx + b</span></p><p>• <b>m</b> is the slope: the rate.<br>• <b>b</b> is where the line starts, the value at x = 0: a starting amount or fixed fee.</p>"
+    +we("A phone plan costs $20 a month plus $5 per GB. Write its line.",["The rate is $5 per GB, so m = 5","The fixed fee, paid even at 0 GB, is b = 20","<b>y = 5x + 20</b>"]),
     code:"const cost = gb => 5 * gb + 20; // m = 5, b = 20"},
   {t:"choice",q:"A gym costs $40 a month plus $3 per class. Which equation gives the monthly cost y for x classes?",opts:["y = 3x + 40","y = 40x + 3","y = 43x","y = 3x − 40"],a:0,
-    fb:{1:"The per-class price multiplies x. The fixed fee is b.",2:"The $40 is paid once a month, not per class.",3:"The fee adds to the cost."},why:"m = 3 per class, b = $40 at zero classes."},
+    fb:{1:"The per-class price multiplies x. The fixed fee is b.",2:"The $40 is paid once a month, not per class.",3:"The fee adds to the cost."},why:"The rate is $3 per class: m = 3<br>The fixed fee is $40: b = 40<br>y = 3x + 40"},
+  {t:"read",html:"<p>Given two points, you can find the whole line: slope first, then work back to x = 0 for b.</p>"
+    +we("A line goes through (1, 7) and (4, 16). What's b?",["Slope: m = (16 − 7) ÷ (4 − 1) = 9 ÷ 3 = 3","Work back from (1, 7): b = y − m × x = 7 − 3 × 1 = <b>4</b>","Check with the other point: 3 × 4 + 4 = 16 ✓"])},
   {t:"num",q:"A line goes through (2, 16) and (5, 25). Where does it cross the y-axis (what's b)?",a:10,
-    hints:[[3,"That's the slope m. Now work back to x = 0: b = 16 − 3 × 2."],[22,"b = y − m × x: subtract, don't add."]],why:"m = (25 − 16) ÷ (5 − 2) = 3, then b = 16 − 3 × 2 = 10"},
+    hints:[[3,"That's the slope m. Now work back to x = 0: b = 16 − 3 × 2."],[22,"b = y − m × x: subtract, don't add."]],why:"Slope: m = (25 − 16) ÷ (5 − 2) = 9 ÷ 3 = 3<br>Work back from (2, 16): b = 16 − 3 × 2 = 10"},
+  {fig:{k:"line",s:[[0,300,600,900,1200,1500,1800],[0,600,1200,1800,2400,3000,3600]],names:["$300 a month","$600 a month"],x:["Month 0","Month 6"],u:"$",dp:0},t:"read",html:"<p>Each letter changes the line in one way:</p><p>• Change <b>m</b> (the rate): the line gets <b>steeper or flatter</b>. Saving $600 a month instead of $300 doubles the steepness.<br>• Change <b>b</b> (the start): the whole line <b>slides up or down</b>, same steepness.</p>"},
   {t:"choice",q:"You start with $2,000 already saved instead of $0, still saving $300 a month. What changes on the graph?",
     opts:["The line moves up, same steepness","The line gets steeper","The line gets less steep"],a:0,
-    fb:{1:"Steepness is the monthly rate, which didn't change.",2:"Steepness is the monthly rate, which didn't change."},why:"That changes b (the start), not m (the rate)."},
+    fb:{1:"Steepness is the monthly rate, which didn't change.",2:"Steepness is the monthly rate, which didn't change."},why:"Starting with $2,000 changes b, the start<br>The rate m is still $300 a month, so the steepness stays"},
   {t:"gen",n:3}
 ]},
 
 {id:"fn-4",title:"Linear vs exponential",skill:"fn-growth",steps:[
-  {fig:{k:"line",s:[[100,150,200,250,300,350,400,450],[100,150,225,337.5,506.25,759.38,1139.06,1708.59]],names:["Linear: + 50","Exponential: × 1.5"],x:["Step 0","Step 7"],dp:0},t:"read",html:"<p><b>Linear</b> growth adds the same amount each step: a straight line.</p><p><b>Exponential</b> growth multiplies by the same factor each step: a curve that keeps getting steeper.</p><p class='ex'>Linear: 100, 150, 200, 250 (+50)<br>Exponential: 100, 150, 225, 337.5 (×1.5)</p>",
+  {fig:{k:"line",s:[[100,150,200,250,300,350,400,450],[100,150,225,337.5,506.25,759.38,1139.06,1708.59]],names:["Linear: + 50","Exponential: × 1.5"],x:["Step 0","Step 7"],dp:0},t:"read",html:"<p>Two kinds of growth matter for money:</p><p>• <b>Linear</b>: add the same amount each step. A straight line.<br>• <b>Exponential</b>: multiply by the same factor each step. A curve that keeps getting steeper.</p>"
+    +we("Linear: 100, 150, 200, … What's next?",["Each step adds 50","200 + 50 = <b>250</b>"])
+    +we("Exponential: 100, 150, 225, … What's next?",["Each step × 1.5 (150 ÷ 100 = 1.5 and 225 ÷ 150 = 1.5)","225 × 1.5 = <b>337.5</b>"]),
     code:"let lin = 100, exp = 100;\nfor (let i = 0; i < 3; i++) {\n  lin += 50;   // add\n  exp *= 1.5;  // multiply\n}"},
-  {t:"read",html:"<p>Linear can start ahead, but exponential always wins eventually. Drag to find the crossover.</p>",widget:"race"},
-  {t:"num",q:"What comes next? <b>200, 240, 288, 345.6, …</b>",a:414.72,tol:0.5,hints:[[403.2,"The jumps keep growing: check the ratio. Each term × 1.2."],[385.6,"It's not +40 each time: 240 → 288 is +48. Each term × 1.2."]],why:"× 1.2 each time: 345.6 × 1.2 = 414.72"},
-  {t:"choice",q:"Your rent goes up 3% every year. Is that linear or exponential?",opts:["Exponential","Linear"],a:0,fb:{1:"A fixed percent means multiplying by 1.03, so each year's increase is bigger in dollars."},why:"Fixed percent = exponential. Fixed dollars = linear."},
+  {t:"read",html:"<p>To tell which kind a list is: check the <b>differences</b> first. If they're not the same, check the <b>ratios</b> (each term ÷ the one before).</p>"
+    +we("What comes next? 50, 60, 72, 86.4",["Differences: +10, +12, +14.4. Not the same, so not linear.","Ratios: 60 ÷ 50 = 1.2 and 72 ÷ 60 = 1.2. It's × 1.2 each time.","86.4 × 1.2 = <b>103.68</b>"])},
+  {t:"num",q:"What comes next? <b>200, 240, 288, 345.6, …</b>",a:414.72,tol:0.5,hints:[[403.2,"The jumps keep growing: check the ratio. Each term × 1.2."],[385.6,"It's not +40 each time: 240 → 288 is +48. Each term × 1.2."]],why:"Differences: +40, +48, +57.6, not the same<br>Ratios: 240 ÷ 200 = 1.2, so × 1.2 each time<br>345.6 × 1.2 = 414.72"},
+  {t:"read",html:"<p>In money, the rule is simple:</p><p>• A fixed <b>dollar</b> amount each year → <b>linear</b><br>• A fixed <b>percent</b> each year → <b>exponential</b></p>"
+    +we("A car loses 15% of its value each year. Linear or exponential?",["A percent, so it's × 0.85 each year","The dollar loss shrinks as the value shrinks","<b>Exponential</b>"])},
+  {t:"choice",q:"Your rent goes up 3% every year. Is that linear or exponential?",opts:["Exponential","Linear"],a:0,fb:{1:"A fixed percent means multiplying by 1.03, so each year's increase is bigger in dollars."},why:"A fixed percent means × 1.03 each year<br>Fixed percent = exponential. Fixed dollars = linear."},
+  {t:"read",html:"<p>Linear can start ahead, but exponential always wins eventually, because its yearly gain keeps growing. Drag to find the year it pulls ahead.</p>",widget:"race"},
   {t:"gen",n:3}
 ]},
 
 {id:"fn-5",title:"Reading financial charts",skill:"fn-charts",steps:[
-  {t:"read",html:"<p>Three things to read off any price chart:</p><p><b>Drawdown</b>: the % drop from the highest point so far.<br><b>Average change</b>: total change ÷ time.<br><b>Growth rate</b>: the steady yearly % that gets from start to end (CAGR).</p>",widget:"drawdown"},
-  {fig:{k:"line",s:[[150,200,250,220,175]],u:"$",dp:0,x:["Start","Now"],marks:[[0,2,"peak $250"],[0,4,"$175"]]},t:"num",q:"A fund peaked at $250 and fell to $175. What's the drawdown?",a:30,post:"%",hints:[[42.86,"Divide by the peak, where it fell from: $250."],[75,"That's the dollar drop. Divide by $250."]],why:"75 ÷ 250 = 30%"},
-  {t:"read",html:"<p>To find the steady growth rate, solve (1 + r)<sup>years</sup> = end ÷ start. It's lower than just dividing the total gain by the years, because compounding does part of the work.</p>",
+  {t:"read",html:"<p>Three numbers to read off any price chart:</p><p>• <b>Drawdown</b>: how far it has fallen from its highest point so far.<br>• <b>Average change</b>: dollars gained per year.<br>• <b>Growth rate</b>: the steady yearly percent that gets from start to end.</p><p>One screen for each.</p>"},
+  {t:"read",html:"<p><b>Drawdown</b> is the % drop from the peak. Always divide by the peak, the price it fell from.</p>"
+    +we("A stock peaked at $90 and fell to $72. Drawdown?",["Drop: 90 − 72 = $18","Divide by the peak: 18 ÷ 90 = 0.20","Drawdown: <b>20%</b>"])
+    +"<p>Drag through the months to see the drawdown change.</p>",widget:"drawdown"},
+  {fig:{k:"line",s:[[150,200,250,220,175]],u:"$",dp:0,x:["Start","Now"],marks:[[0,2,"peak $250"],[0,4,"$175"]]},t:"num",q:"A fund peaked at $250 and fell to $175. What's the drawdown?",a:30,post:"%",hints:[[42.86,"Divide by the peak, where it fell from: $250."],[75,"That's the dollar drop. Divide by $250."]],why:"Drop: 250 − 175 = $75<br>Divide by the peak: 75 ÷ 250 = 0.30<br>Drawdown: 30%"},
+  {t:"read",html:"<p><b>Average change</b> is the slope from lesson 2: total change ÷ time.</p>"
+    +we("A portfolio went from $10,000 to $16,000 over 3 years. Average change per year?",["Total change: 16,000 − 10,000 = $6,000","Divide by the years: 6,000 ÷ 3 = <b>$2,000 a year</b>"])},
+  {t:"num",q:"A portfolio went from <b>$20,000</b> to <b>$35,000</b> over <b>5 years</b>. What's the average change per year, in dollars?",a:3000,pre:"$",hints:[[15000,"That's the total change. Divide by 5 years."],[7000,"Use the change: 35,000 − 20,000."]],why:"Total change: 35,000 − 20,000 = $15,000<br>Divide by the years: 15,000 ÷ 5 = $3,000 a year"},
+  {t:"read",html:"<p>The <b>growth rate</b> (called CAGR, compound annual growth rate) is the steady yearly % that compounds from start to end. It's <b>less</b> than the total gain ÷ years, because compounding does part of the work.</p>"
+    +we("$200 grew to $300 in 5 years. Steady yearly growth? (1.084<sup>5</sup> ≈ 1.50)",["Total growth: 300 ÷ 200 = × 1.5","Find the yearly factor that makes × 1.5 in 5 years: 1.084, since 1.084<sup>5</sup> ≈ 1.50","Growth rate: <b>8.4% a year</b>. Not 50% ÷ 5 = 10%."]),
     code:"const cagr = Math.pow(end / start, 1 / years) - 1;"},
   {t:"choice",q:"A stock went from $100 to $200 in 10 years (1.072<sup>10</sup> ≈ 2). What steady yearly growth is that?",opts:["7.2%","10%","100%","20%"],a:0,
-    fb:{1:"That spreads the 100% gain over 10 years without compounding. Compounding needs less.",2:"That's the total gain over all 10 years."},why:"Doubling in 10 years ≈ 7.2% a year. The Rule of 72 again: 72 ÷ 10."},
+    fb:{1:"That spreads the 100% gain over 10 years without compounding. Compounding needs less.",2:"That's the total gain over all 10 years.",3:"Check the factor given: 1.072 means 7.2%."},why:"Total growth: × 2<br>1.072<sup>10</sup> ≈ 2, so the yearly factor is 1.072<br>Growth rate: 7.2% a year (the Rule of 72 again: 72 ÷ 10)"},
   {t:"gen",n:3}
 ]}
 
