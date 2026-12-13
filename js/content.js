@@ -1648,20 +1648,20 @@ var SKILLS={
     var R=pick([400,500,800,1000,1200,2000]),c=pick([40,50,55,60,65,70]),C=R*c/100,a=R-C;
     return{t:"num",q:"From this income statement, what's the gross profit, in $ millions?",a:a,pre:"$",post:"M",
       fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",R],["Cost of goods sold",-C,"sub neg"],["Gross profit","?","total"]]},
-      hints:[[R+C,"Costs come off: revenue − cost of goods sold."],[C,"That's the cost. Gross profit is what's left."]],why:fmt(R)+" − "+fmt(C)+" = $"+fmt(a)+"M"};
+      hints:[[R+C,"Costs come off: revenue − cost of goods sold."],[C,"That's the cost. Gross profit is what's left."]],why:"Gross profit = revenue − cost of goods sold<br>"+fmt(R)+" − "+fmt(C)+" = $"+fmt(a)+"M"};
   },
   function(){
     var R=pick([500,800,1000,2000]),g=pick([30,40,50,60]),G=R*g/100;
     return{t:"num",q:"What's the gross margin?",a:g,post:"%",
       fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",R],["Cost of goods sold",-(R-G),"sub neg"],["Gross profit",G,"total"]]},
-      hints:[[r2((R-G)/R*100),"That's the cost share. Margin is gross profit ÷ revenue."],[r2(G/(R-G)*100),"Divide by revenue, not by costs."]],why:fmt(G)+" ÷ "+fmt(R)+" = "+g+"%"};
+      hints:[[r2((R-G)/R*100),"That's the cost share. Margin is gross profit ÷ revenue."],[r2(G/(R-G)*100),"Divide by revenue, not by costs."]],why:"Gross margin = gross profit ÷ revenue<br>"+fmt(G)+" ÷ "+fmt(R)+" = "+g/100+"<br>× 100 = "+g+"%"};
   },
   function(){
     var R=pick([800,1000,1200]),G=R*pick([40,50])/100,X=pick([150,200,250]),I=pick([10,20,30]),pre=G-X-I,T=r2(pre*0.25),N=r2(pre-T);
     return{t:"num",q:"Tax is 25% of pre-tax income. What's the net income, in $ millions?",a:N,pre:"$",post:"M",tol:0.05,
       fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",R],["Gross profit",G,"total"],["Operating expenses",-X,"sub neg"],["Interest",-I,"sub neg"],["Pre-tax income","?","total"],["Tax (25%)","?","sub neg"],["Net income","?","total hl"]]},
       hints:[[r2(G-X-I),"That's pre-tax income. Take off the 25% tax."],[r2((G-X)*0.75),"Interest comes off before tax."],[r2(R*0.75),"Start from gross profit, not revenue, and subtract the expenses."]],
-      why:fmt(G)+" − "+X+" − "+I+" = "+fmt(pre)+" before tax; × 0.75 = $"+fmt(N)+"M"};
+      why:"Pre-tax: "+fmt(G)+" − "+X+" − "+I+" = $"+fmt(pre)+"M<br>Tax: "+fmt(pre)+" × 0.25 = $"+fmt(T)+"M<br>Net income: "+fmt(pre)+" − "+fmt(T)+" = $"+fmt(N)+"M"};
   }
 ]},
 
@@ -1670,20 +1670,20 @@ var SKILLS={
     var A=pick([800,1000,1200,1500,2000]),L=A*pick([40,50,60,70])/100,a=A-L;
     return{t:"num",q:"What's the shareholders' equity, in $ millions?",a:a,pre:"$",post:"M",
       fig:{k:"table",title:"Balance sheet ($M)",rows:[["Total assets",A,"total"],["Total liabilities",L],["Shareholders' equity","?","total hl"]]},
-      hints:[[A+L,"Equity is what's left after the debts: assets − liabilities."],[L,"That's what's owed. Equity is the rest."]],why:fmt(A)+" − "+fmt(L)+" = $"+fmt(a)+"M"};
+      hints:[[A+L,"Equity is what's left after the debts: assets − liabilities."],[L,"That's what's owed. Equity is the rest."]],why:"Equity = assets − liabilities<br>"+fmt(A)+" − "+fmt(L)+" = $"+fmt(a)+"M"};
   },
   function(){
     var CL=pick([100,200,250,400]),cr=pick([0.8,1.2,1.5,1.6,2,2.5]),CA=CL*cr;
     return{t:"num",q:"What's the current ratio (current assets ÷ current liabilities)?",a:cr,tol:0.01,
       fig:{k:"table",title:"Balance sheet ($M)",rows:[["Current assets",CA],["Long-term assets",CA*2,"sub"],["Current liabilities",CL],["Long-term debt",CL*2,"sub"]]},
       hints:[[r2(CL/CA),"Flip it: current assets on top."],[r2(CA*3/(CL*3)),"Use only the current items."]].filter(function(h){return Math.abs(h[0]-cr)>0.005}),
-      why:fmt(CA)+" ÷ "+fmt(CL)+" = "+fmt(cr)+(cr<1?": less than 1, so short-term bills exceed short-term assets.":": it can cover its bills due within a year.")};
+      why:"Current ratio = current assets ÷ current liabilities<br>"+fmt(CA)+" ÷ "+fmt(CL)+" = "+fmt(cr)+"<br>"+(cr<1?"Less than 1: short-term bills exceed short-term assets":"It can cover its bills due within a year")};
   },
   function(){
     var E=pick([200,400,500,800]),de=pick([0.5,0.9,1.5,2,3]),D=E*de;
     return{t:"num",q:"What's the debt-to-equity ratio?",a:de,tol:0.01,
       fig:{k:"pie",parts:[["Debt",D,"fc2"],["Equity",E,"fc1"]],u:"$",dp:0,center:"Funding"},
-      hints:[[r2(E/D),"Debt on top: debt ÷ equity."],[r2(D/(D+E)),"Divide by equity, not by the total."]],why:fmt(D)+" ÷ "+fmt(E)+" = "+fmt(de)};
+      hints:[[r2(E/D),"Debt on top: debt ÷ equity."],[r2(D/(D+E)),"Divide by equity, not by the total."]],why:"Debt-to-equity = debt ÷ equity<br>"+fmt(D)+" ÷ "+fmt(E)+" = "+fmt(de)};
   }
 ]},
 
@@ -1692,19 +1692,19 @@ var SKILLS={
     var O=pick([120,140,200,300,500]),C=pick([40,60,90,150]),a=O-C;
     return{t:"num",q:"What's the free cash flow, in $ millions?",a:a,pre:"$",post:"M",
       fig:{k:"wf",items:[["Operating",O],["Capex",-C]],total:"Free cash",u:"$",dp:0,ask:true},
-      hints:[[O+C,"Capital spending (capex) uses cash: subtract it."]],why:fmt(O)+" − "+fmt(C)+" = $"+fmt(a)+"M"};
+      hints:[[O+C,"Capital spending (capex) uses cash: subtract it."]],why:"Free cash flow = operating cash flow − capex<br>"+fmt(O)+" − "+fmt(C)+" = $"+fmt(a)+"M"};
   },
   function(){
     var N=pick([80,100,105,150]),D=pick([20,40,60]),R=pick([10,15,25]),a=N+D-R;
     return{t:"num",q:"Net income is $"+N+"M. Depreciation (a non-cash cost) was $"+D+"M, and customers owe $"+R+"M more than last year. What's the operating cash flow, in $ millions?",a:a,pre:"$",post:"M",
       fig:{k:"wf",items:[["Net income",N],["Depreciation",D],["Owed to it",-R]],total:"Operating",u:"$",dp:0,ask:true},
-      hints:[[N-D-R,"Depreciation was subtracted for profit but no cash left: add it back."],[N+D+R,"Sales that haven't been paid yet aren't cash: subtract the increase."]],why:N+" + "+D+" − "+R+" = $"+a+"M"};
+      hints:[[N-D-R,"Depreciation was subtracted for profit but no cash left: add it back."],[N+D+R,"Sales that haven't been paid yet aren't cash: subtract the increase."]],why:"Add back depreciation: "+N+" + "+D+" = $"+(N+D)+"M<br>Subtract unpaid sales: "+(N+D)+" − "+R+" = $"+a+"M"};
   },
   function(){
     var c=pick([["Buying new equipment","Investing"],["Paying a dividend","Financing"],["Collecting cash from customers","Operating"],["Borrowing from a bank","Financing"],["Paying employees","Operating"],["Buying another company","Investing"]]);
     var all=["Operating","Investing","Financing"];
     return choice("Which section of the cash flow statement does this go in? <b>"+c[0]+"</b>",c[1],all.filter(function(x){return x!==c[1]}).map(function(x){return[x,x==="Operating"?"Operating is the day-to-day business: customers, suppliers, staff.":x==="Investing"?"Investing is buying or selling long-term assets.":"Financing is money to and from lenders and shareholders."]}),
-      "Operating: running the business. Investing: long-term assets. Financing: lenders and shareholders.");
+      "Operating: running the business<br>Investing: long-term assets<br>Financing: lenders and shareholders<br>So: "+c[1].toLowerCase());
   }
 ]},
 
@@ -1713,19 +1713,19 @@ var SKILLS={
     var N=pick([50,100,105,200,300]),S=pick([10,20,25,50,100]),a=r2(N/S);
     return{t:"num",q:"Net income is $"+N+"M and there are "+S+"M shares. What's the EPS (earnings per share)?",a:a,pre:"$",
       fig:{k:"chain",nodes:["$"+N+"M profit","per share ?"],ops:["÷ "+S+"M shares"]},
-      hints:[[r2(S/N),"Profit on top: net income ÷ shares."]],why:N+" ÷ "+S+" = "+money(a)+" per share"};
+      hints:[[r2(S/N),"Profit on top: net income ÷ shares."]],why:"EPS = net income ÷ shares<br>"+N+" ÷ "+S+" = "+money(a)+" per share"};
   },
   function(){
     var e=pick([1,1.5,2,2.1,2.5,4,5]),pe=pick([8,10,12,15,20,25,30]),P=r2(e*pe);
     return{t:"num",q:"A stock trades at "+money(P)+" and earns "+money(e)+" a share. What's its P/E?",a:pe,tol:0.01,
       fig:{k:"bars",items:[["Price",P],["Yearly EPS",e,"fc2"]],u:"$"},
-      hints:[[r2(e/P),"Price on top: price ÷ earnings."],[r2(e/P*100),"That's the earnings yield. P/E is price ÷ earnings."]],why:fmt(P)+" ÷ "+fmt(e)+" = "+pe+": you pay $"+pe+" for each $1 of yearly profit."};
+      hints:[[r2(e/P),"Price on top: price ÷ earnings."],[r2(e/P*100),"That's the earnings yield. P/E is price ÷ earnings."]],why:"P/E = price ÷ EPS<br>"+fmt(P)+" ÷ "+fmt(e)+" = "+pe+"<br>You pay $"+pe+" for each $1 of yearly profit"};
   },
   function(){
     var pe=pick([10,12.5,20,25,40,50]),a=r2(100/pe);
     return{t:"num",q:"A stock's P/E is "+pe+". What's its earnings yield (EPS ÷ price), as a percent?",a:a,post:"%",tol:0.01,
       fig:{k:"chain",nodes:["P/E "+pe,"earnings yield ?"],ops:["1 ÷ P/E"]},
-      hints:[[pe,"Flip it: 1 ÷ "+pe+"."],[r4(1/pe),"That's the decimal. × 100."]],why:"1 ÷ "+pe+" = "+fmt(a)+"%: comparable to a bond's yield (Unit 11)."};
+      hints:[[pe,"Flip it: 1 ÷ "+pe+"."],[r4(1/pe),"That's the decimal. × 100."]],why:"Earnings yield = 1 ÷ P/E<br>1 ÷ "+pe+" = "+r4(1/pe)+"<br>× 100 = "+fmt(a)+"%"};
   }
 ]},
 
@@ -1734,19 +1734,19 @@ var SKILLS={
     var E=pick([200,400,500,1000]),r=pick([5,8,10,12,15,20,25]),N=E*r/100;
     return{t:"num",q:"What's the return on equity (ROE)?",a:r,post:"%",
       fig:{k:"table",title:"Key figures ($M)",rows:[["Net income",N],["Total assets",E*2.5],["Shareholders' equity",E,"hl"]]},
-      hints:[[r2(N/(E*2.5)*100),"That's return on assets. ROE divides by equity."],[r2(E/N),"Net income on top: net income ÷ equity."]],why:fmt(N)+" ÷ "+fmt(E)+" = "+r+"%"};
+      hints:[[r2(N/(E*2.5)*100),"That's return on assets. ROE divides by equity."],[r2(E/N),"Net income on top: net income ÷ equity."]],why:"ROE = net income ÷ equity<br>"+fmt(N)+" ÷ "+fmt(E)+" = "+r/100+"<br>× 100 = "+r+"%"};
   },
   function(){
     var P=pick([20,25,40,50,80,100]),d=pick([0.5,0.8,1,1.2,2,2.5,4]),a=r2(d/P*100);
     return{t:"num",q:"A "+money(P)+" stock pays "+money(d)+" a share in dividends each year. What's the dividend yield?",a:a,post:"%",tol:0.01,
       fig:{k:"bars",items:[["Share price",P],["Yearly dividend",d,"fc2"]],u:"$",lw:110},
-      hints:[[r2(P/d),"Dividend on top: dividend ÷ price."],[r4(d/P),"That's the decimal. × 100."]],why:fmt(d)+" ÷ "+fmt(P)+" = "+fmt(a)+"%"};
+      hints:[[r2(P/d),"Dividend on top: dividend ÷ price."],[r4(d/P),"That's the decimal. × 100."]],why:"Dividend yield = dividend ÷ price<br>"+fmt(d)+" ÷ "+fmt(P)+" = "+r4(d/P)+"<br>× 100 = "+fmt(a)+"%"};
   },
   function(){
     var e=pick([2,2.5,4,5]),p=pick([20,25,40,50,60,80]),d=r2(e*p/100);
     return{t:"num",q:"A company earns "+money(e)+" a share and pays "+money(d)+" in dividends. What's its payout ratio?",a:p,post:"%",tol:0.01,
       fig:{k:"split",parts:[["Paid out",d,"fc2"],["Kept to reinvest",r2(e-d),"fc1"]],u:"$",total:"EPS",nopct:true},
-      hints:[[r2((e-d)/e*100),"That's the share kept. Payout is dividend ÷ EPS."],[r2(e/d*100),"Dividend on top: dividend ÷ EPS."]],why:fmt(d)+" ÷ "+fmt(e)+" = "+p+"%"};
+      hints:[[r2((e-d)/e*100),"That's the share kept. Payout is dividend ÷ EPS."],[r2(e/d*100),"Dividend on top: dividend ÷ EPS."]],why:"Payout = dividend ÷ EPS<br>"+fmt(d)+" ÷ "+fmt(e)+" = "+p/100+"<br>× 100 = "+p+"%"};
   }
 ]},
 "exp-rules":{name:"Exponent rules",gens:[
@@ -5045,60 +5045,81 @@ var UNITS=[
 {id:"fs",title:"Reading financial statements",blurb:"Income statement, balance sheet and cash flow, then EPS, P/E and the ratios investors compare.",lessons:[
 
 {id:"fs-1",title:"The income statement",skill:"fs-income",steps:[
+  {t:"read",html:"<p>Every public company reports its results in three statements. Anyone owning a stock, or a fund full of them, is really owning a share of those numbers.</p><p>This unit is mostly division and percentages (Unit 1), used to answer:</p><p><b>Is this company profitable? Can it pay its bills? Is its profit real cash? Is the stock cheap or expensive?</b></p>"},
   {t:"read",html:"<p>The <b>income statement</b> shows a company's profit over a period (a quarter or a year). It runs top to bottom, taking costs away from sales:</p>",
     fig:{k:"wf",items:[["Revenue",1000],["Cost of goods",-600],["Expenses",-250],["Interest",-10],["Tax",-35]],total:"Net income",u:"$",dp:0,note:"An example coffee chain, $ millions"},
     code:"const gross = revenue - cogs;\nconst operating = gross - expenses;\nconst net = (operating - interest) * (1 - taxRate);"},
-  {t:"read",html:"<p>The same numbers as a statement. Each <b>profit</b> line is what's left after one more kind of cost:</p>",
+  {t:"read",html:"<p>The same numbers as a statement. Each <b>profit</b> line is what's left after one more kind of cost:</p><p><b>Gross profit</b> = revenue − cost of the goods sold<br><b>Operating income</b> = gross profit − running costs (rent, wages, ads)<br><b>Net income</b> = what's left after interest and tax: \"the bottom line\"</p>",
     fig:{k:"table",title:"Income statement ($M)",rows:[["Revenue",1000],["Cost of goods sold",-600,"sub neg"],["Gross profit",400,"total"],["Operating expenses",-250,"sub neg"],["Operating income",150,"total"],["Interest",-10,"sub neg"],["Tax",-35,"sub neg"],["Net income",105,"total hl"]]}},
-  {t:"num",q:"What's the <b>gross margin</b> (gross profit ÷ revenue)?",a:40,post:"%",fig:{k:"split",parts:[["Gross profit",400,"fc1"],["Cost of goods sold",600,"fc2"]],u:"$",dp:0,total:"Revenue",nopct:true},hints:[[60,"That's the cost share. Use gross profit: 400."],[0.4,"That's the decimal. × 100."]],why:"400 ÷ 1,000 = 40%"},
-  {t:"read",html:"<p>Margins let you compare companies of any size. Drag the sliders: how much does each dollar of sales end up as profit?</p>",widget:"income"},
-  {t:"num",q:"Same company: net income $105M on revenue of $1,000M. What's the <b>net margin</b>?",a:10.5,post:"%",tol:0.01,hints:[[40,"That's the gross margin. Use net income."],[15,"That's the operating margin. Use the bottom line: net income."]],why:"105 ÷ 1,000 = 10.5%: about 10 cents of profit per dollar of sales."},
+  {t:"read",html:"<p>A <b>margin</b> is a profit line ÷ revenue: how much of each sales dollar is left at that line. Margins let you compare companies of any size.</p>"
+    +we("A bakery chain: revenue $200M, cost of goods $130M, net income $16M",["Gross profit: 200 − 130 = $70M","Gross margin: 70 ÷ 200 = 0.35 = <b>35%</b>","Net margin: 16 ÷ 200 = 0.08 = <b>8%</b>: 8 cents of profit per sales dollar"]),
+    code:"const margin = profitLine / revenue;"},
+  {t:"num",q:"Back to the coffee chain. What's its <b>gross margin</b> (gross profit ÷ revenue)?",a:40,post:"%",fig:{k:"split",parts:[["Gross profit",400,"fc1"],["Cost of goods sold",600,"fc2"]],u:"$",dp:0,total:"Revenue",nopct:true},hints:[[60,"That's the cost share. Use gross profit: 400."],[0.4,"That's the decimal. × 100."]],why:"Gross margin = gross profit ÷ revenue<br>400 ÷ 1,000 = 0.4<br>× 100 = 40%"},
+  {t:"num",q:"Same company: net income $105M on revenue of $1,000M. What's the <b>net margin</b>?",a:10.5,post:"%",tol:0.01,hints:[[40,"That's the gross margin. Use net income."],[15,"That's the operating margin. Use the bottom line: net income."]],why:"Net margin = net income ÷ revenue<br>105 ÷ 1,000 = 0.105<br>× 100 = 10.5%: about 10 cents of profit per dollar of sales"},
+  {t:"read",html:"<p>Working down to net income: subtract costs to get <b>pre-tax income</b>, then take off the tax.</p>"
+    +we("Gross profit $300M, operating expenses $180M, interest $20M, tax 25%",["Pre-tax: 300 − 180 − 20 = $100M","Tax: 100 × 0.25 = $25M","Net income: 100 − 25 = <b>$75M</b> (or 100 × 0.75)"])},
+  {t:"read",html:"<p>Drag the sliders: how much of each dollar of sales ends up as profit?</p>",widget:"income"},
   {t:"gen",n:3}
 ]},
 
 {id:"fs-2",title:"The balance sheet",skill:"fs-balance",steps:[
-  {t:"read",html:"<p>The <b>balance sheet</b> is a snapshot on one day: what the company owns and how it was paid for.</p><p><span class='f'>assets = liabilities + equity</span></p><p><b>Liabilities</b>: what it owes. <b>Equity</b>: what belongs to the shareholders.</p>",
-    fig:{k:"split",parts:[["Liabilities (owed)",700,"fc2"],["Equity (shareholders')",500,"fc1"]],u:"$",dp:0,total:"Assets (owned)",note:"$ millions"},
+  {t:"read",html:"<p>The <b>balance sheet</b> is a snapshot on one day: what the company owns and how it was paid for.</p><p><span class='f'>assets = liabilities + equity</span></p><p><b>Liabilities</b>: what it owes. <b>Equity</b>: what belongs to the shareholders, whatever is left after the debts.</p>"
+    +we("Assets $900M, liabilities $600M",["Equity = assets − liabilities","900 − 600 = <b>$300M</b>"]),
+    fig:{k:"split",parts:[["Liabilities (owed)",700,"fc2"],["Equity (shareholders')",500,"fc1"]],u:"$",dp:0,total:"Assets (owned)",note:"The coffee chain, $ millions"},
     code:"assert(assets === liabilities + equity); // it always balances"},
-  {t:"read",html:"<p><b>Current</b> means due or usable within a year. The <b>current ratio</b> asks: can it pay the bills due this year?</p>",
-    fig:{k:"table",title:"Balance sheet ($M)",rows:[["Assets","","head"],["Cash",100,"sub"],["Owed by customers",150,"sub"],["Inventory",150,"sub"],["Current assets",400,"total"],["Buildings and equipment",800,"sub"],["Total assets",1200,"total hl"],["Liabilities and equity","","head"],["Current liabilities",250,"sub"],["Long-term debt",450,"sub"],["Shareholders' equity",500,"sub"],["Total",1200,"total hl"]]}},
-  {fig:{k:"table",title:"Balance sheet ($M)",rows:[["Assets","","head"],["Cash",100,"sub"],["Owed by customers",150,"sub"],["Inventory",150,"sub"],["Current assets",400,"total"],["Buildings and equipment",800,"sub"],["Total assets",1200,"total hl"],["Liabilities and equity","","head"],["Current liabilities",250,"sub"],["Long-term debt",450,"sub"],["Shareholders' equity",500,"sub"],["Total",1200,"total hl"]]},t:"num",q:"From that balance sheet: current assets $400M, current liabilities $250M. What's the current ratio?",a:1.6,tol:0.01,hints:[[0.63,"Flip it: current assets ÷ current liabilities."],[150,"Divide, don't subtract."]],why:"400 ÷ 250 = 1.6: it has $1.60 of short-term assets per $1 of short-term bills."},
-  {t:"num",q:"Long-term debt is $450M and equity $500M. What's the debt-to-equity ratio?",a:0.9,tol:0.01,fig:{k:"pie",parts:[["Debt",450,"fc2"],["Equity",500,"fc1"]],u:"$",dp:0,center:"Funding"},hints:[[1.11,"Debt on top: 450 ÷ 500."]],why:"450 ÷ 500 = 0.9. More debt means bigger swings in profit, and more risk (like leverage in Unit 12)."},
+  {t:"read",html:"<p><b>Current</b> means due or usable within a year. The <b>current ratio</b> asks: can it pay the bills due this year?</p><p><span class='f'>current ratio = current assets ÷ current liabilities</span></p>"
+    +we("Current assets $300M, current liabilities $200M",["300 ÷ 200 = <b>1.5</b>","$1.50 of short-term assets for every $1 of bills due this year","Below 1 would mean more due than it has on hand"])},
+  {fig:{k:"table",title:"Balance sheet ($M)",rows:[["Assets","","head"],["Cash",100,"sub"],["Owed by customers",150,"sub"],["Inventory",150,"sub"],["Current assets",400,"total"],["Buildings and equipment",800,"sub"],["Total assets",1200,"total hl"],["Liabilities and equity","","head"],["Current liabilities",250,"sub"],["Long-term debt",450,"sub"],["Shareholders' equity",500,"sub"],["Total",1200,"total hl"]]},t:"num",q:"The coffee chain's balance sheet: current assets $400M, current liabilities $250M. What's the current ratio?",a:1.6,tol:0.01,hints:[[0.63,"Flip it: current assets ÷ current liabilities."],[150,"Divide, don't subtract."]],why:"Current ratio = current assets ÷ current liabilities<br>400 ÷ 250 = 1.6<br>$1.60 of short-term assets per $1 of short-term bills"},
+  {t:"read",html:"<p><b>Debt-to-equity</b> compares borrowed money with the owners' money. More debt means bigger swings in profit, and more risk (like leverage in Unit 12).</p><p><span class='f'>debt-to-equity = debt ÷ equity</span></p>"
+    +we("Debt $300M, equity $600M",["300 ÷ 600 = <b>0.5</b>","50 cents borrowed for every $1 the owners put in"])},
+  {t:"num",q:"The coffee chain's long-term debt is $450M and equity $500M. What's the debt-to-equity ratio?",a:0.9,tol:0.01,fig:{k:"pie",parts:[["Debt",450,"fc2"],["Equity",500,"fc1"]],u:"$",dp:0,center:"Funding"},hints:[[1.11,"Debt on top: 450 ÷ 500."],[0.47,"Divide by equity, not by the total."]],why:"Debt-to-equity = debt ÷ equity<br>450 ÷ 500 = 0.9"},
   {t:"gen",n:3}
 ]},
 
 {id:"fs-3",title:"Cash isn't profit",skill:"fs-cash",steps:[
-  {t:"read",html:"<p>Profit isn't cash. A sale on credit counts as revenue before any money arrives, and <b>depreciation</b> spreads a machine's cost over years, though the cash left on the day it was bought.</p><p>The <b>cash flow statement</b> tracks real money in three sections: <b>operating</b> (the business), <b>investing</b> (long-term assets), <b>financing</b> (lenders and shareholders).</p>",
-    fig:{k:"wf",items:[["Net income",105],["Depreciation",60],["Owed to it",-25]],total:"Operating cash",u:"$",dp:0}},
-  {t:"read",html:"<p><b>Free cash flow</b> is the cash left after keeping the business going: operating cash flow minus capital spending (<b>capex</b>). It's what can pay dividends, cut debt or buy back shares.</p>",
+  {t:"read",html:"<p>Profit isn't cash. Two common gaps:</p><p>A sale on <b>credit</b> counts as revenue before any money arrives.<br><b>Depreciation</b> spreads a machine's cost over years as an expense, though the cash left on the day it was bought.</p><p>So to get <b>operating cash flow</b>, start from net income, add back depreciation, and subtract any rise in what customers owe.</p>"
+    +we("Net income $50M, depreciation $30M, customers owe $10M more than last year",["Add back depreciation: 50 + 30 = $80M (no cash left this year)","Subtract unpaid sales: 80 − 10 = <b>$70M</b> operating cash"]),
+    fig:{k:"wf",items:[["Net income",50],["Depreciation",30],["Owed to it",-10]],total:"Operating cash",u:"$",dp:0}},
+  {t:"read",html:"<p>The <b>cash flow statement</b> tracks real money in three sections:</p><p><b>Operating</b>: running the business: customers, suppliers, staff.<br><b>Investing</b>: buying or selling long-term assets like equipment or other companies.<br><b>Financing</b>: money to and from lenders and shareholders: loans, dividends.</p>"},
+  {t:"read",html:"<p><b>Free cash flow</b> is the cash left after keeping the business going: operating cash flow minus capital spending (<b>capex</b>). It's what can pay dividends, cut debt or buy back shares.</p>"
+    +we("Operating cash flow $80M, capex $50M",["80 − 50 = <b>$30M</b> free cash flow"]),
     code:"const freeCashFlow = operatingCashFlow - capex;"},
-  {t:"num",q:"Operating cash flow is $140M and capex is $90M. What's the free cash flow, in $ millions?",a:50,pre:"$",post:"M",fig:{k:"wf",items:[["Operating",140],["Capex",-90]],total:"Free cash",u:"$",dp:0,ask:true},hints:[[230,"Capex uses cash: subtract it."]],why:"140 − 90 = $50M"},
-  {t:"choice",q:"A company reports rising profits, but its operating cash flow keeps falling. What's a likely reason?",opts:["Customers are slow to pay, so sales haven't turned into cash","It's paying less tax","Its share price fell"],a:0,fb:{1:"Paying less tax would increase cash.",2:"The share price doesn't appear in the company's cash flow."},why:"Profit can be booked before customers pay. Growing unpaid bills are a warning sign worth checking."},
+  {t:"num",q:"Operating cash flow is $140M and capex is $90M. What's the free cash flow, in $ millions?",a:50,pre:"$",post:"M",fig:{k:"wf",items:[["Operating",140],["Capex",-90]],total:"Free cash",u:"$",dp:0,ask:true},hints:[[230,"Capex uses cash: subtract it."]],why:"Free cash flow = operating cash flow − capex<br>140 − 90 = $50M"},
+  {t:"choice",q:"A company reports rising profits, but its operating cash flow keeps falling. What's a likely reason?",opts:["Customers are slow to pay, so sales haven't turned into cash","It's paying less tax","Its share price fell"],a:0,fb:{1:"Paying less tax would increase cash.",2:"The share price doesn't appear in the company's cash flow."},why:"Profit can be booked before customers pay<br>If unpaid bills keep growing, cash falls while profit rises<br>A warning sign worth checking"},
   {t:"gen",n:3}
 ]},
 
 {id:"fs-4",title:"EPS and P/E",skill:"fs-pe",steps:[
-  {t:"read",html:"<p><b>Earnings per share</b> (EPS) splits net income across the shares: what each share earned.</p><p class='ex'>$105M ÷ 50M shares = $2.10 a share</p><p>The <b>P/E ratio</b> = price ÷ EPS: how many dollars you pay for each $1 of yearly profit (Unit 3 rearranged it).</p>",
-    fig:{k:"chain",nodes:["$105M","$2.10","P/E 20"],ops:["÷ 50M shares","$42 ÷ $2.10"]},
-    code:"const eps = netIncome / shares;\nconst pe = price / eps;\nconst earningsYield = 1 / pe;"},
-  {t:"num",q:"A stock trades at $60 and earns $4 a share. What's its P/E?",a:15,tol:0.01,hints:[[0.07,"Price on top: 60 ÷ 4."]],why:"60 ÷ 4 = 15"},
-  {t:"read",html:"<p>Flip P/E and you get the <b>earnings yield</b>: P/E 20 → 1 ÷ 20 = 5%. That lets you compare a stock's profits with a bond's yield (Unit 11).</p><p>A high P/E isn't automatically bad: buyers expect profits to grow. But if growth disappoints, a high-P/E stock can fall hard.</p>",
-    fig:{k:"bars",items:[["P/E 10",10],["P/E 20",5,"fc2"],["P/E 40",2.5,"fbad"]],u:"%",dp:1,note:"Earnings yield: profit per $100 of share price"}},
-  {t:"choice",q:"Stock A has a P/E of 10; stock B has a P/E of 40. What does that tell you?",opts:["Buyers pay more for each $1 of B's profit, likely expecting faster growth","B is four times the size of A","A is definitely the better buy"],a:0,fb:{1:"P/E is per dollar of profit; it says nothing about size.",2:"A may be cheap for a reason, like shrinking profits."},why:"P/E compares price with current profit. It reflects expectations, not a verdict."},
+  {t:"read",html:"<p><b>Earnings per share</b> (EPS) splits net income across the shares: what each share earned.</p><p><span class='f'>EPS = net income ÷ shares</span></p>"
+    +we("The coffee chain: net income $105M, 50M shares",["105 ÷ 50 = <b>$2.10</b> a share"]),
+    code:"const eps = netIncome / shares;"},
+  {fig:{k:"chain",nodes:["$105M","$2.10","P/E 20"],ops:["÷ 50M shares","$42 ÷ $2.10"]},t:"read",html:"<p>The <b>P/E ratio</b> = price ÷ EPS: how many dollars you pay for each $1 of yearly profit.</p>"
+    +we("The coffee chain's shares trade at $42",["P/E = 42 ÷ 2.10 = <b>20</b>","You pay $20 for each $1 of yearly profit"]),
+    code:"const pe = price / eps;"},
+  {t:"num",q:"A stock trades at $60 and earns $4 a share. What's its P/E?",a:15,tol:0.01,hints:[[0.07,"Price on top: 60 ÷ 4."]],why:"P/E = price ÷ EPS<br>60 ÷ 4 = 15"},
+  {t:"read",html:"<p>Flip P/E and you get the <b>earnings yield</b>: profit per dollar of price. That lets you compare a stock's profits with a bond's yield (Unit 11).</p>"
+    +we("P/E 20",["1 ÷ 20 = 0.05 = <b>5%</b>","$5 of yearly profit per $100 of share price"])+"<p>A high P/E isn't automatically bad: buyers expect profits to grow. But if growth disappoints, a high-P/E stock can fall hard.</p>",
+    fig:{k:"bars",items:[["P/E 10",10],["P/E 20",5,"fc2"],["P/E 40",2.5,"fbad"]],u:"%",dp:1,note:"Earnings yield: profit per $100 of share price"},code:"const earningsYield = 1 / pe;"},
+  {t:"choice",q:"Stock A has a P/E of 10; stock B has a P/E of 40. What does that tell you?",opts:["Buyers pay more for each $1 of B's profit, likely expecting faster growth","B is four times the size of A","A is definitely the better buy"],a:0,fb:{1:"P/E is per dollar of profit; it says nothing about size.",2:"A may be cheap for a reason, like shrinking profits."},why:"A: $10 per $1 of profit. B: $40 per $1<br>Buyers pay more for B's profit, usually expecting growth<br>P/E reflects expectations, not a verdict"},
   {t:"gen",n:3}
 ]},
 
 {id:"fs-5",title:"Comparing companies",skill:"fs-ratios",steps:[
-  {t:"read",html:"<p><b>Return on equity</b> (ROE) = net income ÷ shareholders' equity: how much profit the owners' money earns each year.</p><p class='ex'>$105M ÷ $500M = 21%</p><p>Watch the debt: borrowing shrinks equity and can push ROE up while adding risk.</p>",
+  {t:"read",html:"<p><b>Return on equity</b> (ROE) = net income ÷ shareholders' equity: how much profit the owners' money earns each year.</p>"
+    +we("The coffee chain: net income $105M, equity $500M",["105 ÷ 500 = 0.21 = <b>21%</b>"])+"<p>Watch the debt: borrowing shrinks equity and can push ROE up while adding risk. Compare within an industry.</p>",
     fig:{k:"bars",items:[["Coffee chain",21],["Utility",9,"fc2"],["Bank",12,"fgood"]],u:"%",dp:0,note:"Example ROEs. Compare within an industry."},code:"const roe = netIncome / equity;"},
-  {t:"read",html:"<p><b>Dividend yield</b> = yearly dividend ÷ share price.<br><b>Payout ratio</b> = dividend ÷ EPS: the share of profit paid out. The rest is reinvested.</p>",
-    fig:{k:"split",parts:[["Paid as dividends",0.6,"fc2"],["Reinvested",1.5,"fc1"]],u:"$",total:"EPS",note:"Coffee chain: $0.60 dividend on $2.10 EPS"}},
-  {t:"num",q:"The coffee chain pays $0.60 a share; its EPS is $2.10. What's the payout ratio?",a:28.57,post:"%",tol:0.05,hints:[[71.43,"That's the share it keeps. Payout = dividend ÷ EPS."],[350,"Dividend on top: 0.60 ÷ 2.10."]],why:"0.60 ÷ 2.10 ≈ 28.6%"},
-  {t:"choice",q:"A company's payout ratio is 120%. What does that mean?",opts:["It pays more in dividends than it earns, which can't last","It's very profitable","Its dividend is guaranteed to grow"],a:0,fb:{1:"Payout says nothing about how big the profit is.",2:"Paying out more than you earn usually means the dividend is at risk."},why:"Over 100%, the dividend comes from savings or borrowing. A cut is likely unless profits rise."},
+  {t:"read",html:"<p><b>Dividend yield</b> = yearly dividend ÷ share price: the cash return on what you pay for the share.</p>"
+    +we("A $50 stock pays $1.50 a year",["1.50 ÷ 50 = 0.03 = <b>3%</b>"]),code:"const dividendYield = dividend / price;"},
+  {t:"read",html:"<p><b>Payout ratio</b> = dividend ÷ EPS: the share of profit paid out. The rest is reinvested in the business.</p>"
+    +we("EPS $3.00, dividend $1.20",["1.20 ÷ 3.00 = 0.4 = <b>40%</b> paid out","The other 60% ($1.80) is reinvested"]),
+    fig:{k:"split",parts:[["Paid as dividends",1.2,"fc2"],["Reinvested",1.8,"fc1"]],u:"$",total:"EPS"},code:"const payout = dividend / eps;"},
+  {t:"num",q:"The coffee chain pays $0.60 a share; its EPS is $2.10. What's the payout ratio?",a:28.57,post:"%",tol:0.05,hints:[[71.43,"That's the share it keeps. Payout = dividend ÷ EPS."],[350,"Dividend on top: 0.60 ÷ 2.10."]],why:"Payout = dividend ÷ EPS<br>0.60 ÷ 2.10 = 0.2857<br>× 100 ≈ 28.6%"},
+  {t:"choice",q:"A company's payout ratio is 120%. What does that mean?",opts:["It pays more in dividends than it earns, which can't last","It's very profitable","Its dividend is guaranteed to grow"],a:0,fb:{1:"Payout says nothing about how big the profit is.",2:"Paying out more than you earn usually means the dividend is at risk."},why:"120% means $1.20 of dividends for every $1 earned<br>The extra comes from savings or borrowing<br>A cut is likely unless profits rise"},
   {t:"gen",n:3}
 ]}
 
 ]},
+
 {id:"exp",title:"Exponents and e",blurb:"Exponent rules, roots and averages, compounding frequency, where e comes from, and ln.",lessons:[
 
 {id:"exp-1",title:"Exponent rules",skill:"exp-rules",steps:[

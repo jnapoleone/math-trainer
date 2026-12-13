@@ -784,7 +784,7 @@ var WIDGETS={
     });
   },
   income:function(root){
-    root.innerHTML='<div class="trio" id="ict"></div><div id="icf"></div>'+slider("icr","Revenue ($M):",200,2000,50,1000)+slider("icc","Cost of goods:",20,80,1,60,"% of sales")+slider("ice","Operating expenses ($M):",0,800,10,250)+'<p class="muted small">Interest $10M, tax 25%.</p>';
+    root.innerHTML='<div class="trio" id="ict"></div><div id="icf"></div>'+slider("icr","Revenue ($M):",200,2000,50,1000)+slider("icc","Cost of goods:",20,80,1,55,"% of sales")+slider("ice","Operating expenses ($M):",0,800,10,250)+'<p class="muted small">Interest $10M, tax 25%.</p>';
     bind(root,["icr","icc","ice"],function(){
       var R=val(root,"icr"),C=R*val(root,"icc")/100,X=val(root,"ice"),pre=R-C-X-10,T=Math.max(0,pre*0.25),N=pre-T;
       root.querySelector("#icf").innerHTML=MT.fig({k:"wf",items:[["Revenue",R],["Cost of goods",-C],["Expenses",-X],["Interest",-10],["Tax",-T]],total:"Net income",u:"$",dp:0});
