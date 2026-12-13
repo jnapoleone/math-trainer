@@ -815,13 +815,13 @@ var SKILLS={
 "prob-ev":{name:"Expected value",gens:[
   function(){
     var cost=pick([1,2,5,10]),p=pick([[1,10],[1,20],[1,50],[1,100]]),prize=pick([5,10,20,50,100,500]),ev=r2(prize*p[0]/p[1]-cost);
-    return{fig:{k:"tree",root:"Pay "+money(cost),b:[["1 in "+p[1],"win "+money(prize)],["otherwise","win $0"]]},t:"num",q:"A game costs "+money(cost)+" to play. You have a 1 in "+p[1]+" chance of winning "+money(prize)+". What's the expected value of playing, per game? (Use − for a loss.)",a:ev,pre:"$",
+    return{fig:{k:"tree",root:"Pay "+money(cost),b:[["1 in "+p[1],"win "+money(prize)],["otherwise","win $0"]]},t:"num",q:"A game costs "+money(cost)+" to play. You have a 1 in "+p[1]+" chance of winning "+money(prize)+". What's the expected value of playing, per game? (Type − for a loss.)",a:ev,pre:"$",
       hints:[[r2(prize*p[0]/p[1]),"That's the expected winnings. Subtract the "+money(cost)+" it costs to play."],[prize-cost,"That's if you win. You only win 1 time in "+p[1]+"."]],
       why:"Expected winnings: "+prize+" ÷ "+p[1]+" = "+money(r2(prize/p[1]))+"<br>Subtract the cost: "+fmt(r2(prize/p[1]))+" − "+cost+" = "+money(ev)};
   },
   function(){
     var pu=pick([50,60,70,80]),up=pick([20,30,40,50]),dn=pick([10,20,30,40]),ev=r2(pu/100*up-(1-pu/100)*dn);
-    return{fig:{k:"tree",root:"Trade",b:[[pu+"%","+"+up+"%"],[(100-pu)+"%","−"+dn+"%"]]},t:"num",q:"A trade has a "+pu+"% chance to gain "+up+"% and a "+(100-pu)+"% chance to lose "+dn+"%. What's the expected return? (Use − if negative.)",a:ev,post:"%",tol:0.05,
+    return{fig:{k:"tree",root:"Trade",b:[[pu+"%","+"+up+"%"],[(100-pu)+"%","−"+dn+"%"]]},t:"num",q:"A trade has a "+pu+"% chance to gain "+up+"% and a "+(100-pu)+"% chance to lose "+dn+"%. What's the expected return? (Type − if negative.)",a:ev,post:"%",tol:0.05,
       hints:[[up-dn,"Weight each outcome by its chance: "+pu/100+" × "+up+" − "+r2(1-pu/100)+" × "+dn+"."],[r2(pu/100*up),"Include the losing case too: − "+r2(1-pu/100)+" × "+dn+"."]],
       why:"Gain case: "+pu/100+" × "+up+" = "+r2(pu/100*up)+"<br>Loss case: "+r2(1-pu/100)+" × (−"+dn+") = −"+r2((1-pu/100)*dn)+"<br>Add: "+fmt(ev)+"%"};
   },
@@ -881,7 +881,7 @@ var SKILLS={
   function(){
     var n=pick([4,5]),v=[],s=0;for(var i=0;i<n;i++){var x=ri(-10,25);v.push(x);s+=x}
     var a=r2(s/n);
-    return{t:"num",q:"A fund's yearly returns were "+v.map(function(x){return signed(x)}).join(", ")+". What's the mean (average) return? (Use − if negative.)",a:a,post:"%",tol:0.05,
+    return{t:"num",q:"A fund's yearly returns were "+v.map(function(x){return signed(x)}).join(", ")+". What's the mean (average) return? (Type − if negative.)",a:a,post:"%",tol:0.05,
       hints:[[s,"That's the total. Divide by the "+n+" years."],[r2(s/(n-1)),"Divide by the number of years: "+n+"."]],why:"Add: "+v.join(" + ").replace(/\+ -/g,"− ")+" = "+s+"<br>Count: "+n+" years<br>Mean: "+s+" ÷ "+n+" = "+fmt(a)+"%"};
   },
   function(){
@@ -987,18 +987,18 @@ var SKILLS={
   function(){
     var c=pick([[5,10,1.629],[7,10,1.967],[8,9,1.999],[10,5,1.611],[6,12,2.012],[12,6,1.974]]),F=pick([10000,20000,50000,100000]),a=r2(F/c[2]);
     return{t:"num",q:"What's "+money(F)+" received in "+c[1]+" years worth today, at a "+c[0]+"% discount rate? (1."+(c[0]<10?"0":"")+c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+")",a:a,pre:"$",tol:F*0.001+1,
-      hints:[[r2(F*c[2]),"That grows it forward. Today's value is smaller: divide by the factor."],[r2(F*(1-c[0]*c[1]/100)),"Discounting compounds too: divide by "+c[2]+"."]],why:fmt(F)+" ÷ "+c[2]+" = "+money(a)};
+      hints:[[r2(F*c[2]),"That grows it forward. Today's value is smaller: divide by the factor."],[r2(F*(1-c[0]*c[1]/100)),"Discounting compounds too: divide by "+c[2]+"."]],why:"Going back "+c[1]+" years: divide by "+c[2]+"<br>"+fmt(F)+" ÷ "+c[2]+" = "+money(a)};
   },
   function(){
     var r=pick([3,5,8,10]),now=pick([1000,5000,10000]),later=now*(1+pick([2,4,6,9,12])/100),pv=r2(later/(1+r/100));
     var right=pv>now?"Next year's "+money(later):"Today's "+money(now);
     return choice("Which is worth more: "+money(now)+" today, or "+money(later)+" in one year? You could earn "+r+"% a year on money you have now.",right,
       [[pv>now?"Today's "+money(now):"Next year's "+money(later),"Compare in today's dollars: "+fmt(later)+" ÷ "+(1+r/100)+" = "+money(pv)+"."],["They're worth the same","Only if "+money(later)+" ÷ "+(1+r/100)+" equals "+money(now)+". It's "+money(pv)+"."]],
-      money(later)+" next year is worth "+money(pv)+" today at "+r+"%.");
+      "Bring "+money(later)+" back to today: "+fmt(later)+" ÷ "+(1+r/100)+" = "+money(pv)+"<br>Compare with "+money(now)+": "+(pv>now?"next year's amount is worth more":"today's amount is worth more"));
   },
   function(){
     return choice("You raise the discount rate you use. What happens to the present value of a payment 10 years away?","It goes down",
-      [["It goes up","A higher rate means money today could grow more, so future money is worth less now."],["No change","The present value depends directly on the rate."]],"PV = FV ÷ (1 + r)<sup>n</sup>: a bigger r makes the divisor bigger.");
+      [["It goes up","A higher rate means money today could grow more, so future money is worth less now."],["No change","The present value depends directly on the rate."]],"PV = FV ÷ (1 + r)<sup>n</sup><br>A bigger r makes the divisor bigger, so PV goes down<br>Money now could grow more, so future money is worth less today");
   }
 ]},
 
@@ -1008,37 +1008,37 @@ var SKILLS={
     var a=r2(C.reduce(function(s,c,i){return s+c*D[r][i]},0));
     return{fig:{k:"flows",v:[0].concat(C),l:["Now","Yr 1","Yr 2","Yr 3"].slice(0,n+1),u:"$",dp:0},t:"num",q:"At "+r+"%, the discount factors for years 1–"+n+" are "+D[r].slice(0,n).join(", ")+". What's the present value of receiving "+C.map(money).join(", then ")+" over the next "+n+" years?",a:a,pre:"$",tol:2,
       hints:[[C.reduce(function(s,c){return s+c},0),"That ignores the time value of money. Multiply each payment by its year's factor."],[r2(C.reduce(function(s,c){return s+c},0)*D[r][n-1]),"Each payment gets its own year's factor."]],
-      why:C.map(function(c,i){return fmt(c)+" × "+D[r][i]}).join(" + ")+" = "+money(a)};
+      why:C.map(function(c,i){return "Year "+(i+1)+": "+fmt(c)+" × "+D[r][i]+" = "+fmt(r2(c*D[r][i]))}).join("<br>")+"<br>Add: "+money(a)};
   },
   function(){
     var C=pick([1,2,3,4,5,10]),r=pick([4,5,8,10]),a=r2(C/(r/100));
     return{t:"num",q:"A preferred share pays "+money(C)+" a year forever. At a "+r+"% discount rate, what's it worth today? (Perpetuity: payment ÷ rate)",a:a,pre:"$",
-      hints:[[r2(C*r/100),"Divide by the rate, don't multiply: "+C+" ÷ "+r/100+"."],[r2(C/r),"Use the rate as a decimal: "+r/100+"."]],why:C+" ÷ "+r/100+" = "+money(a)};
+      hints:[[r2(C*r/100),"Divide by the rate, don't multiply: "+C+" ÷ "+r/100+"."],[r2(C/r),"Use the rate as a decimal: "+r/100+"."]],why:"PV = payment ÷ rate<br>"+C+" ÷ "+r/100+" = "+money(a)};
   },
   function(){
     var c=pick([[5,10,7.722],[6,20,11.47],[8,10,6.71],[10,5,3.791],[4,25,15.622],[5,20,12.462],[7,15,9.108]]),P=pick([1000,5000,10000,50000]),a=r2(P*c[2]);
     return{t:"num",q:"You'll receive "+money(P)+" a year for "+c[1]+" years. At "+c[0]+"%, the annuity factor is "+c[2]+". What's the stream worth today?",a:a,pre:"$",tol:P*0.002+1,
-      hints:[[P*c[1],"That's the total, ignoring time. Use the annuity factor: "+fmt(P)+" × "+c[2]+"."]],why:fmt(P)+" × "+c[2]+" = "+money(a)};
+      hints:[[P*c[1],"That's the total, ignoring time. Use the annuity factor: "+fmt(P)+" × "+c[2]+"."]],why:"PV = payment × annuity factor<br>"+fmt(P)+" × "+c[2]+" = "+money(a)};
   }
 ]},
 
 "tvm-npv":{name:"Net present value",gens:[
   function(){
     var cost=pick([10000,20000,50000,100000]),pv=Math.round(cost*(0.8+Math.random()*0.5)/100)*100,a=pv-cost;
-    return{t:"num",q:"A project costs "+money(cost)+" today. Its future cash flows are worth "+money(pv)+" in today's dollars. What's the NPV? (Use − if negative.)",a:a,pre:"$",
-      hints:[[pv+cost,"NPV subtracts the cost: PV of inflows − cost."],[-a,"Check the sign: PV of inflows − cost."]],why:fmt(pv)+" − "+fmt(cost)+" = "+money(a)+(a>0?": worth doing.":a<0?": not worth doing.":": exactly break-even.")};
+    return{t:"num",q:"A project costs "+money(cost)+" today. Its future cash flows are worth "+money(pv)+" in today's dollars. What's the NPV? (Type − if negative.)",a:a,pre:"$",
+      hints:[[pv+cost,"NPV subtracts the cost: PV of inflows − cost."],[-a,"Check the sign: PV of inflows − cost."]],why:"NPV = PV of what you get − what you pay<br>"+fmt(pv)+" − "+fmt(cost)+" = "+money(a)+"<br>"+(a>0?"Positive: worth doing":a<0?"Negative: not worth doing":"Zero: exactly break-even")};
   },
   function(){
     var D={8:[0.926,0.857,0.794],10:[0.909,0.826,0.751]},r=pick([8,10]),cost=pick([5000,8000,10000]),inf=pick([3000,4000,4500]),pv=inf*(D[r][0]+D[r][1]+D[r][2]),a=r2(pv-cost);
-    return{fig:{k:"flows",v:[-cost,inf,inf,inf],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"Invest "+money(cost)+" now to get "+money(inf)+" a year for 3 years. At "+r+"%, the factors are "+D[r].join(", ")+". What's the NPV? (Use − if negative.)",a:a,pre:"$",tol:2,
+    return{fig:{k:"flows",v:[-cost,inf,inf,inf],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"Invest "+money(cost)+" now to get "+money(inf)+" a year for 3 years. At "+r+"%, the factors are "+D[r].join(", ")+". What's the NPV? (Type − if negative.)",a:a,pre:"$",tol:2,
       hints:[[3*inf-cost,"That ignores discounting. Multiply each "+money(inf)+" by its factor first."],[r2(pv),"That's the PV of the inflows. Subtract the "+money(cost)+" cost."]],
-      why:fmt(inf)+" × ("+D[r].join(" + ")+") − "+fmt(cost)+" = "+fmt(r2(pv))+" − "+fmt(cost)+" = "+money(a)};
+      why:"PV of inflows: "+fmt(inf)+" × ("+D[r].join(" + ")+") = "+money(r2(pv))+"<br>Subtract the cost: "+fmt(r2(pv))+" − "+fmt(cost)+" = "+money(a)};
   },
   function(){
     var c=pick([["Project A has NPV +$4,000; project B has NPV −$1,500. Which should you do?","Only A",[["Both: they both have cash coming in","B destroys $1,500 of value in today's dollars."],["Only B","A negative NPV loses value."]]],
       ["A project's NPV is +$2,000 at 6%. If the discount rate rises to 12%, the NPV most likely:","Falls",[["Rises","Higher rates shrink the value of future cash flows."],["Stays the same","Future cash flows are worth less at a higher rate."]]],
       ["A project's NPV is exactly $0. What does that mean?","It earns exactly the discount rate",[["It earns nothing","NPV 0 means it exactly matches the rate you discount at."],["It's a loss","It doesn't lose value; it just doesn't add any."]]]]);
-    return choice(c[0],c[1],c[2],"NPV = PV of what you get − what you pay. Positive adds value; negative destroys it.");
+    return choice(c[0],c[1],c[2],"NPV = PV of what you get − what you pay<br>Positive adds value; negative destroys it; zero earns exactly the discount rate");
   }
 ]},
 
@@ -1046,20 +1046,20 @@ var SKILLS={
   function(){
     var cost=pick([1000,5000,10000,20000]),g=pick([5,8,10,12,15,20,25]),back=cost*(1+g/100);
     return{t:"num",q:"Invest "+money(cost)+" today and get "+money(back)+" back in one year. What's the IRR?",a:g,post:"%",
-      hints:[[back-cost,"That's the dollar gain. Divide by the "+money(cost)+" invested."],[r2((back-cost)/back*100),"Divide by what you put in, not what you got back."]],why:"("+fmt(back)+" − "+fmt(cost)+") ÷ "+fmt(cost)+" = "+g+"%"};
+      hints:[[back-cost,"That's the dollar gain. Divide by the "+money(cost)+" invested."],[r2((back-cost)/back*100),"Divide by what you put in, not what you got back."]],why:"Gain: "+fmt(back)+" − "+fmt(cost)+" = "+money(back-cost)+"<br>Divide by what you put in: "+fmt(back-cost)+" ÷ "+fmt(cost)+" = "+g+"%"};
   },
   function(){
     var c=pick([[5,10,1.629],[8,9,1.999],[10,5,1.611],[12,6,1.974],[15,5,2.011],[7,10,1.967],[20,4,2.074]]),P=pick([1000,10000]),back=Math.round(P*c[2]),others=[5,7,8,10,12,15,20].filter(function(x){return x!==c[0]});
     return choice("Invest "+money(P)+", get "+money(back)+" back after "+c[1]+" years, nothing in between. Which is the IRR? (1."+(c[0]<10?"0":"")+c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+")",c[0]+"%",
       [[r2((back/P-1)*100/c[1])+"%","That spreads the gain evenly, without compounding. The IRR is the compound rate."],[pick(others)+"%"],[fmt((back/P-1)*100,0)+"%","That's the total gain, not the yearly rate."]],
-      "The IRR is the yearly rate r where "+fmt(P)+" × (1 + r)<sup>"+c[1]+"</sup> = "+fmt(back)+".");
+      "Growth: "+fmt(back)+" ÷ "+fmt(P)+" ≈ × "+c[2]+"<br>The factor given: 1."+(c[0]<10?"0":"")+c[0]+"<sup>"+c[1]+"</sup> ≈ "+c[2]+"<br>IRR: "+c[0]+"% a year");
   },
   function(){
     var irr=pick([6,9,12,15,18]),hurdle=pick([8,10,12]);
     if(irr===hurdle)irr+=3;
     return choice("A project's IRR is "+irr+"%. Your money could otherwise earn "+hurdle+"%. Should you do it?",irr>hurdle?"Yes: it beats your alternative":"No: your alternative earns more",
       [[irr>hurdle?"No: your alternative earns more":"Yes: it beats your alternative","Compare the two rates: "+irr+"% vs "+hurdle+"%."],["Yes: any positive IRR is worth it","Not if your money could earn more elsewhere."]],
-      "Do it when IRR is above your hurdle rate. That's the same as NPV > 0 at that rate.");
+      "Compare: IRR "+irr+"% vs hurdle "+hurdle+"%<br>Do it only when the IRR is higher (the same as NPV > 0 at "+hurdle+"%)");
   }
 ]},
 
@@ -1069,18 +1069,18 @@ var SKILLS={
     if(debt===inv)debt+=2;
     return choice("You have $5,000 spare. You could pay down a loan charging "+debt+"% or invest at an expected "+inv+"%. Which is the better bet?",debt>inv?"Pay down the loan":"Invest, though it's closer than it looks",
       [[debt>inv?"Invest":"Pay down the loan","Compare the rates. Paying off debt earns its rate with no risk; investing earns an expected rate with risk."],["It makes no difference","The rates differ: "+debt+"% vs "+inv+"%."]],
-      "Paying off a "+debt+"% loan is a guaranteed "+debt+"% return. "+(debt>inv?"That beats an uncertain "+inv+"%.":"The investment's "+inv+"% is only expected, so it's a closer call than the numbers suggest."));
+      "Paying off the loan: a guaranteed "+debt+"%<br>Investing: an expected "+inv+"%, with risk<br>"+(debt>inv?"The guaranteed "+debt+"% wins":"Investing wins on average, but it isn't certain: a closer call than it looks"));
   },
   function(){
     var c=pick([[1000000,50000,20,5,12.462],[500000,40000,20,6,11.47],[2000000,100000,25,4,15.622],[300000,40000,10,5,7.722]]),pv=r2(c[1]*c[4]),right=pv>c[0]?"The yearly payments":"The lump sum";
     return choice("Lottery win: "+money(c[0])+" now, or "+money(c[1])+" a year for "+c[2]+" years. At "+c[3]+"%, the annuity factor is "+c[4]+". Which is worth more?",right,
       [[pv>c[0]?"The lump sum":"The yearly payments","Value the payments today: "+fmt(c[1])+" × "+c[4]+" = "+money(pv)+"."],["The payments: "+money(c[1]*c[2])+" is more","That adds future dollars as if they were today's."]],
-      "Payments are worth "+money(pv)+" today vs the "+money(c[0])+" lump sum.");
+      "Payments in today's dollars: "+fmt(c[1])+" × "+c[4]+" = "+money(pv)+"<br>Compare with the "+money(c[0])+" lump sum<br>"+right+" "+(pv>c[0]?"are":"is")+" worth more");
   },
   function(){
     var lease=pick([300,350,400,450]),months=36,f=pick([[0.5,32.871],[0.4,33.466]]),pv=r2(lease*f[1]);
     return{t:"num",q:"A 3-year car lease costs "+money(lease)+" a month. At "+f[0]+"% a month, the 36-payment annuity factor is "+f[1]+". What are the lease payments worth today?",a:pv,pre:"$",tol:2,
-      hints:[[lease*months,"That ignores the time value of money: × "+f[1]+", not × 36."]],why:fmt(lease)+" × "+f[1]+" = "+money(pv)+". Compare that with buying minus what the car's worth after 3 years."};
+      hints:[[lease*months,"That ignores the time value of money: × "+f[1]+", not × 36."]],why:"PV = payment × annuity factor<br>"+fmt(lease)+" × "+f[1]+" = "+money(pv)+"<br>Compare that with buying, minus what the car's worth after 3 years"};
   }
 ]},
 "tax-marginal":{name:"Marginal vs. average rate",gens:[
@@ -1292,13 +1292,13 @@ var SKILLS={
 "opt-payoff":{name:"Option payoffs",gens:[
   function(){
     var K=pick([40,50,60,80,100]),p=pick([1,2,3,4,5]),S=K+pick([-10,-5,-2,0,2,4,5,8,10,15]),pay=Math.max(S-K,0),a=pay-p;
-    return{fig:{k:"payoff",type:"call",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a call with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Use − for a loss.)",a:a,pre:"$",
+    return{fig:{k:"payoff",type:"call",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a call with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Type − for a loss.)",a:a,pre:"$",
       hints:[[pay,"Subtract the "+money(p)+" you paid for the option."],[S-K-p!==a?S-K-p:null,"Below the strike, a call is worth $0: you just don't use it. You can't lose more than the premium."],[K-S-p,"A call pays when the stock is above the strike: stock − strike."]].filter(function(h){return h[0]!=null}),
       why:"Payoff max("+S+" − "+K+", 0) = "+pay+", minus the "+p+" premium = "+money(a)};
   },
   function(){
     var K=pick([40,50,60,80,100]),p=pick([1,2,3,4,5]),S=K+pick([-15,-10,-8,-5,-2,0,3,5,10]),pay=Math.max(K-S,0),a=pay-p;
-    return{fig:{k:"payoff",type:"put",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a put with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Use − for a loss.)",a:a,pre:"$",
+    return{fig:{k:"payoff",type:"put",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a put with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Type − for a loss.)",a:a,pre:"$",
       hints:[[pay,"Subtract the "+money(p)+" you paid for the option."],[K-S-p!==a?K-S-p:null,"Above the strike, a put is worth $0. You can't lose more than the premium."],[S-K-p,"A put pays when the stock is below the strike: strike − stock."]].filter(function(h){return h[0]!=null}),
       why:"Payoff max("+K+" − "+S+", 0) = "+pay+", minus the "+p+" premium = "+money(a)};
   },
@@ -3253,7 +3253,7 @@ var SKILLS={
 "beh-chase":{name:"Chasing returns and panic selling",gens:[
   function(){
     var A=pick([1000,2000]),B=pick([5000,10000]),g=pick([20,30]),l=pick([20,25]),a=r2((A*(1+g/100)+B)*(1-l/100)-A-B),f=r2(((1+g/100)*(1-l/100)-1)*100);
-    return{t:"num",q:"You put "+money(A)+" in a fund. It returns "+signed(g)+", so you add "+money(B)+" more. Next year it returns −"+l+"%. In dollars, how much have you gained or lost? (Use − for a loss.)",a:a,pre:"$",
+    return{t:"num",q:"You put "+money(A)+" in a fund. It returns "+signed(g)+", so you add "+money(B)+" more. Next year it returns −"+l+"%. In dollars, how much have you gained or lost? (Type − for a loss.)",a:a,pre:"$",
       fig:{k:"bars",items:[["Year 1",g],["Year 2",-l]],u:"%",lw:60},
       hints:[[r2((A+B)*f/100),"That treats all your money as in for both years. The "+money(B)+" was only in for year 2."]],
       why:"("+money(A)+" × "+r2(1+g/100)+" + "+money(B)+") × "+r2(1-l/100)+" = "+money(r2((A*(1+g/100)+B)*(1-l/100)))+". You put in "+money(A+B)+", so "+money(a)+". The fund itself returned "+signed(f)+" over the two years. Adding after the good year is what hurt."};
@@ -3625,7 +3625,7 @@ var SKILLS={
   },
   function(){
     var C=pick([1000,2000]),A=pick([600,1200]),B=pick([700,1300]),r=pick([8,10]),a=r2(-C+A/(1+r/100)+B/Math.pow(1+r/100,2));
-    return{t:"num",q:"A project costs "+money(C)+" now and pays "+money(A)+" in year 1 and "+money(B)+" in year 2. At a "+r+"% cost of capital, what's its NPV? (Use − if negative.)",a:a,pre:"$",tol:0.5,
+    return{t:"num",q:"A project costs "+money(C)+" now and pays "+money(A)+" in year 1 and "+money(B)+" in year 2. At a "+r+"% cost of capital, what's its NPV? (Type − if negative.)",a:a,pre:"$",tol:0.5,
       hints:[[A+B-C,"Discount each year: "+A+" ÷ "+r2(1+r/100)+" + "+B+" ÷ "+r2(1+r/100)+"²."]],why:"−"+fmt(C)+" + "+fmt(A)+" ÷ "+r2(1+r/100)+" + "+fmt(B)+" ÷ "+r4(Math.pow(1+r/100,2))+" = "+money(a)};
   },
   function(){
@@ -3643,7 +3643,7 @@ var SKILLS={
   },
   function(){
     var roa=pick([1,2,3]),rD=pick([5,6]),de=pick([1,2]),a=r2(roa+(roa-rD)*de);
-    return{t:"num",q:"Bad year: assets earn only "+roa+"%. Debt costs "+rD+"% and D/E = "+de+". What's the return on equity? (Use − if negative.)",a:a,post:"%",tol:0.01,
+    return{t:"num",q:"Bad year: assets earn only "+roa+"%. Debt costs "+rD+"% and D/E = "+de+". What's the return on equity? (Type − if negative.)",a:a,post:"%",tol:0.01,
       hints:[[roa,"When assets earn less than the debt costs, leverage hurts: ("+roa+" − "+rD+") × "+de+"."]],why:roa+" + ("+roa+" − "+rD+") × "+de+" = "+fmt(a)+"%. Leverage cuts both ways."};
   },
   function(){
@@ -4563,53 +4563,80 @@ var UNITS=[
 {id:"tvm",title:"Time value of money",blurb:"The capstone: what future money is worth today, NPV and IRR.",lessons:[
 
 {id:"tvm-1",title:"A dollar today vs. tomorrow",skill:"tvm-pv",steps:[
-  {fig:{k:"chain",nodes:["PV today","FV later"],ops:["× (1 + r)ⁿ"],back:"÷ (1 + r)ⁿ: discounting"},t:"read",html:"<p>A dollar today is worth more than a dollar next year, because today's dollar can be invested and grow.</p><p>The <b>discount rate</b> is what you could earn instead. To compare amounts at different times, bring them all back to today:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p><p>That's Unit 2's formula run backwards.</p>",
+  {t:"read",html:"<p>This unit ties together compounding (Unit 2), logs (Unit 4) and series (Unit 5) to answer one question that sits behind most money decisions:</p><p><b>How do you compare money that arrives at different times?</b></p><p>Lump sum or payments? Is this investment worth its price? By the end you'll use the two tools businesses use to decide: <b>NPV</b> and <b>IRR</b>.</p>"},
+  {fig:{k:"chain",nodes:["PV today","FV later"],ops:["× (1 + r)ⁿ"],back:"÷ (1 + r)ⁿ: discounting"},t:"read",html:"<p>A dollar today is worth more than a dollar next year, because today's dollar can be invested and grow.</p><p>The <b>discount rate</b> r is what your money could earn instead. To bring a future amount back to today, divide by the growth factor. That's called <b>discounting</b>:</p><p><span class='f'>PV = FV ÷ (1 + r)<sup>n</sup></span></p>"
+    +we("What's $1,100 next year worth today, at 10%?",["Going back 1 year: divide by 1.10","1,100 ÷ 1.10 = <b>$1,000</b>","Check: $1,000 invested at 10% grows to $1,100 ✓"]),
     code:"const pv = fv / Math.pow(1 + r, n);"},
-  {t:"read",html:"<p>Drag the sliders: the further away the money, and the higher the rate, the less it's worth today.</p>",widget:"discount"},
+  {t:"read",html:"<p>To compare two amounts, bring them to the <b>same time</b>, usually today.</p>"
+    +we("$500 today, or $520 in a year? You could earn 6%.",["Bring $520 back to today: 520 ÷ 1.06 ≈ $490.57","Compare: $500 beats $490.57","Take the <b>$500 today</b>. (Or grow it: 500 × 1.06 = $530 next year, more than $520.)"])},
   {t:"choice",q:"Which is worth more: $1,000 today, or $1,040 in a year? You could earn 5% on money you have now.",opts:["$1,000 today","$1,040 next year","They're worth the same"],a:0,
-    fb:{1:"Invest $1,000 at 5% and you'd have $1,050 next year, more than $1,040.",2:"$1,040 ÷ 1.05 = $990.48 in today's dollars, less than $1,000."},why:"$1,040 next year is worth $990.48 today."},
-  {fig:{k:"chain",nodes:["today: ?","$50,000"],ops:["10 yrs at 7%"],back:"÷ 1.967"},t:"num",q:"What's $50,000 in 10 years worth today, at 7%? (1.07<sup>10</sup> ≈ 1.967)",a:25419.42,pre:"$",tol:30,hints:[[98350,"That grows it forward. Divide by the factor."],[15000,"Discounting compounds: divide by 1.967."]],why:"50,000 ÷ 1.967 ≈ $25,419"},
+    fb:{1:"Invest $1,000 at 5% and you'd have $1,050 next year, more than $1,040.",2:"$1,040 ÷ 1.05 = $990.48 in today's dollars, less than $1,000."},why:"Bring $1,040 back to today: 1,040 ÷ 1.05 = $990.48<br>$1,000 today is worth more"},
+  {t:"read",html:"<p>Drag the sliders: the further away the money, and the higher the rate, the less it's worth today.</p>",widget:"discount"},
+  {t:"read",html:"<p>For several years, divide by the compound factor. The questions give it to you.</p>"
+    +we("What's $10,000 in 5 years worth today, at 10%? (1.10<sup>5</sup> ≈ 1.611)",["Going back 5 years: divide by 1.611","10,000 ÷ 1.611 ≈ <b>$6,207</b>"])},
+  {fig:{k:"chain",nodes:["today: ?","$50,000"],ops:["12 yrs at 6%"],back:"÷ 2.012"},t:"num",q:"What's $50,000 in 12 years worth today, at 6%? (1.06<sup>12</sup> ≈ 2.012)",a:24850.89,pre:"$",tol:30,hints:[[100600,"That grows it forward. Divide by the factor."],[14000,"Discounting compounds: divide by 2.012."]],why:"Going back 12 years: divide by 2.012<br>50,000 ÷ 2.012 ≈ $24,851"},
   {t:"gen",n:3}
 ]},
 
 {id:"tvm-2",title:"Valuing a stream of payments",skill:"tvm-stream",steps:[
-  {t:"read",html:"<p>Many payments? Discount each one back to today and add them up: Unit 5's Σ meets Unit 9.</p><p><span class='f'>PV = Σ C<sub>t</sub> ÷ (1 + r)<sup>t</sup></span></p><p>At 10%, the factors 1 ÷ 1.1<sup>t</sup> are 0.909, 0.826, 0.751 for years 1, 2, 3.</p>",
+  {t:"read",html:"<p>Many investments pay several times: rent, dividends, a pension. To value the whole stream, discount <b>each</b> payment back to today, then add them up (Unit 5's Σ):</p><p><span class='f'>PV = Σ C<sub>t</sub> ÷ (1 + r)<sup>t</sup></span></p><p>A <b>discount factor</b> is what $1 in a given year is worth today: 1 ÷ (1 + r)<sup>t</sup>.</p>"
+    +we("Discount factors at 10%",["Year 1: 1 ÷ 1.1 = 0.909","Year 2: 1 ÷ 1.1<sup>2</sup> = 0.826","Year 3: 1 ÷ 1.1<sup>3</sup> = 0.751"]),
     code:"const pv = flows.reduce((s, c, t) => s + c / Math.pow(1 + r, t + 1), 0);"},
-  {fig:{k:"flows",v:[0,1000,1000,1000],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"At 10% (factors 0.909, 0.826, 0.751), what's receiving $1,000 at the end of each of the next 3 years worth today?",a:2486,pre:"$",tol:2,hints:[[3000,"That ignores timing. Multiply each $1,000 by its factor."],[2253,"Each year gets its own factor: 0.909 + 0.826 + 0.751."]],why:"1,000 × (0.909 + 0.826 + 0.751) = $2,486"},
-  {t:"read",html:"<p>Two shortcuts:</p><p><b>Annuity</b> (same payment for n years): PV = payment × annuity factor.<br><b>Perpetuity</b> (same payment forever): <span class='f'>PV = payment ÷ r</span></p>"},
-  {fig:{k:"flows",v:[3,3,3,3,3,3],l:["Yr 1","Yr 2","Yr 3","Yr 4","…","forever"],u:"$",dp:0},t:"num",q:"A preferred share pays $3 a year forever. At 6%, what's it worth today?",a:50,pre:"$",hints:[[0.18,"Divide by the rate: 3 ÷ 0.06."],[0.5,"Use the rate as a decimal: 0.06."]],why:"3 ÷ 0.06 = $50"},
+  {fig:{k:"flows",v:[0,2000,3000],l:["Now","Yr 1","Yr 2"],u:"$",dp:0},t:"read",html:"<p>Multiply each payment by its year's factor, then add.</p>"
+    +we("$2,000 in year 1 and $3,000 in year 2, at 10%",["Year 1: 2,000 × 0.909 = $1,818","Year 2: 3,000 × 0.826 = $2,478","Add: 1,818 + 2,478 = <b>$4,296</b>"])},
+  {fig:{k:"flows",v:[0,1000,1000,1000],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"At 10% (factors 0.909, 0.826, 0.751), what's receiving $1,000 at the end of each of the next 3 years worth today?",a:2486,pre:"$",tol:2,hints:[[3000,"That ignores timing. Multiply each $1,000 by its factor."],[2253,"Each year gets its own factor: 0.909 + 0.826 + 0.751."]],why:"Year 1: 1,000 × 0.909 = 909<br>Year 2: 1,000 × 0.826 = 826<br>Year 3: 1,000 × 0.751 = 751<br>Add: $2,486"},
+  {t:"read",html:"<p>When the payment is the <b>same every year</b> (an <b>annuity</b>), add the factors once. That total is the <b>annuity factor</b>, and the questions give it to you. Then it's one multiply.</p>"
+    +we("$5,000 a year for 20 years, at 5% (annuity factor 12.462)",["5,000 × 12.462 = <b>$62,310</b> today","The payments add to $100,000, but the later ones are worth much less today"])},
+  {t:"num",q:"You'll receive <b>$2,000</b> a year for 10 years. At 8%, the annuity factor is 6.71. What's the stream worth today?",a:13420,pre:"$",tol:2,hints:[[20000,"That's the total, ignoring time. Use the annuity factor: 2,000 × 6.71."],[298.06,"Multiply by the factor, don't divide."]],why:"PV = payment × annuity factor<br>2,000 × 6.71 = $13,420"},
+  {t:"read",html:"<p>If the same payment lasts <b>forever</b> (a <b>perpetuity</b>), Unit 5's forever sum gives a neat shortcut:</p><p><span class='f'>PV = payment ÷ r</span></p>"
+    +we("$2 a year forever, at 5%",["PV = payment ÷ rate","2 ÷ 0.05 = <b>$40</b>"])},
+  {fig:{k:"flows",v:[3,3,3,3,3,3],l:["Yr 1","Yr 2","Yr 3","Yr 4","…","forever"],u:"$",dp:0},t:"num",q:"A preferred share pays $3 a year forever. At 6%, what's it worth today?",a:50,pre:"$",hints:[[0.18,"Divide by the rate: 3 ÷ 0.06."],[0.5,"Use the rate as a decimal: 0.06."]],why:"PV = payment ÷ rate<br>3 ÷ 0.06 = $50"},
   {t:"gen",n:3}
 ]},
 
 {id:"tvm-3",title:"Net present value",skill:"tvm-npv",steps:[
-  {t:"read",html:"<p><b>NPV</b> (net present value) is what a project is worth in today's dollars:</p><p><span class='f'>NPV = PV of what you get − what you pay</span></p><p>NPV &gt; 0: it adds value, so do it. NPV &lt; 0: it destroys value, so skip it.</p>",
+  {t:"read",html:"<p>Now the decision tool. <b>NPV</b> (net present value) is what a project or investment is worth in today's dollars, after paying for it:</p><p><span class='f'>NPV = PV of what you get − what you pay</span></p><p>• NPV &gt; 0: it adds value. Do it.<br>• NPV &lt; 0: your money does better elsewhere. Skip it.</p>"
+    +we("Pay $1,000 now to get $1,200 in 2 years. At 10% (year-2 factor 0.826)?",["PV of what you get: 1,200 × 0.826 = $991.20","Subtract what you pay: 991.20 − 1,000 = <b>−$8.80</b>","Negative, so skip it: just barely, your money does better at 10% elsewhere"]),
     code:"const npv = -cost + flows.reduce((s, c, t) => s + c / (1 + r) ** (t + 1), 0);\nconst doIt = npv > 0;"},
-  {t:"read",html:"<p>A project: pay $10,000 now, get $3,000 a year for 5 years. Drag the discount rate. The NPV hits 0 at about 15%. Remember that number.</p>",widget:"npv"},
-  {fig:{k:"flows",v:[-5000,2000,2000,2000],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"Invest $5,000 now for $2,000 a year for 3 years. At 10% (factors 0.909, 0.826, 0.751), what's the NPV?",a:-28,pre:"$",tol:2,
-    hints:[[1000,"That ignores discounting. Multiply each $2,000 by its factor."],[4972,"That's the PV of the inflows. Subtract the $5,000 cost."]],why:"2,000 × 2.486 − 5,000 = 4,972 − 5,000 = −$28. Just barely not worth it at 10%."},
-  {t:"choice",q:"Same project at a 5% discount rate instead. What happens to the NPV?",opts:["It rises, and turns positive","It falls further","No change"],a:0,
-    fb:{1:"A lower rate makes future cash flows worth more.",2:"NPV depends on the rate."},why:"At 5% the inflows are worth $5,446, so NPV ≈ +$446."},
+  {fig:{k:"flows",v:[-5000,2000,2000,2000],l:["Now","Yr 1","Yr 2","Yr 3"],u:"$",dp:0},t:"num",q:"Invest $5,000 now for $2,000 a year for 3 years. At 10% (factors 0.909, 0.826, 0.751), what's the NPV? (Type − if negative.)",a:-28,pre:"$",tol:2,
+    hints:[[1000,"That ignores discounting. Multiply each $2,000 by its factor."],[4972,"That's the PV of the inflows. Subtract the $5,000 cost."]],why:"PV of inflows: 2,000 × (0.909 + 0.826 + 0.751) = 2,000 × 2.486 = $4,972<br>Subtract the cost: 4,972 − 5,000 = −$28<br>Just barely not worth it at 10%"},
+  {t:"read",html:"<p>The discount rate matters a lot. A <b>lower</b> rate makes future cash worth <b>more</b> today, so NPV rises.</p><p>This project costs $10,000 now and pays $3,000 a year for 5 years. Drag the rate and watch NPV cross zero at about 15%. Remember that number for the next lesson.</p>",widget:"npv"},
+  {t:"choice",q:"The $5,000 project above, at a 5% discount rate instead of 10%. What happens to the NPV?",opts:["It rises, and turns positive","It falls further","No change"],a:0,
+    fb:{1:"A lower rate makes future cash flows worth more.",2:"NPV depends on the rate."},why:"A lower rate makes each future $2,000 worth more today<br>At 5% the inflows are worth about $5,446<br>NPV ≈ 5,446 − 5,000 = +$446"},
+  {t:"read",html:"<p>What about NPV = 0 exactly? Then the project earns <b>exactly</b> the discount rate: it neither adds nor destroys value. That's the idea behind the next lesson.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"tvm-4",title:"Internal rate of return",skill:"tvm-irr",steps:[
-  {t:"read",html:"<p>The <b>IRR</b> (internal rate of return) is the discount rate that makes NPV exactly 0. It's the project's own yearly return.</p><p>For the $10,000 → $3,000 × 5 project, it's about 15.2%.</p><p>Rule: do it if the IRR beats what your money could earn elsewhere (your <b>hurdle rate</b>).</p>",
-    code:"// no formula: search for the rate where npv(r) === 0\nlet lo = 0, hi = 1;\nfor (let i = 0; i < 50; i++) {\n  const mid = (lo + hi) / 2;\n  npv(mid) > 0 ? lo = mid : hi = mid;\n}\n// lo ≈ IRR (binary search, from Unit 4!)"},
-  {fig:{k:"flows",v:[-8000,8800],l:["Now","Yr 1"],u:"$",dp:0},t:"num",q:"Invest $8,000, get $8,800 back in one year. What's the IRR?",a:10,post:"%",hints:[[800,"That's the dollar gain. Divide by $8,000."],[9.09,"Divide by what you put in: $8,000."]],why:"800 ÷ 8,000 = 10%"},
+  {t:"read",html:"<p>The <b>IRR</b> (internal rate of return) is the discount rate that makes NPV exactly 0. Put simply: it's the project's own yearly return.</p><p>For one year it's just the percent gain.</p>"
+    +we("Invest $5,000, get $5,600 back in a year. IRR?",["Gain: 5,600 − 5,000 = $600","Divide by what you put in: 600 ÷ 5,000 = 0.12","IRR: <b>12%</b>"])},
+  {fig:{k:"flows",v:[-8000,8800],l:["Now","Yr 1"],u:"$",dp:0},t:"num",q:"Invest $8,000, get $8,800 back in one year. What's the IRR?",a:10,post:"%",hints:[[800,"That's the dollar gain. Divide by $8,000."],[9.09,"Divide by what you put in: $8,000."]],why:"Gain: 8,800 − 8,000 = $800<br>800 ÷ 8,000 = 0.10 = 10%"},
+  {t:"read",html:"<p>Over several years, the IRR is the <b>compound</b> yearly rate (like CAGR in Unit 6), not the total gain spread evenly.</p>"
+    +we("Invest $1,000, get $1,611 after 5 years. IRR? (1.10<sup>5</sup> ≈ 1.611)",["Growth: 1,611 ÷ 1,000 = × 1.611","The factor given: 1.10<sup>5</sup> ≈ 1.611","IRR: <b>10%</b> a year. Not 61% ÷ 5 = 12.2%."])
+    +"<p>For messy cash flows there's no formula. Software searches for the rate where NPV = 0, with a binary search like Unit 4's.</p>",
+    code:"// search for the rate where npv(r) === 0\nlet lo = 0, hi = 1;\nfor (let i = 0; i < 50; i++) {\n  const mid = (lo + hi) / 2;\n  npv(mid) > 0 ? lo = mid : hi = mid;\n}\n// lo ≈ IRR"},
   {t:"choice",q:"Invest $10,000, get $20,110 back in 5 years. Which is the IRR? (1.15<sup>5</sup> ≈ 2.011)",opts:["15%","20%","101%","10%"],a:0,
-    fb:{1:"That spreads the 101% gain evenly over 5 years. The IRR compounds.",2:"That's the total gain over 5 years, not the yearly rate."},why:"10,000 × 1.15<sup>5</sup> ≈ 20,110"},
+    fb:{1:"That spreads the 101% gain evenly over 5 years. The IRR compounds.",2:"That's the total gain over 5 years, not the yearly rate.",3:"Check the factor given: 1.15<sup>5</sup> ≈ 2.011."},why:"Growth: 20,110 ÷ 10,000 = × 2.011<br>1.15<sup>5</sup> ≈ 2.011, so the IRR is 15% a year"},
+  {t:"read",html:"<p>The rule: do it if the IRR beats your <b>hurdle rate</b>, what your money could earn elsewhere. That's the same decision as NPV &gt; 0 at that rate.</p>"
+    +we("A project's IRR is 14%. Your money could earn 8% elsewhere.",["Compare: 14% vs 8%","The project beats the alternative: <b>do it</b>"])},
   {t:"choice",q:"A project's IRR is 9%. You could otherwise pay off a loan charging 11%. Do the project?",opts:["No: paying off the loan earns more","Yes: 9% is a good return","Yes: any positive IRR is worth it"],a:0,
-    fb:{1:"Compare with your alternative: a guaranteed 11%.",2:"Not if your money could earn more elsewhere."},why:"Paying off the loan is a risk-free 11%. The project's 9% doesn't clear that hurdle."},
+    fb:{1:"Compare with your alternative: a guaranteed 11%.",2:"Not if your money could earn more elsewhere."},why:"Paying off the loan is a risk-free 11% return<br>The project's 9% doesn't clear that hurdle"},
   {t:"gen",n:3}
 ]},
 
 {id:"tvm-5",title:"Putting it all together",skill:"tvm-mixed",steps:[
-  {t:"read",html:"<p>The whole course in one idea: <b>compare money at different times by converting to today's dollars</b>, at the rate your money could otherwise earn. Then weigh the risk.</p><p class='ex'>Pay off debt or invest? Lump sum or payments? Lease or buy? All the same question.</p>"},
+  {t:"read",html:"<p>The big idea: <b>compare money at different times by converting it to today's dollars</b>, at the rate your money could otherwise earn. Then weigh the risk.</p><p>Pay off debt or invest? Lump sum or payments? Lease or buy? All the same question.</p>"},
+  {t:"read",html:"<p><b>Lump sum or payments?</b> Value the payments today with the annuity factor, then compare.</p>"
+    +we("$200,000 now, or $30,000 a year for 10 years? At 5%, the annuity factor is 7.722.",["Payments in today's dollars: 30,000 × 7.722 = $231,660","Compare: $231,660 vs $200,000","Here the <b>payments</b> are worth more"])},
   {t:"choice",q:"Lottery win: $1,000,000 now, or $50,000 a year for 20 years. At 5%, the 20-year annuity factor is 12.462. Which is worth more?",opts:["The lump sum","The yearly payments","They're equal: both are $1,000,000"],a:0,
-    fb:{1:"Value the payments today: 50,000 × 12.462 = $623,100.",2:"The payments add to $1,000,000 only if you ignore when they arrive."},why:"$623,100 vs $1,000,000: take the lump sum (and invest it)."},
+    fb:{1:"Value the payments today: 50,000 × 12.462 = $623,100.",2:"The payments add to $1,000,000 only if you ignore when they arrive."},why:"Payments in today's dollars: 50,000 × 12.462 = $623,100<br>Compare: $623,100 vs $1,000,000<br>Take the lump sum (and invest it)"},
+  {t:"read",html:"<p><b>Pay off debt or invest?</b> Paying off a loan earns its interest rate, <b>guaranteed</b>. Investing earns an <b>expected</b> rate, with risk.</p>"
+    +we("A loan at 6%, or investing at an expected 8%?",["Paying the loan: a sure 6%","Investing: 8% on average, but it could be less","A close call: investing wins on average, but it isn't certain"])},
   {t:"choice",q:"You have $5,000 spare. Credit card debt charges 20%; stocks are expected to return 7%. Which is the better bet?",opts:["Pay off the card","Invest in stocks","Split it evenly"],a:0,
-    fb:{1:"Paying off 20% debt is a guaranteed 20% return. Stocks only expect 7%, with risk.",2:"Every dollar on the card costs 20%. Pay that first."},why:"A guaranteed 20% beats an uncertain 7%."},
-  {t:"read",html:"<p>That's the full course: percentages, compounding, algebra, logs, series, graphs, probability, statistics and time value. Keep your review streak going: spaced review is what makes it stick.</p>"},
+    fb:{1:"Paying off 20% debt is a guaranteed 20% return. Stocks only expect 7%, with risk.",2:"Every dollar on the card costs 20%. Pay that first."},why:"Paying off the card: a guaranteed 20%<br>Stocks: an uncertain 7%<br>A guaranteed 20% wins easily"},
+  {t:"read",html:"<p><b>Monthly payments</b> work the same way, with a monthly rate and a monthly annuity factor.</p>"
+    +we("A car lease costs $500 a month for 36 months. At 0.5% a month, the factor is 32.871.",["500 × 32.871 = <b>$16,436</b> in today's dollars","Not 500 × 36 = $18,000: later payments are worth less today"])},
+  {t:"read",html:"<p>That's the core of the course: percentages, compounding, algebra, logs, series, graphs, probability, statistics and time value. The units after this one apply them to real money: taxes, mortgages, investing and more. Keep your review streak going: spaced review is what makes it stick.</p>"},
   {t:"gen",n:3}
 ]}
 
@@ -5708,7 +5735,7 @@ var UNITS=[
 
 {id:"cf-4",title:"Debt and leverage",skill:"cf-lev",steps:[
   {t:"read",html:"<p>Borrowing magnifies returns to shareholders, both ways. Ignoring taxes:</p><p><span class='f'>ROE = ROA + (ROA − r<sub>D</sub>) × D/E</span></p><p class='ex'>Assets earn 10%, debt costs 5%, $1 of debt per $1 of equity: ROE = 10 + (10 − 5) × 1 = 15%</p><p>If assets earn <i>less</i> than the debt costs, leverage drags ROE below ROA.</p>",widget:"roelev",code:"const roe = roa + (roa - rD) * (D / E);"},
-  {t:"num",q:"Assets earn only 2%, debt costs 5%, D/E = 1. What's the return on equity? (Use − if negative.)",a:-1,post:"%",hints:[[2,"Leverage works against you here: (2 − 5) × 1 = −3."]],why:"2 + (2 − 5) × 1 = −1%"},
+  {t:"num",q:"Assets earn only 2%, debt costs 5%, D/E = 1. What's the return on equity? (Type − if negative.)",a:-1,post:"%",hints:[[2,"Leverage works against you here: (2 − 5) × 1 = −3."]],why:"2 + (2 − 5) × 1 = −1%"},
   {t:"read",html:"<p>So how much debt? <b>Modigliani–Miller</b>: in a world without taxes or bankruptcy costs, it doesn't matter. Debt is cheaper, but it makes equity riskier by exactly enough to cancel out.</p><p>In the real world, two forces pull against each other:</p><p>• <b>Tax shield</b>: interest is deductible, so debt saves tax (debt × rate × tax rate each year).<br>• <b>Distress costs</b>: too much debt risks missed payments, lost customers and bankruptcy.</p><p>Lenders watch <b>interest coverage</b> = EBIT ÷ interest. Below about 2–3× gets nervous.</p>"},
   {t:"gen",n:3}
 ]},
