@@ -829,7 +829,7 @@ var WIDGETS={
     var L=400000,i=0.05/12,m=L*i/(1-Math.pow(1+i,-300));
     function tot(x){var b=L,I=0,k=0;while(b>0.005&&k<400){var it=b*i;I+=it;b=b+it-m-x;k++}return{n:k,I:I+Math.min(b,0)}}
     var base=tot(0);
-    root.innerHTML='<div class="trio" id="ppt"></div><svg class="chart" viewBox="0 0 320 180" id="ppc" role="img" aria-label="Mortgage balance with and without extra payments"></svg><div class="legend"><span class="k2">Regular payments</span><span class="k1">With extra</span></div>'+slider("ppx","Extra a month ($):",0,1500,50,200);
+    root.innerHTML='<div class="trio" id="ppt"></div><svg class="chart" viewBox="0 0 320 180" id="ppc" role="img" aria-label="Mortgage balance with and without extra payments"></svg><div class="legend"><span class="k2">Regular payments</span><span class="k1">With extra</span></div>'+slider("ppx","Extra a month ($):",0,1500,50,300);
     var svg=root.querySelector("#ppc"),W=270,H=145,x0=44,y0=160;
     function bal(x){var b=L,P=[[x0,y0-H]];for(var k=1;k<=300;k++){b=Math.max(0,b*(1+i)-m-x);P.push([x0+W*k/300,y0-H*b/L]);if(b===0)break}return P}
     bind(root,["ppx"],function(){
