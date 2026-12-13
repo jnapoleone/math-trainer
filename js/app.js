@@ -774,7 +774,7 @@ var WIDGETS={
   },
   compfreq:function(root){
     var F=[[1,"yearly"],[2,"twice a year"],[4,"quarterly"],[12,"monthly"],[52,"weekly"],[365,"daily"],[0,"continuously"]];
-    root.innerHTML='<div class="trio" id="cft"></div><div id="cff"></div>'+slider("cfr","Stated rate:",1,30,1,12,"%")+slider("cfn","Compounding:",0,6,1,3)+'<p class="muted small" id="cfl"></p>';
+    root.innerHTML='<div class="trio" id="cft"></div><div id="cff"></div>'+slider("cfr","Stated rate:",1,30,1,9,"%")+slider("cfn","Compounding:",0,6,1,3)+'<p class="muted small" id="cfl"></p>';
     bind(root,["cfr","cfn"],function(){
       var r=val(root,"cfr")/100,k=val(root,"cfn"),fr=F[k];root.querySelector("#cfnv").textContent=fr[1];
       function ear(n){return n?Math.pow(1+r/n,n)-1:Math.exp(r)-1}
