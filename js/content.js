@@ -1374,17 +1374,17 @@ var SKILLS={
   function(){
     var nav=pick([10,12.5,20,25,40]),u=pick([2,4,5,8]),A=nav*u;
     return{t:"num",q:"A fund holds "+money(A)+" million of investments and has "+u+" million units. What's one unit worth (its net asset value, NAV)?",a:nav,pre:"$",
-      hints:[[r4(u/A),"Flip it: assets ÷ units."],[A,"That's the whole fund. Divide by the number of units."]],why:fmt(A)+"M ÷ "+u+"M = "+money(nav)+" per unit"};
+      hints:[[r4(u/A),"Flip it: assets ÷ units."],[A,"That's the whole fund. Divide by the number of units."]],why:"NAV = total assets ÷ units<br>"+fmt(A)+"M ÷ "+u+"M = "+money(nav)+" per unit"};
   },
   function(){
     var p=pick([10,12.5,20,25,40,50]),X=pick([500,1000,2000,5000]),a=r2(X/p);
     return{t:"num",q:"You invest "+money(X)+" in a fund whose units are worth "+money(p)+". How many units do you get?",a:a,
-      hints:[[X*p,"Divide the money by the price per unit."]],why:fmt(X)+" ÷ "+p+" = "+fmt(a)+" units"};
+      hints:[[X*p,"Divide the money by the price per unit."]],why:"Units = money ÷ price per unit<br>"+fmt(X)+" ÷ "+p+" = "+fmt(a)+" units"};
   },
   function(){
     var v=pick([[50,30,20],[60,25,15],[120,50,30],[80,80,40],[30,15,5]]),T=v[0]+v[1]+v[2],a=r2(v[0]/T*100);
     return{t:"num",q:"An index holds three companies weighted by market value: $"+v[0]+"B, $"+v[1]+"B and $"+v[2]+"B. What percent of an index fund's money goes to the biggest?",a:a,post:"%",tol:0.01,
-      hints:[[r2(100/3),"Index funds usually weight by size, not equally."],[r4(v[0]/T),"That's the decimal. × 100."]],why:v[0]+" ÷ "+T+" = "+fmt(a)+"%"};
+      hints:[[r2(100/3),"Index funds usually weight by size, not equally."],[r4(v[0]/T),"That's the decimal. × 100."]],why:"Total: "+v[0]+" + "+v[1]+" + "+v[2]+" = $"+T+"B<br>Biggest: "+v[0]+" ÷ "+T+" = "+fmt(v[0]/T,4)+"<br>× 100 = "+fmt(a)+"%"};
   }
 ]},
 
@@ -1392,17 +1392,17 @@ var SKILLS={
   function(){
     var B=pick([10000,25000,50000,100000,250000]),m=pick([0.05,0.1,0.2,0.25,0.5,1,1.5,2,2.25]),a=r2(B*m/100);
     return{t:"num",q:"You have "+money(B)+" in a fund with a "+m+"% MER (yearly fee). About how much does it cost you this year?",a:a,pre:"$",
-      hints:[[r2(B*m),"Turn the percent into a decimal: "+m+"% = "+r4(m/100)+"."],[r2(B*m/10),"Divide the percent by 100, not 10."]],why:fmt(B)+" × "+r4(m/100)+" = "+money(a)};
+      hints:[[r2(B*m),"Turn the percent into a decimal: "+m+"% = "+r4(m/100)+"."],[r2(B*m/10),"Divide the percent by 100, not 10."]],why:m+"% = "+r4(m/100)+"<br>"+fmt(B)+" × "+r4(m/100)+" = "+money(a)};
   },
   function(){
     var g=pick([5,6,7,8,9]),m=pick([0.25,0.5,1,1.5,2,2.5]),a=r2(g-m);
     return{t:"num",q:"A fund's investments earn "+g+"% this year before fees. Its MER is "+m+"%. About what return do you get?",a:a,post:"%",tol:0.01,
-      hints:[[r2(g*(1-m/100)),"The MER is "+m+"% of your whole balance, not "+m+"% of the return. Subtract it."],[r2(g+m),"Fees come off."]],why:g+"% − "+m+"% = "+fmt(a)+"%"};
+      hints:[[r2(g*(1-m/100)),"The MER is "+m+"% of your whole balance, not "+m+"% of the return. Subtract it."],[r2(g+m),"Fees come off."]],why:"Your return ≈ return before fees − MER<br>"+g+" − "+m+" = "+fmt(a)+"%"};
   },
   function(){
     var g=pick([4,5,6,8]),m=pick([0.25,0.5,1,2]),a=r2(m/g*100);
     return{t:"num",q:"You expect a "+g+"% yearly return before fees. What share of that return does a "+m+"% MER take?",a:a,post:"%",tol:0.01,
-      hints:[[m,"That's the fee as a share of your balance. Compare it to the "+g+"% return."],[r4(m/g),"That's the decimal. × 100."]],why:m+" ÷ "+g+" = "+fmt(a)+"% of your return, every year"};
+      hints:[[m,"That's the fee as a share of your balance. Compare it to the "+g+"% return."],[r4(m/g),"That's the decimal. × 100."]],why:"Fee ÷ return: "+m+" ÷ "+g+" = "+fmt(m/g,4)+"<br>× 100 = "+fmt(a)+"% of your return, every year"};
   }
 ]},
 
@@ -1410,37 +1410,37 @@ var SKILLS={
   function(){
     var P=pick([10000,20000,50000]),g=pick([6,7]),m=pick([0.25,1,2]),n=pick([20,25,30]),F=Math.round(Math.pow(1+(g-m)/100,n)*1000)/1000,a=r2(P*F);
     return{t:"num",q:money(P)+" earns "+g+"% a year before a "+m+"% MER, for "+n+" years. (1 + "+r4((g-m)/100)+")<sup>"+n+"</sup> ≈ "+F+". What does it grow to?",a:a,pre:"$",tol:P/1000,
-      hints:[[r2(P*(1+(g-m)/100*n)),"That's simple growth. Returns compound: use the factor."],[r2(P*F-P),"That's the gain. Include the "+money(P)+" you started with."]],why:fmt(P)+" × "+F+" = "+money(a)};
+      hints:[[r2(P*(1+(g-m)/100*n)),"That's simple growth. Returns compound: use the factor."],[r2(P*F-P),"That's the gain. Include the "+money(P)+" you started with."]],why:"Return after the fee: "+g+" − "+m+" = "+fmt(g-m)+"%<br>"+fmt(P)+" × "+F+" = "+money(a)};
   },
   function(){
     var P=pick([10000,50000,100000]),c=pick([[6,2,30,5.743,3.243],[6,1,25,4.292,3.386],[7,2,30,7.612,4.322],[6,0.25,25,4.292,4.046]]),a=r2(P*(c[3]-c[4]));
     return{t:"num",q:money(P)+" for "+c[2]+" years. At "+c[0]+"% with no fees it grows "+c[3]+"×. With a "+c[1]+"% MER it grows "+c[4]+"×. How much do the fees cost you in the end?",a:a,pre:"$",tol:P/1000,
       hints:[[r2(P*c[4]),"That's what you end with. Subtract it from the no-fee amount."],[r2(P*c[1]/100*c[2]),"That's one year's fee on the starting amount, times "+c[2]+". The fees also lose all the growth they would have earned."]],
-      why:fmt(P)+" × ("+c[3]+" − "+c[4]+") = "+money(a)};
+      why:"No fee: "+fmt(P)+" × "+c[3]+" = "+money(r2(P*c[3]))+"<br>With the fee: "+fmt(P)+" × "+c[4]+" = "+money(r2(P*c[4]))+"<br>Fees cost: "+fmt(r2(P*c[3]))+" − "+fmt(r2(P*c[4]))+" = "+money(a)};
   },
   function(){
     var c=pick([[6,2,30],[7,2,30],[6,1,30],[6,1,25],[5,1.5,30]]),lost=Math.round((1-Math.pow((1+(c[0]-c[1])/100)/(1+c[0]/100),c[2]))*100);
     return choice("Over "+c[2]+" years, roughly what share of your final balance does a "+c[1]+"% MER cost you, if the return before fees is "+c[0]+"%?",lost+"%",
       [[c[1]+"%","That's one year's fee. The cost builds every year."],[Math.round(c[1]/c[0]*100)===lost?(lost+15)+"%":Math.round(c[1]/c[0]*100)+"%","That's the share of one year's return. Over decades, the lost growth compounds."]],
-      "Ratio of the growth factors: 1 − ("+r4(1+(c[0]-c[1])/100)+" ÷ "+r4(1+c[0]/100)+")^"+c[2]+" ≈ "+lost+"%");
+      "No fee: "+r4(1+c[0]/100)+"<sup>"+c[2]+"</sup> ≈ "+fmt(Math.pow(1+c[0]/100,c[2]),2)+"×<br>With the fee: "+r4(1+(c[0]-c[1])/100)+"<sup>"+c[2]+"</sup> ≈ "+fmt(Math.pow(1+(c[0]-c[1])/100,c[2]),2)+"×<br>Kept: "+fmt(Math.pow(1+(c[0]-c[1])/100,c[2]),2)+" ÷ "+fmt(Math.pow(1+c[0]/100,c[2]),2)+" ≈ "+fmt(1-lost/100,2)+", so about "+lost+"% is lost");
   }
 ]},
 
 "fund-bench":{name:"Benchmarks",gens:[
   function(){
     var f=pick([4.5,6,7.2,8,9.5,11]),i=pick([5,6.5,7,8.5,10]);if(f===i)f+=1;var a=r2(f-i);
-    return{t:"num",q:"Your fund returned "+f+"% this year. Its benchmark index returned "+i+"%. By how much did it beat the index? (Use − if it trailed.)",a:a,post:"%",tol:0.01,
-      hints:[[r2(i-f),"Fund minus index: a negative number means it trailed."],[r2((f-i)/i*100),"Compare in percentage points, not as a percent of the index."]],why:f+" − "+i+" = "+signed(a)+" points"};
+    return{t:"num",q:"Your fund returned "+f+"% this year. Its benchmark index returned "+i+"%. By how much did it beat the index? (Type − if it trailed.)",a:a,post:"%",tol:0.01,
+      hints:[[r2(i-f),"Fund minus index: a negative number means it trailed."],[r2((f-i)/i*100),"Compare in percentage points, not as a percent of the index."]],why:"Fund − benchmark, in points<br>"+f+" − "+i+" = "+signed(a)+" points"};
   },
   function(){
     var g=pick([6,7,8]),ma=pick([1.5,2,2.25]),mi=pick([0.05,0.1,0.25]),a=r2(ma-mi);
     return{t:"num",q:"The whole market returns "+g+"%. Active funds as a group own the market, so together they also earn "+g+"% before fees. Their average MER is "+ma+"%; an index fund charges "+mi+"%. By how much does the average active dollar trail the index fund?",a:a,post:"%",tol:0.01,
-      hints:[[ma,"The index fund has a fee too: "+mi+"%."],[r2(g-ma),"That's the active return. Compare it to the index fund's "+r2(g-mi)+"%."]],why:"("+g+" − "+mi+") − ("+g+" − "+ma+") = "+fmt(a)+" points a year: the gap is just the fee difference."};
+      hints:[[ma,"The index fund has a fee too: "+mi+"%."],[r2(g-ma),"That's the active return. Compare it to the index fund's "+r2(g-mi)+"%."]],why:"Index fund: "+g+" − "+mi+" = "+fmt(r2(g-mi))+"%<br>Average active: "+g+" − "+ma+" = "+fmt(r2(g-ma))+"%<br>Gap: "+fmt(a)+" points a year, just the fee difference"};
   },
   function(){
     var c=pick([["a fund of large Canadian companies","An index of large Canadian stocks"],["a fund of US stocks","An index of US stocks"],["a Canadian bond fund","An index of Canadian bonds"]]);
     return choice("What's the fair benchmark for "+c[0]+"?",c[1],[["A savings account rate","It takes far less risk. Compare like with like."],["Its own past returns","A benchmark shows what you could have earned elsewhere for the same kind of risk."],[c[1]==="An index of US stocks"?"An index of Canadian stocks":"An index of US stocks","Different market, different risk."]],
-      "Compare a fund with an index of the same kind of investments.");
+      "A benchmark shows what you could have earned with the same kind of investments<br>So: "+c[1].toLowerCase());
   }
 ]},
 
@@ -1448,18 +1448,18 @@ var SKILLS={
   function(){
     var A=600,P=shuffle([10,12,15,20,24,25,30,40,50,60]).slice(0,3),u=0;P.forEach(function(p){u+=A/p});
     return{t:"num",q:"You invest $600 a month. The fund's price is "+P.map(money).join(", then ")+". How many units do you own after 3 months?",a:u,
-      hints:[[r2(1800/((P[0]+P[1]+P[2])/3)),"Work out each month's units separately: the cheap month buys more."],[r2(A/P[0]),"That's one month. Add all three."]],why:P.map(function(p){return "600 ÷ "+p+" = "+fmt(A/p)}).join(", ")+". Total "+fmt(u)+" units."};
+      hints:[[r2(1800/((P[0]+P[1]+P[2])/3)),"Work out each month's units separately: the cheap month buys more."],[r2(A/P[0]),"That's one month. Add all three."]],why:P.map(function(p){return "600 ÷ "+p+" = "+fmt(A/p)}).join("<br>")+"<br>Total: "+fmt(u)+" units"};
   },
   function(){
     var c=pick([[10,15,12],[20,30,24],[12,24,16],[10,40,16],[15,30,20],[20,60,30]]);
     return{t:"num",q:"You invest the same dollar amount two months in a row, at "+money(c[0])+" and then "+money(c[1])+" a unit. What's your average cost per unit?",a:c[2],pre:"$",
       hints:[[(c[0]+c[1])/2,"That's the average price. You bought more units at "+money(c[0])+", so your cost is lower. Try $"+c[0]*c[1]+" a month."]],
-      why:"Say $"+c[0]*c[1]+" a month: "+c[1]+" + "+c[0]+" = "+(c[0]+c[1])+" units for $"+2*c[0]*c[1]+": "+money(c[2])+" each. Below the "+money((c[0]+c[1])/2)+" average price."};
+      why:"Say $"+c[0]*c[1]+" a month<br>Units: "+c[0]*c[1]+" ÷ "+c[0]+" = "+c[1]+", "+c[0]*c[1]+" ÷ "+c[1]+" = "+c[0]+"<br>Total: "+(c[0]+c[1])+" units for $"+2*c[0]*c[1]+"<br>Average cost: "+2*c[0]*c[1]+" ÷ "+(c[0]+c[1])+" = "+money(c[2])+", below the "+money((c[0]+c[1])/2)+" average price"};
   },
   function(){
     var t=pick([60,70,80]),S=t*100+pick([5,8,10,12])*100,B=10000-S,a=S-t*100;
     return{fig:{k:"pie",parts:[["Stocks",S],["Bonds",B]],u:"$",dp:0,center:"Now",note:"Target: "+t+"% stocks"},t:"num",q:"Your target is "+t+"% stocks, "+(100-t)+"% bonds. You have "+money(S)+" in stocks and "+money(B)+" in bonds. How much should you move from stocks to bonds to rebalance?",a:a,pre:"$",
-      hints:[[S-B,"Aim for "+t+"% of the $10,000 total in stocks."],[r2(S*t/100),"Take "+t+"% of the total, not of the stocks."]],why:t+"% of 10,000 = "+fmt(t*100)+". "+fmt(S)+" − "+fmt(t*100)+" = "+money(a)};
+      hints:[[S-B,"Aim for "+t+"% of the $10,000 total in stocks."],[r2(S*t/100),"Take "+t+"% of the total, not of the stocks."]],why:"Total: "+fmt(S)+" + "+fmt(B)+" = $10,000<br>Target in stocks: "+t+"% of 10,000 = "+money(t*100)+"<br>Move "+fmt(S)+" − "+fmt(t*100)+" = "+money(a)};
   }
 ]},
 "mort-basics":{name:"Mortgage basics",gens:[
@@ -4850,49 +4850,68 @@ var UNITS=[
 {id:"fund",title:"Index funds and fees",blurb:"What funds are, what fees really cost over decades, benchmarks, and steady investing.",lessons:[
 
 {id:"fund-1",title:"What a fund is",skill:"fund-basics",steps:[
-  {fig:{k:"pie",parts:[["Big Co",50],["Mid Co",30],["Small Co",20]],u:"%",center:"Index"},t:"read",html:"<p>A <b>fund</b> pools many people's money and buys lots of investments. You own <b>units</b> of the fund.</p><p><span class='f'>value of one unit (NAV) = total assets ÷ units</span></p><p>An <b>index fund</b> doesn't pick: it buys everything in an index (say, a couple of hundred of the biggest Canadian companies), usually <b>weighted by size</b>.</p>",
-    code:"const nav = totalAssets / unitsOutstanding;\nconst weight = c => c.marketValue / sum(index.map(x => x.marketValue));"},
-  {t:"num",q:"You invest $2,000 in a fund at $25 a unit. How many units do you get?",a:80,hints:[[50000,"Divide the money by the unit price."]],why:"2,000 ÷ 25 = 80 units"},
-  {fig:{k:"pie",parts:[["Company A",300],["Company B",100]],u:"B",center:"$400B"},t:"choice",q:"An index has two companies worth $300B and $100B. In a size-weighted index fund, how is $1,000 split?",opts:["$750 and $250","$500 and $500","$300 and $100"],a:0,fb:{1:"That's equal weighting. Index funds usually weight by size.",2:"That's only $400. Split $1,000 in a 3:1 ratio."},why:"300 ÷ 400 = 75%, so $750 and $250."},
+  {t:"read",html:"<p>Most people invest through <b>funds</b>: mutual funds, ETFs, the funds inside a workplace pension or a robo-advisor. Choosing well is mostly about a few numbers.</p><p>This unit uses percentages (Unit 1) and compounding (Unit 2) to answer:</p><p><b>What do I actually own? What does a 2% fee really cost over 30 years? Should I pay for a fund manager?</b></p>"},
+  {fig:{k:"pie",parts:[["Big Co",50],["Mid Co",30],["Small Co",20]],u:"%",center:"Index"},t:"read",html:"<p>A <b>fund</b> pools many people's money and buys lots of investments. You own <b>units</b> of the fund, like slices of the whole pot.</p><p>The value of one unit is the <b>NAV</b> (net asset value):</p><p><span class='f'>NAV = total assets ÷ units</span></p>"
+    +we("A fund holds $30 million and has 2 million units. You invest $600.",["NAV: 30M ÷ 2M = $15 a unit","Your units: 600 ÷ 15 = <b>40 units</b>"]),
+    code:"const nav = totalAssets / unitsOutstanding;\nconst units = invest / nav;"},
+  {t:"num",q:"You invest $2,000 in a fund at $25 a unit. How many units do you get?",a:80,hints:[[50000,"Divide the money by the unit price."]],why:"Units = money ÷ price per unit<br>2,000 ÷ 25 = 80 units"},
+  {t:"read",html:"<p>An <b>index fund</b> doesn't pick: it buys everything in an index (say, a couple of hundred of the biggest Canadian companies), usually <b>weighted by size</b>. Each company gets its share of the index's total value.</p>"
+    +we("An index of three companies worth $60B, $20B and $20B. How is $500 split?",["Total: 60 + 20 + 20 = $100B","Weights: 60 ÷ 100 = 60%, then 20% and 20%","$500 → <b>$300, $100 and $100</b>"]),
+    code:"const weight = c => c.marketValue / total;"},
+  {fig:{k:"pie",parts:[["Company A",300],["Company B",100]],u:"B",center:"$400B"},t:"choice",q:"An index has two companies worth $300B and $100B. In a size-weighted index fund, how is $1,000 split?",opts:["$750 and $250","$500 and $500","$300 and $100"],a:0,fb:{1:"That's equal weighting. Index funds usually weight by size.",2:"That's only $400. Split $1,000 in a 3:1 ratio."},why:"Total: 300 + 100 = $400B<br>Weights: 300 ÷ 400 = 75%, 100 ÷ 400 = 25%<br>$1,000 → $750 and $250"},
   {t:"gen",n:3}
 ]},
 
 {id:"fund-2",title:"The MER",skill:"fund-mer",steps:[
-  {fig:{k:"split",parts:[["Your balance",98,"fc1"],["MER each year",2,"fc2"]],u:"%",dp:0,nopct:true},t:"read",html:"<p>Funds charge a yearly fee called the <b>MER</b> (management expense ratio), a % of <b>your whole balance</b>. It's taken out quietly: you never see a bill, just a lower return.</p><p>Many Canadian mutual funds charge around <b>2%</b>. Broad index ETFs are often under <b>0.25%</b>. Check each fund's facts sheet.</p>",
-    code:"const yearlyFee = balance * mer;   // 50000 * 0.02 = 1000\nconst netReturn = grossReturn - mer;"},
-  {t:"num",q:"You have $50,000 in a fund with a 2% MER. About what does it cost you this year?",a:1000,pre:"$",hints:[[100000,"2% = 0.02."],[100,"Check the decimal: 50,000 × 0.02."]],why:"50,000 × 0.02 = $1,000. The same money in a 0.2% fund: $100."},
-  {t:"num",q:"You expect a 6% return before fees. What share of it does a 2% MER take?",a:33.33,post:"%",tol:0.05,hints:[[2,"Compare the fee to the return, not to your balance."]],why:"2 ÷ 6 = one third of your return, every year."},
+  {fig:{k:"split",parts:[["Your balance",98,"fc1"],["MER each year",2,"fc2"]],u:"%",dp:0,nopct:true},t:"read",html:"<p>Funds charge a yearly fee called the <b>MER</b> (management expense ratio), a % of <b>your whole balance</b>. It's taken out quietly: you never see a bill, just a lower return.</p><p>Many Canadian mutual funds charge around <b>2%</b>. Broad index ETFs are often under <b>0.25%</b>. Check each fund's facts sheet.</p>"
+    +we("$20,000 in a fund with a 1.5% MER. Yearly cost?",["1.5% = 0.015","20,000 × 0.015 = <b>$300</b> a year","The same money in a 0.1% fund: 20,000 × 0.001 = $20"]),
+    code:"const yearlyFee = balance * mer;"},
+  {t:"num",q:"You have $50,000 in a fund with a 2% MER. About what does it cost you this year?",a:1000,pre:"$",hints:[[100000,"Turn the percent into a decimal: 2% = 0.02."],[100,"Check the decimal: 50,000 × 0.02."]],why:"2% = 0.02<br>50,000 × 0.02 = $1,000<br>The same money in a 0.2% fund: $100"},
+  {t:"read",html:"<p>Because the MER is a % of your balance, it comes straight off your <b>return</b>:</p><p><span class='f'>your return ≈ return before fees − MER</span></p><p>That can be a big bite out of what you earn.</p>"
+    +we("The investments earn 5% before fees. MER is 1%.",["Your return: 5 − 1 = 4%","Share of the return the fee takes: 1 ÷ 5 = 0.2 = <b>20%</b>"]),
+    code:"const netReturn = grossReturn - mer;\nconst shareTaken = mer / grossReturn;"},
+  {t:"num",q:"You expect a 6% return before fees. What share of it does a 2% MER take?",a:33.33,post:"%",tol:0.05,hints:[[2,"Compare the fee to the return, not to your balance."],[0.33,"That's the decimal. × 100."]],why:"Fee ÷ return: 2 ÷ 6 = 0.3333<br>× 100 = 33.33%: a third of your return, every year"},
   {t:"gen",n:3}
 ]},
 
 {id:"fund-3",title:"Fees compound too",skill:"fund-drag",steps:[
-  {t:"read",html:"<p>A fee doesn't just cost you the fee. The money it takes would also have grown, every year after.</p><p>Guess first: $10,000 at 6% for 30 years. How much of the final balance would a 2% MER cost?</p>"},
-  {t:"choice",q:"Your guess: roughly what share of the final balance does the 2% MER cost?",opts:["About 44%","About 2%","About 6%"],a:0,fb:{1:"That's one year's fee.",2:"Much more: the lost growth compounds for 30 years."},why:"No fee: 1.06³⁰ ≈ 5.74×. With the fee: 1.04³⁰ ≈ 3.24×. 3.24 ÷ 5.74 ≈ 0.56, so about 44% is gone."},
-  {t:"read",html:"<p>Drag the fee and the years. The gap between the lines is money you'd have had.</p>",widget:"fees",code:"const lost = 1 - ((1 + r - fee) / (1 + r)) ** years;"},
-  {fig:{k:"bars",items:[["0.25% MER",40460],["2% MER",26660,"fc2"]],u:"$",dp:0},t:"num",q:"$10,000 for 25 years at 6% before fees. With a 0.25% MER it grows 4.046×; with 2% it grows 2.666×. How much more do you end with in the low-fee fund?",a:13800,pre:"$",tol:5,hints:[[1380,"Check the zeros: 10,000 × 1.38."]],why:"10,000 × (4.046 − 2.666) = $13,800"},
+  {t:"read",html:"<p>A fee doesn't just cost you the fee. The money it takes would also have grown, every year after.</p>"
+    +we("$10,000 earning 6%, with and without a 2% fee (so 4%)",["Year 1: $10,600 vs $10,400. Gap: $200","Year 2: 10,600 × 1.06 = $11,236 vs 10,400 × 1.04 = $10,816. Gap: $420","The gap more than doubled: last year's $200 would also have grown"])},
+  {t:"choice",q:"Guess: $10,000 at 6% for 30 years. Roughly what share of the final balance does a 2% MER cost?",opts:["About 44%","About 2%","About 6%"],a:0,fb:{1:"That's one year's fee.",2:"Much more: the lost growth compounds for 30 years."},why:"No fee: 1.06<sup>30</sup> ≈ 5.74×<br>With the fee: 1.04<sup>30</sup> ≈ 3.24×<br>3.24 ÷ 5.74 ≈ 0.56 of the no-fee balance<br>1 − 0.56 = 0.44: about 44% is gone"},
+  {t:"read",html:"<p>To compare, use the growth factor of each: start × (1 + return)<sup>years</sup>, where the return is <b>after</b> the fee.</p>"
+    +we("$10,000 for 20 years at 5% before fees: no fee vs a 1% MER (1.05<sup>20</sup> ≈ 2.653, 1.04<sup>20</sup> ≈ 2.191)",["No fee: 10,000 × 2.653 = $26,530","1% MER, so 4%: 10,000 × 2.191 = $21,910","Fees cost: 26,530 − 21,910 = <b>$4,620</b>, about 17% of the no-fee balance"]),
+    code:"const lost = 1 - ((1 + r - fee) / (1 + r)) ** years;"},
+  {fig:{k:"bars",items:[["0.25% MER",40460],["2% MER",26660,"fc2"]],u:"$",dp:0},t:"num",q:"$10,000 for 25 years at 6% before fees. With a 0.25% MER it grows 4.046×; with 2% it grows 2.666×. How much more do you end with in the low-fee fund?",a:13800,pre:"$",tol:5,hints:[[1380,"Check the zeros: 10,000 × 1.38."],[40460,"That's the low-fee balance. Subtract the high-fee one."]],why:"Low fee: 10,000 × 4.046 = $40,460<br>High fee: 10,000 × 2.666 = $26,660<br>Difference: 40,460 − 26,660 = $13,800"},
+  {t:"read",html:"<p>Drag the fee and the years. The gap between the lines is money you'd have had.</p>",widget:"fees"},
   {t:"gen",n:3}
 ]},
 
 {id:"fund-4",title:"Beating the benchmark",skill:"fund-bench",steps:[
-  {t:"read",html:"<p>An <b>active</b> fund picks investments, trying to beat a <b>benchmark</b>: an index of the same kind of investments. A <b>passive</b> (index) fund just holds the index.</p><p>Simple arithmetic: active funds together own the market, so <b>before fees</b> their average dollar earns the market return. <b>After fees</b>, the average active dollar must trail a cheap index fund by the fee difference.</p>",
+  {t:"read",html:"<p>An <b>active</b> fund picks investments, trying to beat a <b>benchmark</b>: an index of the <b>same kind</b> of investments (a Canadian stock fund vs a Canadian stock index, not vs a savings account). A <b>passive</b> (index) fund just holds the index.</p><p>Compare returns in <b>percentage points</b>: fund − benchmark.</p>"
+    +we("A fund returned 8.5%. Its benchmark returned 9.2%.",["8.5 − 9.2 = <b>−0.7 points</b>","It trailed the index by 0.7 points"]),
     code:"const excess = fundReturn - benchmarkReturn; // in percentage points"},
-  {fig:{k:"bars",items:[["Market",7,"fmuted"],["Index fund",6.9],["Avg. active",5,"fc2"]],u:"%",dp:1},t:"num",q:"The market returns 7%. The average active fund charges 2%; an index fund charges 0.1%. By how much does the average active dollar trail?",a:1.9,post:"%",tol:0.01,hints:[[2,"The index fund has a small fee too."]],why:"(7 − 0.1) − (7 − 2) = 1.9 points a year"},
+  {t:"read",html:"<p>Simple arithmetic: active funds together own the market, so <b>before fees</b> their average dollar earns the market return. <b>After fees</b>, the average active dollar must trail a cheap index fund by the fee difference.</p>"
+    +we("Market 8%. Active funds charge 1.5%, an index fund 0.2%.",["Average active dollar: 8 − 1.5 = 6.5%","Index fund: 8 − 0.2 = 7.8%","Gap: 7.8 − 6.5 = <b>1.3 points</b>: just the fee difference, 1.5 − 0.2"])},
+  {fig:{k:"bars",items:[["Market",7,"fmuted"],["Index fund",6.9],["Avg. active",5,"fc2"]],u:"%",dp:1},t:"num",q:"The market returns 7%. The average active fund charges 2%; an index fund charges 0.1%. By how much does the average active dollar trail?",a:1.9,post:"%",tol:0.01,hints:[[2,"The index fund has a small fee too."],[5,"That's the active return. Compare it to the index fund's 6.9%."]],why:"Index fund: 7 − 0.1 = 6.9%<br>Average active: 7 − 2 = 5%<br>Gap: 6.9 − 5 = 1.9 points a year"},
   {t:"read",html:"<p>Some active funds do beat their index, but it's hard to tell skill from luck ahead of time. Long-running studies, like S&amp;P's SPIVA reports, find that most active funds trail their index over 10 to 15 years.</p>"},
-  {t:"choice",q:"A fund beat its index three years in a row. What does that tell you?",opts:["Not much: short streaks often come from luck","It will keep beating it","It's a safe investment"],a:0,fb:{1:"With thousands of funds, many have lucky streaks by chance (Unit 7).",2:"Beating an index says nothing about risk."},why:"With enough funds, some beat the index for years just by chance. Past returns don't guarantee future ones."},
+  {t:"choice",q:"A fund beat its index three years in a row. What does that tell you?",opts:["Not much: short streaks often come from luck","It will keep beating it","It's a safe investment"],a:0,fb:{1:"With thousands of funds, many have lucky streaks by chance (Unit 7).",2:"Beating an index says nothing about risk."},why:"Even a coin-flip fund beats its index 3 years running 1 time in 8<br>With thousands of funds, hundreds do it by chance<br>Past returns don't guarantee future ones"},
   {t:"gen",n:3}
 ]},
 
 {id:"fund-5",title:"Averaging and rebalancing",skill:"fund-dca",steps:[
-  {t:"read",html:"<p>Investing the same amount every month is called <b>dollar-cost averaging</b>. When prices are low, your money buys more units.</p><p class='ex'>$300 a month at $20, $15, $10, $15<br>15 + 20 + 30 + 20 = 85 units for $1,200<br>Average cost $14.12, below the $15 average price</p><p>Drag the dip.</p>",widget:"dca",
+  {t:"read",html:"<p>Investing the same amount every month is called <b>dollar-cost averaging</b>. When prices are low, your money buys more units.</p>"
+    +we("$300 a month at $20, $15, $10, then $15",["Units: 300 ÷ 20 = 15, 300 ÷ 15 = 20, 300 ÷ 10 = 30, 300 ÷ 15 = 20","Total: 85 units for $1,200","Average cost: 1,200 ÷ 85 = <b>$14.12</b>, below the $15 average price"])+"<p>Drag the dip.</p>",widget:"dca",
     code:"const units = prices.reduce((u, p) => u + monthly / p, 0);\nconst avgCost = monthly * prices.length / units;"},
-  {t:"num",q:"You invest $600 at $20 a unit, then $600 at $30. What's your average cost per unit?",a:24,pre:"$",hints:[[25,"That's the average price. You bought more units at $20."]],why:"30 + 20 = 50 units for $1,200: $24 each."},
-  {t:"read",html:"<p>Over time, whatever grows fastest becomes a bigger slice, and your risk drifts. <b>Rebalancing</b> moves money back to your target mix, which means selling some of what rose and buying what lagged.</p>",
+  {t:"num",q:"You invest $600 at $20 a unit, then $600 at $30. What's your average cost per unit?",a:24,pre:"$",hints:[[25,"That's the average price. You bought more units at $20."]],why:"Units: 600 ÷ 20 = 30, 600 ÷ 30 = 20<br>Total: 50 units for $1,200<br>Average cost: 1,200 ÷ 50 = $24"},
+  {t:"read",html:"<p>Over time, whatever grows fastest becomes a bigger slice, and your risk drifts. <b>Rebalancing</b> moves money back to your target mix, which means selling some of what rose and buying what lagged.</p>"
+    +we("Target 50% stocks. You have $6,500 in stocks and $3,500 in bonds.",["Total: 6,500 + 3,500 = $10,000","Target in stocks: 50% of 10,000 = $5,000","Move 6,500 − 5,000 = <b>$1,500</b> from stocks to bonds"]),
     code:"const move = stocks - target * (stocks + bonds);"},
-  {fig:{k:"pie",parts:[["Stocks",7000],["Bonds",3000]],u:"$",dp:0,center:"Now",note:"Target: 60% stocks, 40% bonds"},t:"num",q:"Your target is 60% stocks. You have $7,000 in stocks and $3,000 in bonds. How much should you move to bonds?",a:1000,pre:"$",hints:[[4000,"Aim for 60% of the $10,000 total in stocks."],[2800,"Take 60% of the total, not of the stocks."]],why:"60% of 10,000 = 6,000. 7,000 − 6,000 = $1,000"},
+  {fig:{k:"pie",parts:[["Stocks",7000],["Bonds",3000]],u:"$",dp:0,center:"Now",note:"Target: 60% stocks, 40% bonds"},t:"num",q:"Your target is 60% stocks. You have $7,000 in stocks and $3,000 in bonds. How much should you move to bonds?",a:1000,pre:"$",hints:[[4000,"Aim for 60% of the $10,000 total in stocks."],[2800,"Take 60% of the total, not of the stocks."]],why:"Total: 7,000 + 3,000 = $10,000<br>Target in stocks: 60% of 10,000 = $6,000<br>Move 7,000 − 6,000 = $1,000"},
   {t:"gen",n:3}
 ]}
 
 ]},
+
 {id:"mort",title:"Mortgages",blurb:"Down payments, monthly payments, where each payment goes, renewals, and paying it off faster.",lessons:[
 
 {id:"mort-1",title:"How a mortgage works",skill:"mort-basics",steps:[

@@ -841,7 +841,7 @@ var WIDGETS={
   },
   fees:function(root){
     root.innerHTML='<div class="trio" id="ft"></div><svg class="chart" viewBox="0 0 320 190" id="fc" role="img" aria-label="Growth with and without a fund fee"></svg><div class="legend"><span class="k1">No fee</span><span class="k2">With the fee</span></div>'
-      +slider("fm","MER:",0,2.5,0.05,2,"%")+slider("fr","Return before fees:",3,10,0.5,6,"%")+slider("fy","Years:",5,40,1,30);
+      +slider("fm","MER:",0,2.5,0.05,1.5,"%")+slider("fr","Return before fees:",3,10,0.5,6,"%")+slider("fy","Years:",5,40,1,30);
     var svg=root.querySelector("#fc"),W=270,H=160,x0=44,y0=176;
     bind(root,["fm","fr","fy"],function(){
       var m=val(root,"fm")/100,r=val(root,"fr")/100,n=val(root,"fy"),A=[],B=[];
