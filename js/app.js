@@ -751,7 +751,7 @@ var WIDGETS={
     bind(root,["mrw","mrr","mrv"],draw);root.querySelector("#mra").addEventListener("click",draw);
   },
   bayes:function(root){
-    root.innerHTML='<div class="trio" id="byt"></div><div id="byg"></div>'+slider("byb","Base rate (really fraud):",1,50,1,10,"%")+slider("bys","Flags real fraud:",50,100,1,90,"%")+slider("byf","Flags honest by mistake:",0,30,1,10,"%");
+    root.innerHTML='<div class="trio" id="byt"></div><div id="byg"></div>'+slider("byb","Base rate (really fraud):",1,50,1,4,"%")+slider("bys","Flags real fraud:",50,100,1,85,"%")+slider("byf","Flags honest by mistake:",0,30,1,7,"%");
     bind(root,["byb","bys","byf"],function(){
       var b=val(root,"byb")/100,s=val(root,"bys")/100,f=val(root,"byf")/100,tp=1000*b*s,fp=1000*(1-b)*f,post=tp+fp?tp/(tp+fp):0;
       root.querySelector("#byg").innerHTML=MT.fig({k:"grid",total:1000,cols:40,n:Math.round(tp),n2:Math.round(fp),cap:"1,000 transactions: blue real, orange false"});
