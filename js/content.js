@@ -1274,18 +1274,18 @@ var SKILLS={
     var c=pick([["buy","A call"],["sell","A put"]]);
     return choice("Which option gives you the right, but not the obligation, to "+c[0]+" a stock at a set price?",c[1],
       [[c[1]==="A call"?"A put":"A call",c[1]==="A call"?"A put is the right to sell.":"A call is the right to buy."],["A bond","A bond is a loan, not an option."],["A share","A share is the stock itself, not a right to trade it."]],
-      "Call = right to buy. Put = right to sell. Think \"call it in\" and \"put it to someone\".");
+      "Call = right to buy<br>Put = right to sell<br>Think \"call it in\" and \"put it to someone\"");
   },
   function(){
     var p=pick([0.5,0.75,1.2,1.5,2,2.4,3.5,4,6.25]),n=pick([1,2,3,5,10]),a=r2(p*100*n);
     return{t:"num",q:"An option is quoted at "+money(p)+" per share. Each contract covers 100 shares. What do "+n+" contract"+(n>1?"s":"")+" cost?",a:a,pre:"$",
-      hints:[[r2(p*n),"The quote is per share. Each contract is 100 shares."],[r2(p*100),n>1?"That's one contract. You're buying "+n+".":"Check your arithmetic."]],why:money(p)+" × 100 × "+n+" = "+money(a)};
+      hints:[[r2(p*n),"The quote is per share. Each contract is 100 shares."],[r2(p*100),n>1?"That's one contract. You're buying "+n+".":"Check your arithmetic."]],why:"One contract: "+money(p)+" × 100 = "+money(r2(p*100))+"<br>"+n+" contract"+(n>1?"s":"")+": "+fmt(r2(p*100))+" × "+n+" = "+money(a)};
   },
   function(){
     var s=pick([["buyer","You may choose to, but you don't have to"],["seller","Yes: if the buyer uses the option, the seller must go through with it"]]);
     return choice("A call option is used (exercised). Does the "+s[0]+" have to trade the stock?",s[1],
       [[s[0]==="buyer"?"Yes: once you buy an option you must buy the stock":"No: the seller can refuse",s[0]==="buyer"?"The buyer pays for a right, not a duty.":"The seller took the premium in exchange for that obligation."],["Only if the stock went down","Exercise depends on the buyer's choice, not on which way the stock moved."]],
-      "The buyer pays the premium for a right. The seller collects it and takes on the obligation.");
+      "The buyer pays the premium for a right: they choose<br>The seller collects it and takes on the obligation: they must");
   }
 ]},
 
@@ -1294,19 +1294,19 @@ var SKILLS={
     var K=pick([40,50,60,80,100]),p=pick([1,2,3,4,5]),S=K+pick([-10,-5,-2,0,2,4,5,8,10,15]),pay=Math.max(S-K,0),a=pay-p;
     return{fig:{k:"payoff",type:"call",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a call with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Type − for a loss.)",a:a,pre:"$",
       hints:[[pay,"Subtract the "+money(p)+" you paid for the option."],[S-K-p!==a?S-K-p:null,"Below the strike, a call is worth $0: you just don't use it. You can't lose more than the premium."],[K-S-p,"A call pays when the stock is above the strike: stock − strike."]].filter(function(h){return h[0]!=null}),
-      why:"Payoff max("+S+" − "+K+", 0) = "+pay+", minus the "+p+" premium = "+money(a)};
+      why:"Payoff: max("+S+" − "+K+", 0) = "+money(pay)+"<br>Profit: "+pay+" − "+p+" = "+money(a)};
   },
   function(){
     var K=pick([40,50,60,80,100]),p=pick([1,2,3,4,5]),S=K+pick([-15,-10,-8,-5,-2,0,3,5,10]),pay=Math.max(K-S,0),a=pay-p;
     return{fig:{k:"payoff",type:"put",K:K,p:p,S:S,lo:K-20,hi:K+20},t:"num",q:"You bought a put with a "+money(K)+" strike for "+money(p)+" per share. At expiry the stock is "+money(S)+". What's your profit per share? (Type − for a loss.)",a:a,pre:"$",
       hints:[[pay,"Subtract the "+money(p)+" you paid for the option."],[K-S-p!==a?K-S-p:null,"Above the strike, a put is worth $0. You can't lose more than the premium."],[S-K-p,"A put pays when the stock is below the strike: strike − stock."]].filter(function(h){return h[0]!=null}),
-      why:"Payoff max("+K+" − "+S+", 0) = "+pay+", minus the "+p+" premium = "+money(a)};
+      why:"Payoff: max("+K+" − "+S+", 0) = "+money(pay)+"<br>Profit: "+pay+" − "+p+" = "+money(a)};
   },
   function(){
     var call=Math.random()<0.5,K=pick([25,40,50,75,100,120]),p=pick([1.5,2,2.5,3,4,6]),a=call?K+p:K-p;
     return{t:"num",q:"A "+(call?"call":"put")+" has a "+money(K)+" strike and costs "+money(p)+". At what stock price at expiry do you break even?",a:a,pre:"$",
       hints:[[call?K-p:K+p,call?"A call needs the stock to rise above the strike by enough to cover the premium.":"A put needs the stock to fall below the strike by enough to cover the premium."],[K,"At the strike the option is worth $0, so you've lost the premium."]],
-      why:call?"Strike + premium: "+K+" + "+p+" = "+money(a):"Strike − premium: "+K+" − "+p+" = "+money(a)};
+      why:call?"Call break-even = strike + premium<br>"+K+" + "+p+" = "+money(a):"Put break-even = strike − premium<br>"+K+" − "+p+" = "+money(a)};
   }
 ]},
 
@@ -1315,19 +1315,19 @@ var SKILLS={
     var K=pick([50,100]),p=pick([2,4,5]),S=K+pick([2,5,10,15,20]),a=r2((S-K-p)/p*100);
     return{t:"num",q:"The stock is at "+money(K)+". You buy a call with a "+money(K)+" strike for "+money(p)+". At expiry the stock is "+money(S)+". What's your percent return on the option?",a:a,post:"%",tol:0.01,
       hints:[[r2((S-K)/K*100),"That's the stock's return. Compare your profit to the "+money(p)+" you paid."],[r2((S-K)/p*100),"Subtract the premium first: profit is "+(S-K)+" − "+p+"."]],
-      why:"Profit "+(S-K)+" − "+p+" = "+(S-K-p)+" on "+p+" paid: "+fmt(a)+"%. The stock itself rose only "+fmt(r2((S-K)/K*100))+"%."};
+      why:"Payoff: "+S+" − "+K+" = $"+(S-K)+"<br>Profit: "+(S-K)+" − "+p+" = $"+(S-K-p)+"<br>Return: "+(S-K-p)+" ÷ "+p+" = "+fmt(a)+"%<br>The stock itself rose only "+fmt(r2((S-K)/K*100))+"%"};
   },
   function(){
     var K=pick([50,100]),p=pick([2,3,4]),S=K-pick([0,1,3,5]),m=r2((S-K)/K*100);
     return{t:"num",q:"You buy a call with a "+money(K)+" strike for "+money(p)+" when the stock is "+money(K)+". At expiry the stock is "+money(S)+" ("+(m===0?"unchanged":pct(m))+"). What's your percent return on the option?",a:-100,post:"%",
       hints:[[m,"That's the stock's return. The call expires worthless below or at the strike."],[-p,"Return is a percent of what you paid, and you lost all of it."]],
-      why:"At or below the strike a call is worth $0 at expiry: −100%. A small move in the stock wipes out the option."};
+      why:"At "+money(S)+", the call pays max("+S+" − "+K+", 0) = $0<br>You lose the whole "+money(p)+": −100%<br>A small move in the stock wipes out the option"};
   },
   function(){
     var X=pick([500,1000,2000]),S=pick([20,25,50]),p=pick([1,2,2.5]),a=X/p;
     return{t:"num",q:"With "+money(X)+" you could buy "+(X/S)+" shares at "+money(S)+", or calls at "+money(p)+" per share. Options on how many shares does "+money(X)+" buy?",a:a,
       hints:[[X/S,"That's the number of actual shares. Divide by the option price."],[X/p/100,"That's the number of contracts. Each covers 100 shares."]],
-      why:fmt(X)+" ÷ "+p+" = "+fmt(a)+" shares' worth: "+fmt(a/(X/S))+"× the exposure. That's the leverage."};
+      why:fmt(X)+" ÷ "+p+" = "+fmt(a)+" shares' worth of options<br>Versus "+fmt(X)+" ÷ "+S+" = "+fmt(X/S)+" actual shares<br>"+fmt(a/(X/S))+"× the exposure: that's the leverage"};
   }
 ]},
 
@@ -1336,19 +1336,19 @@ var SKILLS={
     var S=pick([50,60,80,100]),K=S-pick([5,10]),p=pick([1,1.5,2,3]),a=S-K+p;
     return{fig:{k:"numline",lo:K-10,hi:S+5,ticks:[K-10,K,S],m:[[S,"you own"],[K,"put strike","fdot2"]],jumps:[[S,K,"drop"]]},t:"num",q:"You own a stock at "+money(S)+" and buy a put with a "+money(K)+" strike for "+money(p)+" as insurance. What's the most you can lose per share by expiry?",a:a,pre:"$",
       hints:[[S-K,"Add the "+money(p)+" you paid for the put."],[p,"The put only kicks in below "+money(K)+". You can still lose the drop down to it."],[S,"The put lets you sell at "+money(K)+", however far the stock falls."]],
-      why:"Drop to the strike ("+(S-K)+") + premium ("+p+") = "+money(a)+". Like insurance: a deductible plus a premium."};
+      why:"Drop to the strike: "+S+" − "+K+" = $"+(S-K)+"<br>Plus the premium: "+(S-K)+" + "+p+" = "+money(a)};
   },
   function(){
     var S=pick([40,50,80,100]),K=S+pick([5,10]),p=pick([1,1.5,2,2.5]),a=K-S+p;
     return{t:"num",q:"You own a stock at "+money(S)+" and sell a call with a "+money(K)+" strike for "+money(p)+" (a covered call). What's the most you can make per share by expiry?",a:a,pre:"$",
       hints:[[K-S,"You also keep the "+money(p)+" premium."],[p,"You also keep the rise up to the strike: "+(K-S)+"."]],
-      why:"Rise to the strike ("+(K-S)+") + premium ("+p+") = "+money(a)+". Above "+money(K)+" the buyer takes your shares."};
+      why:"Rise to the strike: "+K+" − "+S+" = $"+(K-S)+"<br>Plus the premium: "+(K-S)+" + "+p+" = "+money(a)+"<br>Above "+money(K)+" the buyer takes your shares"};
   },
   function(){
     var g=pick([["Limit how much you can lose on a stock you own","Buy a put"],["Earn extra income on a stock you own, giving up big gains","Sell a call"]]);
     return choice("Your goal: "+g[0].toLowerCase()+". Which fits?",g[1],
       [[g[1]==="Buy a put"?"Sell a call":"Buy a put",g[1]==="Buy a put"?"Selling a call earns income but doesn't protect against a fall.":"Buying a put costs money. It protects against a fall."],["Buy a call","A call bets on a rise. It adds risk rather than reducing it."]],
-      "Protective put: pay a premium for a floor. Covered call: collect a premium, cap your upside.");
+      "Protective put: pay a premium for a floor<br>Covered call: collect a premium, cap your upside<br>So: "+g[1].toLowerCase());
   }
 ]},
 
@@ -1357,7 +1357,7 @@ var SKILLS={
     var K=pick([40,50,100]),S=K+pick([2,5,8]),tv=pick([1,1.5,2,3]),p=S-K+tv;
     return{t:"num",q:"A stock is at "+money(S)+". A call with a "+money(K)+" strike costs "+money(p)+". How much of that price is time value?",a:tv,pre:"$",
       hints:[[S-K,"That's the intrinsic value, what you'd get using it now. Time value is the rest."],[p,"Subtract the intrinsic value, "+(S-K)+"."]],
-      why:"Intrinsic: "+S+" − "+K+" = "+(S-K)+". Time value: "+p+" − "+(S-K)+" = "+money(tv)};
+      why:"Intrinsic: "+S+" − "+K+" = $"+(S-K)+"<br>Time value: "+p+" − "+(S-K)+" = "+money(tv)};
   },
   function(){
     var c=pick([["more time until expiry","More time means more chances for a big move."],["a more volatile stock","Bigger swings mean a bigger chance of a big payoff, and losses are capped at the premium."]]);
@@ -1367,7 +1367,7 @@ var SKILLS={
     var K=100,u=pick([110,115,120,130]),d=pick([80,90]),q=pick([0.5,0.4,0.25]),a=r2(q*(u-K));
     return{t:"num",q:"A stock at $100 will end at "+money(u)+" ("+Math.round(q*100)+"% chance) or "+money(d)+" (otherwise). What's the expected payoff per share of a call with a $100 strike?",a:a,pre:"$",
       hints:[[r2(q*(u-K)+(1-q)*(d-K)),"In the down case the call is worth $0, not "+(d-K)+": you just don't use it."],[u-K,"Weight it by the "+Math.round(q*100)+"% chance."]],
-      why:q+" × "+(u-K)+" + "+r2(1-q)+" × 0 = "+money(a)+". Pay more than that and you expect to lose (Unit 7)."};
+      why:"Up: the call pays "+u+" − 100 = $"+(u-K)+"<br>Down: the call pays $0<br>Expected: "+q+" × "+(u-K)+" + "+r2(1-q)+" × 0 = "+money(a)};
   }
 ]},
 "fund-basics":{name:"How funds work",gens:[
@@ -4783,51 +4783,70 @@ var UNITS=[
 {id:"opt",title:"Options basics",blurb:"Calls, puts, payoffs, leverage and hedging: what options do and how they can lose everything.",lessons:[
 
 {id:"opt-1",title:"Calls and puts",skill:"opt-basics",steps:[
-  {t:"read",html:"<p>An <b>option</b> is a contract that gives you the <b>right, but not the obligation</b>, to trade a stock at a set price (the <b>strike</b>) until a set date (<b>expiry</b>).</p><p><b>Call</b>: the right to <b>buy</b>. You want the stock to go up.<br><b>Put</b>: the right to <b>sell</b>. You want it to go down.</p><p>The price of the option is the <b>premium</b>. The seller keeps it whatever happens.</p>",
+  {t:"read",html:"<p>Options show up in finance news, trading apps and some funds' strategies. They can be used as <b>insurance</b> or as a very risky <b>bet</b>, and it pays to know which is which.</p><p>This unit uses expected value (Unit 7) and percent change (Unit 1) to answer:</p><p><b>What does an option pay? Why can a small stock move double your money or wipe it out? When is an option worth its price?</b></p>"},
+  {t:"read",html:"<p>An <b>option</b> is a contract that gives you the <b>right, but not the obligation</b>, to trade a stock at a set price (the <b>strike</b>) until a set date (<b>expiry</b>).</p><p><b>Call</b>: the right to <b>buy</b> at the strike. You want the stock to go <b>up</b>.<br><b>Put</b>: the right to <b>sell</b> at the strike. You want it to go <b>down</b>.</p>"
+    +we("Why is each one worth having? Strike $50.",["Call, stock rises to $60: you can buy at $50 something worth $60","Put, stock falls to $40: you can sell at $50 something worth only $40","Wrong way? Just don't use it: it's a right, not a duty"]),
     code:"const option = { type: 'call', strike: 50, expiry: '2027-06-18', premium: 2.00 };"},
-  {t:"choice",q:"You think a stock will fall. Which option would you buy?",opts:["A put","A call"],a:0,fb:{1:"A call pays when the stock rises."},why:"A put lets you sell at the strike, which is worth more the further the stock falls."},
-  {t:"read",html:"<p>Options are quoted <b>per share</b>, but one contract covers <b>100 shares</b>.</p><p class='ex'>Quote $2.50 → one contract costs $250</p>"},
-  {fig:{k:"chain",nodes:["$1.80 a share","?"],ops:["× 100 shares"]},t:"num",q:"A call is quoted at $1.80. What does one contract cost?",a:180,pre:"$",hints:[[1.8,"That's per share. A contract is 100 shares."],[18,"× 100, not × 10."]],why:"1.80 × 100 = $180"},
+  {t:"choice",q:"You think a stock will fall. Which option would you buy?",opts:["A put","A call"],a:0,fb:{1:"A call pays when the stock rises."},why:"A put lets you sell at the strike<br>The further the stock falls, the more that's worth"},
+  {t:"read",html:"<p>Every option has two sides:</p><p>The <b>buyer</b> pays the price, called the <b>premium</b>, and gets the right. They choose whether to use (<b>exercise</b>) it.<br>The <b>seller</b> keeps the premium whatever happens, and takes on the <b>obligation</b>: if the buyer exercises, the seller must trade.</p>"},
+  {t:"read",html:"<p>Options are quoted <b>per share</b>, but one contract covers <b>100 shares</b>.</p>"
+    +we("A put is quoted at $2.50. What do 3 contracts cost?",["One contract: 2.50 × 100 = $250","Three: 250 × 3 = <b>$750</b>"])},
+  {fig:{k:"chain",nodes:["$1.80 a share","?"],ops:["× 100 shares"]},t:"num",q:"A call is quoted at $1.80. What does one contract cost?",a:180,pre:"$",hints:[[1.8,"That's per share. A contract is 100 shares."],[18,"× 100, not × 10."]],why:"A contract covers 100 shares<br>1.80 × 100 = $180"},
   {t:"gen",n:3}
 ]},
 
 {id:"opt-2",title:"Payoff at expiry",skill:"opt-payoff",steps:[
-  {t:"read",html:"<p>At expiry, an option is worth only what you'd get by using it:</p><p><span class='f'>call = max(stock − strike, 0)</span><br><span class='f'>put = max(strike − stock, 0)</span></p><p>The <b>max(…, 0)</b> is the whole point: if using it would lose money, you don't, so it's worth $0. Your <b>profit</b> is that payoff minus the premium you paid.</p>",
-    code:"const callPayoff = (S, K) => Math.max(S - K, 0);\nconst putPayoff  = (S, K) => Math.max(K - S, 0);\nconst profit = payoff - premium;"},
-  {fig:{k:"payoff",type:"call","K":50,p:3,"S":58,lo:35,hi:70},t:"num",q:"You paid $3 for a call with a $50 strike. At expiry the stock is $58. What's your profit per share?",a:5,pre:"$",hints:[[8,"That's the payoff. Subtract the $3 premium."],[-3,"The stock is above the strike, so the call pays."]],why:"max(58 − 50, 0) − 3 = 8 − 3 = $5"},
-  {t:"read",html:"<p>Drag the stock price. The line is your profit at expiry. Below the strike, a call loses only its premium, so the line is flat. The small dot where it crosses zero is the <b>break-even</b>. Then try Put.</p>",widget:"payoff"},
-  {fig:{k:"payoff",type:"call","K":50,p:3,lo:35,hi:70},t:"num",q:"A call with a $50 strike costs $3. What stock price at expiry breaks even?",a:53,pre:"$",hints:[[47,"That's for a put. A call needs the stock to rise."],[50,"At $50 the call is worth $0, so you've lost $3."]],why:"Strike + premium: 50 + 3 = $53"},
+  {t:"read",html:"<p>At expiry, an option is worth only what you'd get by using it:</p><p><span class='f'>call payoff = max(stock − strike, 0)</span></p><p>The <b>max(…, 0)</b> is the whole point: if using it would lose money, you don't, so it's worth $0. Your <b>profit</b> is the payoff minus the premium you paid.</p>"
+    +we("You paid $2 for a call with a $40 strike",["Stock ends at $47: payoff max(47 − 40, 0) = $7. Profit: 7 − 2 = <b>$5</b>","Stock ends at $35: payoff max(35 − 40, 0) = $0. Profit: 0 − 2 = <b>−$2</b>","The most you can lose is the premium"]),
+    code:"const callPayoff = (S, K) => Math.max(S - K, 0);\nconst profit = payoff - premium;"},
+  {fig:{k:"payoff",type:"call","K":50,p:3,"S":58,lo:35,hi:70},t:"num",q:"You paid $3 for a call with a $50 strike. At expiry the stock is $58. What's your profit per share?",a:5,pre:"$",hints:[[8,"That's the payoff. Subtract the $3 premium."],[-3,"The stock is above the strike, so the call pays."]],why:"Payoff: max(58 − 50, 0) = $8<br>Profit: 8 − 3 = $5"},
+  {t:"read",html:"<p>A put is the mirror image: it pays when the stock is <b>below</b> the strike.</p><p><span class='f'>put payoff = max(strike − stock, 0)</span></p>"
+    +we("You paid $3 for a put with a $60 strike",["Stock ends at $52: payoff max(60 − 52, 0) = $8. Profit: 8 − 3 = <b>$5</b>","Stock ends at $65: payoff $0. Profit: <b>−$3</b>"]),code:"const putPayoff = (S, K) => Math.max(K - S, 0);"},
+  {fig:{k:"payoff",type:"put","K":80,p:4,"S":70,lo:60,hi:100},t:"num",q:"You paid $4 for a put with an $80 strike. At expiry the stock is $70. What's your profit per share?",a:6,pre:"$",hints:[[10,"That's the payoff. Subtract the $4 premium."],[-14,"A put pays when the stock is below the strike: strike − stock."]],why:"Payoff: max(80 − 70, 0) = $10<br>Profit: 10 − 4 = $6"},
+  {t:"read",html:"<p>The <b>break-even</b> is the stock price where the payoff exactly covers the premium:</p><p><span class='f'>call: strike + premium</span><br><span class='f'>put: strike − premium</span></p>"
+    +we("A $40-strike call that cost $2, and a $60-strike put that cost $3",["Call: the stock must rise past 40 by $2 → <b>$42</b>","Put: the stock must fall below 60 by $3 → <b>$57</b>"])},
+  {fig:{k:"payoff",type:"call","K":50,p:3,lo:35,hi:70},t:"num",q:"A call with a $50 strike costs $3. What stock price at expiry breaks even?",a:53,pre:"$",hints:[[47,"That's for a put. A call needs the stock to rise."],[50,"At $50 the call is worth $0, so you've lost $3."]],why:"Call break-even = strike + premium<br>50 + 3 = $53"},
+  {t:"read",html:"<p>Drag the stock price. The line is your profit at expiry: flat at −premium on the losing side, rising $1 for every $1 on the winning side. The small dot where it crosses zero is the break-even. Then try Put.</p>",widget:"payoff"},
   {t:"gen",n:3}
 ]},
 
 {id:"opt-3",title:"Leverage: big wins, total losses",skill:"opt-leverage",steps:[
-  {t:"read",html:"<p>An option costs much less than the stock, so the same money controls far more shares. That multiplies gains <b>and</b> losses.</p><p class='ex'>Stock $100, a $100-strike call costs $4.<br>$1,000 buys 10 shares, or calls on 250 shares.</p><p>The stock ends at $110. Guess first:</p>"},
-  {t:"choice",q:"Stock $100 → $110. Which $1,000 does better?",opts:["The calls","The shares","About the same"],a:0,fb:{1:"The shares make 10%. The calls control 25× as many shares.",2:"The calls control 250 shares, the shares only 10."},why:"Calls: 250 × $10 = $2,500 back on $1,000. Shares: $1,100."},
-  {t:"read",html:"<p>Now drag the stock's move by expiry. Watch what happens at 0% and below.</p>",widget:"leverage"},
-  {t:"num",q:"In that example the stock ends at $110. You paid $4 per share for the call. What's your percent return on the option?",a:150,post:"%",hints:[[10,"That's the stock's return."],[250,"Subtract the premium: profit is 10 − 4 = 6."]],why:"(10 − 4) ÷ 4 = 150%, while the stock made 10%."},
-  {t:"choice",q:"The stock ends exactly where it started, $100. What happened to the $1,000 in calls?",opts:["It's all gone: −100%","It's unchanged","It lost 4%"],a:0,fb:{1:"The call only pays above $100. At $100 it expires worthless.",2:"That's the premium per share, but it was 100% of what you paid."},why:"Shares: still $1,000. Calls: $0. Options need the stock to move enough, soon enough."},
+  {t:"read",html:"<p>An option costs much less than the stock, so the same money controls far more shares. That multiplies gains <b>and</b> losses. This is called <b>leverage</b>.</p>"
+    +we("Stock $100. A $100-strike call costs $4. What does $1,000 control?",["Shares: 1,000 ÷ 100 = 10 shares","Calls: 1,000 ÷ 4 = calls on 250 shares","25 times as many shares"])},
+  {t:"choice",q:"Same example: stock $100 → $110. Which $1,000 does better?",opts:["The calls","The shares","About the same"],a:0,fb:{1:"The shares make 10%. The calls control 25× as many shares.",2:"The calls control 250 shares, the shares only 10."},why:"Shares: 10 × $110 = $1,100<br>Calls: each pays 110 − 100 = $10, × 250 = $2,500<br>The calls do far better"},
+  {t:"read",html:"<p>The <b>percent return</b> on an option is its profit ÷ what you paid for it (Unit 1).</p>"
+    +we("Stock $50. A $50-strike call costs $2. The stock ends at $54.",["Payoff: 54 − 50 = $4","Profit: 4 − 2 = $2","Return: 2 ÷ 2 = <b>100%</b>","The stock itself rose only 4 ÷ 50 = 8%"])},
+  {t:"num",q:"Back to the first example: the stock goes from $100 to $110, and you paid $4 for the $100-strike call. What's your percent return on the option?",a:150,post:"%",hints:[[10,"That's the stock's return."],[250,"Subtract the premium: profit is 10 − 4 = 6."]],why:"Payoff: 110 − 100 = $10<br>Profit: 10 − 4 = $6<br>Return: 6 ÷ 4 = 1.5 = 150%, while the stock made 10%"},
+  {t:"choice",q:"Instead, the stock ends exactly where it started, $100. What happened to the $1,000 in calls?",opts:["It's all gone: −100%","It's unchanged","It lost 4%"],a:0,fb:{1:"The call only pays above $100. At $100 it expires worthless.",2:"$4 is the premium per share, and that was 100% of what you paid."},why:"At $100, each call pays max(100 − 100, 0) = $0<br>Calls: $0, a −100% return<br>Shares: still $1,000<br>Options need the stock to move enough, soon enough"},
+  {t:"read",html:"<p>Drag the stock's move by expiry and compare. Watch what happens to the calls at 0% and below.</p>",widget:"leverage"},
   {t:"gen",n:3}
 ]},
 
 {id:"opt-4",title:"Options as insurance",skill:"opt-hedge",steps:[
-  {fig:{k:"numline",lo:40,hi:55,ticks:[40,45,50,55],m:[[50,"bought $50"],[45,"floor $45","fdot2"]],jumps:[[50,45,"−$5"]],note:"Worst case: the $5 drop + $1.50 premium"},t:"read",html:"<p>Options can also <b>cut</b> risk.</p><p><b>Protective put</b>: own the stock and buy a put. If the stock crashes, you can still sell at the strike. It's insurance (Unit 7): you pay a premium for a floor.</p><p class='ex'>Own at $50, buy a $45 put for $1.50<br>Worst case: lose 50 − 45 + 1.50 = $6.50 a share</p>",
+  {fig:{k:"numline",lo:40,hi:55,ticks:[40,45,50,55],m:[[50,"bought $50"],[45,"floor $45","fdot2"]],jumps:[[50,45,"−$5"]],note:"Worst case: the $5 drop + $1.50 premium"},t:"read",html:"<p>Options can also <b>cut</b> risk.</p><p><b>Protective put</b>: own the stock and buy a put. If the stock crashes, you can still sell at the strike. It's insurance (Unit 7): you pay a premium for a floor.</p>"
+    +we("Own at $50, buy a $45 put for $1.50. Worst case?",["However far the stock falls, you can sell at $45","Loss on the stock: at most 50 − 45 = $5","Plus the premium: 5 + 1.50 = <b>$6.50</b> a share","Like insurance: a deductible ($5) plus a premium ($1.50)"]),
     code:"const maxLoss = buyPrice - putStrike + putPremium;"},
-  {t:"num",q:"You own a stock at $80 and buy a $70 put for $2. What's the most you can lose per share by expiry?",a:12,pre:"$",hints:[[10,"Add the $2 premium you paid."],[2,"The put only protects below $70. You can still lose the first $10."],[80,"The put guarantees you can sell at $70."]],why:"80 − 70 + 2 = $12"},
-  {t:"read",html:"<p><b>Covered call</b>: own the stock and <b>sell</b> a call. You collect the premium now, but if the stock soars past the strike, the buyer takes your shares at the strike. Income in exchange for capped upside.</p><p class='ex'>Own at $50, sell a $55 call for $1<br>Best case: 55 − 50 + 1 = $6 a share</p>"},
-  {fig:{k:"numline",lo:45,hi:75,ticks:[45,55,65,75],m:[[50,"bought $50"],[55,"strike $55","fdot2"],[70,"stock $70"]]},t:"choice",q:"You sold a $55 covered call on a stock you bought at $50. It jumps to $70. What's your profit per share?",opts:["$6","$20","$21","$1"],a:0,fb:{1:"Your shares get called away at $55, so you miss the rise above it.",2:"You don't get the rise past $55.",3:"You also get the rise from $50 to $55."},why:"55 − 50 + 1 = $6. The other $15 of the jump goes to the call's buyer."},
+  {t:"num",q:"You own a stock at $80 and buy a $70 put for $2. What's the most you can lose per share by expiry?",a:12,pre:"$",hints:[[10,"Add the $2 premium you paid."],[2,"The put only protects below $70. You can still lose the first $10."],[80,"The put guarantees you can sell at $70."]],why:"Drop to the strike: 80 − 70 = $10<br>Plus the premium: 10 + 2 = $12"},
+  {t:"read",html:"<p><b>Covered call</b>: own the stock and <b>sell</b> a call. You collect the premium now, but if the stock soars past the strike, the buyer takes your shares at the strike. Income in exchange for capped upside.</p>"
+    +we("Own at $50, sell a $55 call for $1. Best case?",["Above $55 your shares are bought from you at $55","Gain on the stock: at most 55 − 50 = $5","Plus the premium you kept: 5 + 1 = <b>$6</b> a share","If the stock jumps to $80, you still get only $6"]),code:"const maxGain = callStrike - buyPrice + callPremium;"},
+  {fig:{k:"numline",lo:35,hi:65,ticks:[35,45,55,65],m:[[40,"bought $40"],[45,"strike $45","fdot2"],[60,"stock $60"]]},t:"choice",q:"You bought a stock at $40 and sold a $45 covered call for $1.50. The stock jumps to $60. What's your profit per share?",opts:["$6.50","$20","$21.50","$1.50"],a:0,fb:{1:"Your shares get called away at $45, so you miss the rise above it.",2:"You don't get the rise past $45.",3:"You also get the rise from $40 to $45."},why:"Your shares are bought from you at $45<br>Gain: 45 − 40 = $5, plus the $1.50 premium = $6.50<br>The other $15 of the jump goes to the call's buyer"},
   {t:"gen",n:3}
 ]},
 
 {id:"opt-5",title:"What an option is worth",skill:"opt-value",steps:[
-  {fig:{k:"split",parts:[["Intrinsic value",5,"fc1"],["Time value",2,"fc2"]],u:"$",dp:0,total:"Premium",nopct:true},t:"read",html:"<p>Before expiry, an option's price has two parts:</p><p><b>Intrinsic value</b>: what you'd get using it right now.<br><b>Time value</b>: the rest, paying for the chance it gets better before expiry.</p><p class='ex'>Stock $55, $50-strike call at $7<br>Intrinsic 5, time value 2</p><p>Time value shrinks to zero by expiry. More time or a more volatile stock means more chance of a big move, so more time value.</p>",
+  {fig:{k:"split",parts:[["Intrinsic value",5,"fc1"],["Time value",2,"fc2"]],u:"$",dp:0,total:"Premium",nopct:true},t:"read",html:"<p>Before expiry, an option's price has two parts:</p><p><b>Intrinsic value</b>: what you'd get using it right now.<br><b>Time value</b>: the rest, paying for the chance it gets better before expiry.</p>"
+    +we("Stock $55. A $50-strike call costs $7. Split the price.",["Intrinsic: 55 − 50 = $5","Time value: 7 − 5 = <b>$2</b>"]),
     code:"const intrinsic = Math.max(S - K, 0);\nconst timeValue = premium - intrinsic;"},
-  {t:"num",q:"A stock is at $105. A $100-strike call costs $8. What's its time value?",a:3,pre:"$",hints:[[5,"That's intrinsic value: 105 − 100."],[8,"Subtract the intrinsic value."]],why:"8 − (105 − 100) = $3"},
-  {fig:{k:"tree",root:"Stock $100",b:[["50%","$120: call pays $20"],["50%","$90: call pays $0"]]},t:"read",html:"<p>A fair price is the <b>expected payoff</b> (Unit 7, ignoring interest). Options are a zero-sum bet between buyer and seller: what one gains the other loses, before fees.</p><p class='ex'>Stock $100: 50% → $120, 50% → $90<br>$100 call pays 20 or 0. Expected payoff: $10</p><p>This is a simplified model. Real option pricing (Black–Scholes) builds on the same idea with many possible prices.</p>"},
-  {t:"choice",q:"In that example, someone sells you the call for $14. Is it a good deal?",opts:["No: you expect to lose $4","Yes: you could make $20","It's fair"],a:0,fb:{1:"That's the best case, which happens only half the time.",2:"The expected payoff is $10, not $14."},why:"Expected payoff $10 − price $14 = −$4 per share."},
+  {t:"num",q:"A stock is at $105. A $100-strike call costs $8. What's its time value?",a:3,pre:"$",hints:[[5,"That's intrinsic value: 105 − 100."],[8,"Subtract the intrinsic value."]],why:"Intrinsic: 105 − 100 = $5<br>Time value: 8 − 5 = $3"},
+  {t:"read",html:"<p>Time value shrinks to zero by expiry. Two things make it bigger:</p><p><b>More time</b>: more chances for a big move.<br><b>A more volatile stock</b>: bigger swings, so a bigger chance of a big payoff, while the loss is capped at the premium.</p>"},
+  {fig:{k:"tree",root:"Stock $100",b:[["50%","$120: call pays $20"],["50%","$90: call pays $0"]]},t:"read",html:"<p>A fair price is the <b>expected payoff</b> (Unit 7, ignoring interest). Options are a zero-sum bet between buyer and seller: what one gains the other loses, before fees.</p>"
+    +we("Stock $100: 50% chance of $120, 50% chance of $90. Fair price of a $100 call?",["Up: the call pays 120 − 100 = $20","Down: the call pays $0 (you don't use it)","Expected: 0.5 × 20 + 0.5 × 0 = <b>$10</b>"])+"<p>Real option pricing (Black–Scholes) builds on the same idea with many possible prices.</p>"},
+  {t:"choice",q:"A stock at $100 will end at $130 (40% chance) or $85 (60%). Someone sells you a $100-strike call for $14. Good deal?",opts:["No: you expect to lose $2","Yes: you could make $30","It's fair"],a:0,fb:{1:"That's the best case, which happens only 40% of the time.",2:"Work out the expected payoff and compare it with $14."},why:"Up: pays 130 − 100 = $30. Down: pays $0<br>Expected: 0.4 × 30 + 0.6 × 0 = $12<br>12 − 14 = −$2: you expect to lose $2 a share"},
   {t:"gen",n:3}
 ]}
 
 ]},
+
 {id:"fund",title:"Index funds and fees",blurb:"What funds are, what fees really cost over decades, benchmarks, and steady investing.",lessons:[
 
 {id:"fund-1",title:"What a fund is",skill:"fund-basics",steps:[

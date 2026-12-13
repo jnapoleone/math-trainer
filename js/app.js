@@ -866,7 +866,7 @@ var WIDGETS={
   payoff:function(root){
     var mode="call";
     root.innerHTML='<div class="seg two" role="radiogroup"><button role="radio" data-m="call">Call</button><button role="radio" data-m="put">Put</button></div><div class="trio" id="yt"></div><svg class="chart" viewBox="0 0 320 180" id="yc" role="img" aria-label="Option profit at expiry against the stock price"></svg>'
-      +slider("ys","Stock at expiry ($):",20,80,1,58)+slider("yk","Strike ($):",40,60,1,50)+slider("yp","Premium ($):",1,8,0.5,3);
+      +slider("ys","Stock at expiry ($):",20,80,1,62)+slider("yk","Strike ($):",40,60,1,50)+slider("yp","Premium ($):",1,8,0.5,3.5);
     var svg=root.querySelector("#yc"),W=260,H=150,x0=50,y0=165,lo=-10,hi=30;
     function px(s){return x0+W*(s-20)/60}function py(v){return y0-H*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)}
     function draw(){
@@ -887,7 +887,7 @@ var WIDGETS={
     bind(root,["ys","yk","yp"],draw);
   },
   leverage:function(root){
-    root.innerHTML='<div class="trio" id="vgt"></div><div class="bars" id="vgb"></div>'+slider("vm","Stock move by expiry:",-30,30,1,10,"%")+'<p class="muted small">$1,000 each. Stock $100; $100-strike calls at $4 cover 250 shares.</p>';
+    root.innerHTML='<div class="trio" id="vgt"></div><div class="bars" id="vgb"></div>'+slider("vm","Stock move by expiry:",-30,30,1,8,"%")+'<p class="muted small">$1,000 each. Stock $100; $100-strike calls at $4 cover 250 shares.</p>';
     bind(root,["vm"],function(){
       var m=val(root,"vm"),S=100*(1+m/100),sh=1000*(1+m/100),op=250*Math.max(S-100,0),top=Math.max(sh,op,1000);
       root.querySelector("#vgt").innerHTML='<span><b>'+U.money(Math.round(S*100)/100)+'</b>stock price</span><span><b>'+U.signed(m)+'</b>shares</span><span><b>'+U.signed(Math.round(op/10-100))+'</b>calls</span>';
