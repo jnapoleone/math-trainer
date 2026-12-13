@@ -759,7 +759,7 @@ var WIDGETS={
     });
   },
   gordon:function(root){
-    root.innerHTML='<div class="trio" id="gdt"></div><svg class="chart" viewBox="0 0 320 180" id="gdc" role="img" aria-label="Share value against dividend growth"></svg>'+slider("gdd","Next dividend ($):",0.5,5,0.02,2.08)+slider("gdr","Required return:",4,14,0.5,8,"%")+slider("gdg","Dividend growth:",0,7,0.25,4,"%");
+    root.innerHTML='<div class="trio" id="gdt"></div><svg class="chart" viewBox="0 0 320 180" id="gdc" role="img" aria-label="Share value against dividend growth"></svg>'+slider("gdd","Next dividend ($):",0.5,5,0.02,2.5)+slider("gdr","Required return:",4,14,0.5,9,"%")+slider("gdg","Dividend growth:",0,7,0.25,3.5,"%");
     var svg=root.querySelector("#gdc"),W=260,H=140,x0=48,y0=150;
     bind(root,["gdd","gdr","gdg"],function(){
       var d=val(root,"gdd"),r=val(root,"gdr")/100,g=val(root,"gdg")/100,ok=r-g>0.0049,v=ok?d/(r-g):Infinity,top=Math.max(150,Math.min(400,ok?v*1.3:400)),pts=[];
