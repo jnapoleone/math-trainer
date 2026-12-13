@@ -1085,20 +1085,20 @@ var SKILLS={
 ]},
 "tax-marginal":{name:"Marginal vs. average rate",gens:[
   function(){
-    var inc=pick([30000,45000,60000,75000,80000,90000,120000,150000]),t=taxOn(inc);
+    var inc=pick([30000,45000,60000,70000,80000,90000,120000,150000]),t=taxOn(inc);
     return{t:"num",q:"Using the example brackets (20% up to $50,000, 30% from $50,000 to $100,000, 40% above), how much tax is owed on "+money(inc)+"?",a:t,pre:"$",
-      hints:[[r2(inc*topRate(inc)),"That charges the top rate on every dollar. Each rate only applies to its own slice."],[r2(inc*0.2),"Only the first $50,000 is at 20%."]],why:taxWhy(inc)};
+      hints:[[r2(inc*topRate(inc)),"That charges the top rate on every dollar. Each rate only applies to its own slice."],[r2(inc*0.2),"Only the first $50,000 is at 20%."]],why:"Tax each slice at its own rate:<br>"+taxWhy(inc)};
   },
   function(){
-    var inc=pick([60000,75000,80000,100000,120000,150000]),t=taxOn(inc),a=r2(t/inc*100);
+    var inc=pick([60000,70000,80000,100000,120000,150000]),t=taxOn(inc),a=r2(t/inc*100);
     return{t:"num",q:"With the example brackets, tax on "+money(inc)+" is "+money(t)+". What's the <b>average</b> tax rate?",a:a,post:"%",tol:0.05,
-      hints:[[topRate(inc)*100,"That's the marginal rate, on the last dollar. Average = total tax ÷ income."]],why:fmt(t)+" ÷ "+fmt(inc)+" = "+fmt(a)+"%"};
+      hints:[[topRate(inc)*100,"That's the marginal rate, on the last dollar. Average = total tax ÷ income."]],why:"Average = total tax ÷ income<br>"+fmt(t)+" ÷ "+fmt(inc)+" = "+fmt(t/inc,4)+"<br>× 100 = "+fmt(a)+"%"};
   },
   function(){
     var inc=pick([48000,49000,98000,99000]),raise=pick([2000,3000,4000]),extra=r2(taxOn(inc+raise)-taxOn(inc)),keep=r2(raise-extra);
     return{t:"num",q:"Example brackets again. A "+money(raise)+" raise takes your income from "+money(inc)+" to "+money(inc+raise)+", into a higher bracket. How much of the raise do you keep after tax?",a:keep,pre:"$",
       hints:[[r2(raise*(1-topRate(inc+raise))),"Part of the raise is still in the lower bracket. Only the part above the line pays the higher rate."]],
-      why:"Extra tax: "+money(extra)+". You keep "+money(keep)+". A raise never lowers your take-home pay."};
+      why:"Tax before: "+money(taxOn(inc))+". Tax after: "+money(taxOn(inc+raise))+"<br>Extra tax: "+money(extra)+"<br>You keep "+fmt(raise)+" − "+fmt(extra)+" = "+money(keep)+"<br>A raise never lowers your take-home pay"};
   }
 ]},
 
@@ -1106,18 +1106,18 @@ var SKILLS={
   function(){
     var d=pick([1000,2000,5000,10000]),m=pick([20,30,40,45]),a=d*m/100;
     return{t:"num",q:"Your marginal rate is "+m+"%. A "+money(d)+" deduction lowers your taxable income. How much tax does it save?",a:a,pre:"$",
-      hints:[[d,"A deduction cuts income, not tax. It saves your marginal rate × the deduction."],[r2(d*(1-m/100)),"That's what the deduction still costs you. The saving is "+m+"% of it."]],why:m/100+" × "+fmt(d)+" = "+money(a)};
+      hints:[[d,"A deduction cuts income, not tax. It saves your marginal rate × the deduction."],[r2(d*(1-m/100)),"That's what the deduction still costs you. The saving is "+m+"% of it."]],why:"The deduction removes "+money(d)+" taxed at "+m+"%<br>"+m/100+" × "+fmt(d)+" = "+money(a)};
   },
   function(){
     var d=pick([1000,2000]),c=pick([300,400,500]),m=pick([20,30,40]),sd=d*m/100,right=sd>c?"The "+money(d)+" deduction":"The "+money(c)+" credit";
     if(sd===c)c+=100,right="The "+money(c)+" credit";
     return choice("Marginal rate "+m+"%. Which saves more tax: a "+money(d)+" deduction or a "+money(c)+" tax credit?",right,
       [[sd>c?"The "+money(c)+" credit":"The "+money(d)+" deduction","A deduction saves rate × amount = "+money(sd)+". A credit comes straight off tax: "+money(c)+"."],["They save the same","Compare "+money(sd)+" with "+money(c)+"."]],
-      "Deduction: "+m+"% × "+fmt(d)+" = "+money(sd)+". Credit: "+money(c)+" off your tax.");
+      "Deduction: "+fmt(d)+" × "+m/100+" = "+money(sd)+"<br>Credit: "+money(c)+" off your tax<br>"+right+" saves more");
   },
   function(){
     return choice("Why is a deduction worth more to someone with a higher income?","It saves tax at their marginal rate, which is higher",
-      [["Deductions are bigger for high earners","The deduction amount is the same; the rate it saves at differs."],["It isn't: a deduction saves everyone the same","A $1,000 deduction saves $200 at 20% but $400 at 40%."]],"Deductions save at your marginal rate. Credits save the same dollar amount for everyone.");
+      [["Deductions are bigger for high earners","The deduction amount is the same; the rate it saves at differs."],["It isn't: a deduction saves everyone the same","A $1,000 deduction saves $200 at 20% but $400 at 40%."]],"A deduction saves amount × marginal rate<br>$1,000 saves $200 at 20%, but $400 at 40%<br>A credit saves the same dollars for everyone");
   }
 ]},
 
@@ -1125,19 +1125,19 @@ var SKILLS={
   function(){
     var c=pick([[1.967,"7%","10"],[3.207,"6%","20"],[7.612,"7%","30"]]),t1=pick([30,40]),P=pick([1000,5000,10000]),a=r2(P*(1-t1/100)*c[0]);
     return{t:"num",q:"You earn "+money(P)+" and pay "+t1+"% tax on it, then put what's left in a TFSA earning "+c[1]+" for "+c[2]+" years (growth factor "+c[0]+"). How much can you withdraw, tax-free?",a:a,pre:"$",tol:P*0.002+1,
-      hints:[[r2(P*c[0]),"The TFSA takes after-tax money: invest "+fmt(P*(1-t1/100))+", not "+fmt(P)+"."],[r2(P*(1-t1/100)*c[0]*(1-t1/100)),"TFSA withdrawals aren't taxed."]],why:fmt(P)+" × "+(1-t1/100)+" × "+c[0]+" = "+money(a)};
+      hints:[[r2(P*c[0]),"The TFSA takes after-tax money: invest "+fmt(P*(1-t1/100))+", not "+fmt(P)+"."],[r2(P*(1-t1/100)*c[0]*(1-t1/100)),"TFSA withdrawals aren't taxed."]],why:"Tax first: "+fmt(P)+" × "+(1-t1/100)+" = "+money(P*(1-t1/100))+"<br>Grow: "+fmt(P*(1-t1/100))+" × "+c[0]+" = "+money(a)+"<br>Withdraw tax-free: "+money(a)};
   },
   function(){
     var c=pick([[1.967,"7%","10"],[3.207,"6%","20"],[7.612,"7%","30"]]),t2=pick([20,30,40]),P=pick([1000,5000,10000]),a=r2(P*c[0]*(1-t2/100));
     return{t:"num",q:"You put "+money(P)+" of income straight into an RRSP (no tax now). It grows at "+c[1]+" for "+c[2]+" years (factor "+c[0]+"). You withdraw it all and pay "+t2+"% tax. What do you keep?",a:a,pre:"$",tol:P*0.002+1,
-      hints:[[r2(P*c[0]),"RRSP withdrawals are taxed as income: take off "+t2+"%."]],why:fmt(P)+" × "+c[0]+" × "+(1-t2/100)+" = "+money(a)};
+      hints:[[r2(P*c[0]),"RRSP withdrawals are taxed as income: take off "+t2+"%."]],why:"No tax now: invest all "+money(P)+"<br>Grow: "+fmt(P)+" × "+c[0]+" = "+money(r2(P*c[0]))+"<br>Tax on the way out: "+fmt(r2(P*c[0]))+" × "+(1-t2/100)+" = "+money(a)};
   },
   function(){
     var t1=pick([20,30,40,45]),t2=pick([20,30,40,45]),right=t1>t2?"The RRSP":t1<t2?"The TFSA":"They come out the same";
     var all=["The RRSP","The TFSA","They come out the same"];
     return choice("Your tax rate is "+t1+"% now and you expect "+t2+"% in retirement. Same investments either way. Which account leaves you with more?",right,
       all.filter(function(x){return x!==right}).map(function(x){return[x,"Compare the rates: the RRSP saves tax at today's "+t1+"% and pays it at "+t2+"% later. The TFSA pays at "+t1+"% now and nothing later."]}),
-      "Same rate both times: identical results. Higher rate now: the RRSP wins. Higher rate later: the TFSA wins.");
+      "RRSP saves tax at "+t1+"% now, pays "+t2+"% later<br>TFSA pays "+t1+"% now, nothing later<br>Same rate: identical. Higher rate now: RRSP. Higher rate later: TFSA");
   }
 ]},
 
@@ -1145,17 +1145,17 @@ var SKILLS={
   function(){
     var g=pick([2000,5000,10000,20000]),m=pick([20,30,40,50]),a=g*0.5*m/100;
     return{t:"num",q:"You sell a stock for a "+money(g)+" capital gain in a regular (non-registered) account. Half of a capital gain is taxable, and your marginal rate is "+m+"%. How much tax do you owe?",a:a,pre:"$",
-      hints:[[g*m/100,"Only half the gain is taxable: "+fmt(g)+" × 0.5 first."],[g*0.5,"That's the taxable part. Multiply by your "+m+"% rate."]],why:fmt(g)+" × 0.5 × "+m/100+" = "+money(a)};
+      hints:[[g*m/100,"Only half the gain is taxable: "+fmt(g)+" × 0.5 first."],[g*0.5,"That's the taxable part. Multiply by your "+m+"% rate."]],why:"Taxable part: "+fmt(g)+" × 0.5 = "+money(g*0.5)+"<br>Tax: "+fmt(g*0.5)+" × "+m/100+" = "+money(a)};
   },
   function(){
     var i=pick([500,1000,2000,4000]),m=pick([20,30,40]),a=r2(i*(1-m/100));
     return{t:"num",q:"A savings account in a regular account pays "+money(i)+" of interest this year. Interest is fully taxed at your "+m+"% marginal rate. What do you keep?",a:a,pre:"$",
-      hints:[[r2(i*(1-m/200)),"Interest isn't like capital gains: all of it is taxed."],[i*m/100,"That's the tax. Keep the rest."]],why:fmt(i)+" × "+(1-m/100)+" = "+money(a)};
+      hints:[[r2(i*(1-m/200)),"Interest isn't like capital gains: all of it is taxed."],[i*m/100,"That's the tax. Keep the rest."]],why:"Tax: "+fmt(i)+" × "+m/100+" = "+money(r2(i*m/100))+"<br>Keep: "+fmt(i)+" − "+fmt(r2(i*m/100))+" = "+money(a)};
   },
   function(){
     var r=pick([4,5,6]),m=pick([30,40,50]),bond=r2(r*(1-m/100)),stock=r2(r*(1-m/200));
     return{t:"num",q:"In a regular account at a "+m+"% marginal rate, a "+r+"% return from interest leaves "+fmt(bond)+"% after tax. What does a "+r+"% return from capital gains leave? (Half of a gain is taxable.)",a:stock,post:"%",tol:0.01,
-      hints:[[bond,"Capital gains are only half taxed: tax is "+r+" × 0.5 × "+m/100+"."],[r,"Capital gains are still taxed, just at half."]],why:r+" − "+r+" × 0.5 × "+m/100+" = "+fmt(stock)+"%"};
+      hints:[[bond,"Capital gains are only half taxed: tax is "+r+" × 0.5 × "+m/100+"."],[r,"Capital gains are still taxed, just at half."]],why:"Only half the gain is taxed: tax = "+r+" × 0.5 × "+m/100+" = "+fmt(r2(r-stock))+" points<br>"+r+" − "+fmt(r2(r-stock))+" = "+fmt(stock)+"%"};
   }
 ]},
 
@@ -1163,18 +1163,18 @@ var SKILLS={
   function(){
     var r=pick([4,5,6,8]),t=pick([25,30,40,50]),a=r2(r*(1-t/100));
     return{t:"num",q:"Interest of "+r+"% a year in a regular account is taxed at "+t+"% each year. What's the after-tax return?",a:a,post:"%",tol:0.01,
-      hints:[[r-t/10,"Take "+t+"% of the return, not "+t/10+" points: "+r+" × "+(1-t/100)+"."],[r2(r*t/100),"That's the tax. The after-tax return is what's left."]],why:r+" × "+(1-t/100)+" = "+fmt(a)+"%"};
+      hints:[[r-t/10,"Take "+t+"% of the return, not "+t/10+" points: "+r+" × "+(1-t/100)+"."],[r2(r*t/100),"That's the tax. The after-tax return is what's left."]],why:"You keep 1 − "+t/100+" = "+(1-t/100)+" of the return<br>"+r+" × "+(1-t/100)+" = "+fmt(a)+"%"};
   },
   function(){
     var c=pick([[7,4.2,30,7.612,3.436],[6,3.6,30,5.743,2.889],[8,4.8,25,6.848,3.229],[5,3,30,4.322,2.427]]),P=10000,diff=Math.round(P*(c[3]-c[4]));
     return{t:"num",q:"$10,000 earns "+c[0]+"% a year for "+c[2]+" years. In a TFSA it grows ×"+c[3]+". In a regular account, taxed every year, it earns "+c[1]+"% and grows ×"+c[4]+". How much more does the TFSA end with?",a:diff,pre:"$",tol:20,
       hints:[[Math.round(P*(c[3]-1)),"That's the TFSA's growth. Subtract what the regular account ends with."],[Math.round(P*(c[0]-c[1])/100*c[2]),"The gap compounds: compare 10,000 × "+c[3]+" with 10,000 × "+c[4]+"."]],
-      why:"10,000 × "+c[3]+" − 10,000 × "+c[4]+" = "+money(diff)};
+      why:"TFSA: 10,000 × "+c[3]+" = "+money(P*c[3])+"<br>Regular: 10,000 × "+c[4]+" = "+money(P*c[4])+"<br>Difference: "+money(diff)};
   },
   function(){
     return choice("You have a bond fund (interest, fully taxed) and a stock fund (mostly capital gains). Only room for one in your TFSA. Which goes in it, all else equal?","The bond fund",
       [["The stock fund","Interest is taxed more heavily than capital gains, so sheltering it saves more."],["It doesn't matter","Different income is taxed differently, so it does."]],
-      "Shelter the most heavily taxed income first. This is called asset location.");
+      "Interest is fully taxed; capital gains only half<br>Sheltering the bond fund saves more<br>Shelter the most heavily taxed income first: asset location");
   }
 ]},
 "bond-basics":{name:"How bonds work",gens:[
@@ -4644,51 +4644,72 @@ var UNITS=[
 {id:"tax",title:"Taxes and registered accounts",blurb:"Brackets, deductions, RRSP vs. TFSA, and tax drag (Canadian accounts).",lessons:[
 
 {id:"tax-1",title:"Marginal vs. average tax rate",skill:"tax-marginal",steps:[
-  {fig:{k:"bars",items:[["First $50k",20],["$50k–$100k",30,"fc2"],["Above $100k",40,"fbad"]],u:"%",dp:0,lw:100,note:"Example brackets. Each rate taxes only its own slice."},t:"read",html:"<p>Income tax uses <b>brackets</b>, and each rate applies only to the <b>slice</b> of income inside its bracket.</p><p>This unit uses simple <b>example</b> brackets, not real ones (real rates change every year, and there are federal and provincial ones):</p><p class='ex'>20% on the first $50,000<br>30% on $50,000 to $100,000<br>40% above $100,000</p>",
+  {t:"read",html:"<p>Taxes are the biggest expense most people never calculate. This unit uses percentages (Unit 1) and compounding (Unit 2) to answer questions like:</p><p><b>Does a raise ever cost me money? Is a deduction or a credit worth more? RRSP or TFSA?</b></p><p>The numbers here are simple <b>example</b> rates, not real ones, so you can focus on how the rules work.</p>"},
+  {fig:{k:"bars",items:[["First $50k",20],["$50k–$100k",30,"fc2"],["Above $100k",40,"fbad"]],u:"%",dp:0,lw:100,note:"Example brackets. Each rate taxes only its own slice."},t:"read",html:"<p>Income tax uses <b>brackets</b>. Your income is cut into <b>slices</b>, and each slice is taxed at its own rate.</p><p>The example brackets for this whole unit:</p><p class='ex'>20% on the first $50,000<br>30% on the slice from $50,000 to $100,000<br>40% on anything above $100,000</p><p>(Real brackets change every year, and Canada has federal and provincial ones.)</p>",
     code:"const brackets = [[50000, 0.2], [100000, 0.3], [Infinity, 0.4]];\nlet tax = 0, lo = 0;\nfor (const [hi, rate] of brackets) {\n  if (income > lo) tax += (Math.min(income, hi) - lo) * rate;\n  lo = hi;\n}"},
-  {t:"read",html:"<p>Drag the income. The <b>marginal</b> rate is what the next dollar pays. The <b>average</b> rate is total tax ÷ income, and it's always lower.</p>",widget:"brackets"},
-  {t:"num",q:"With the example brackets, how much tax is owed on $75,000?",a:17500,pre:"$",hints:[[22500,"That charges 30% on all of it. The first $50,000 is at 20%."],[15000,"Only the first $50,000 is at 20%. The next $25,000 is at 30%."]],why:"50,000 × 0.2 + 25,000 × 0.3 = 10,000 + 7,500 = $17,500"},
-  {t:"num",q:"What's the average tax rate on that $75,000?",a:23.33,post:"%",tol:0.05,hints:[[30,"That's the marginal rate on the last dollar. Average = 17,500 ÷ 75,000."]],why:"17,500 ÷ 75,000 ≈ 23.3%"},
+  {t:"read",html:"<p>To find the tax: cut the income into slices, tax each slice, add them up.</p>"
+    +we("How much tax on $60,000?",["Slice 1: the first $50,000 at 20% → 50,000 × 0.2 = $10,000","Slice 2: the remaining $10,000 at 30% → 10,000 × 0.3 = $3,000","Nothing is above $100,000, so there's no 40% slice","Total: 10,000 + 3,000 = <b>$13,000</b>"])},
+  {fig:{k:"chain",nodes:["$90,000","first $50,000","next $40,000"],ops:["split","the rest"]},t:"num",q:"With the example brackets, how much tax is owed on $90,000?",a:22000,pre:"$",hints:[[27000,"That charges 30% on all of it. The first $50,000 is only at 20%."],[18000,"Only the first $50,000 is at 20%. The next $40,000 is at 30%."],[12000,"That's just the second slice. Add the first slice's tax too."]],why:"First $50,000 at 20%: 50,000 × 0.2 = $10,000<br>Next $40,000 at 30%: 40,000 × 0.3 = $12,000<br>Total: 10,000 + 12,000 = $22,000"},
+  {t:"read",html:"<p>Two different \"tax rates\" describe the same person:</p><p><b>Marginal rate</b>: the rate on your <b>next</b> dollar, i.e. your top bracket.<br><b>Average rate</b>: total tax ÷ total income. It's always lower, because the lower slices pay less.</p>"
+    +we("Marginal and average rate on $60,000 (tax $13,000)",["Marginal: $60,000 is in the 30% bracket, so the next dollar pays <b>30%</b>","Average: 13,000 ÷ 60,000 = 0.2167 → <b>21.7%</b>"])},
+  {t:"num",q:"Tax on $90,000 is $22,000. What's the <b>average</b> tax rate?",a:24.44,post:"%",tol:0.05,hints:[[30,"That's the marginal rate, on the last dollar. Average = 22,000 ÷ 90,000."],[0.24,"Turn the decimal into a percent: × 100."]],why:"Average = total tax ÷ income<br>22,000 ÷ 90,000 = 0.2444<br>× 100 = 24.44%"},
+  {t:"read",html:"<p>Drag the income. Watch the marginal rate jump at each bracket line, while the average rate rises smoothly underneath it.</p>",widget:"brackets"},
   {t:"choice",q:"A raise pushes you into a higher bracket. What happens to your take-home pay?",opts:["It still goes up: only the new dollars pay the higher rate","It can go down, because all your income is now taxed more","It stays the same"],a:0,
-    fb:{1:"A common myth. Brackets tax slices, so the rest of your income is taxed exactly as before.",2:"You keep part of every extra dollar."},why:"A raise into a higher bracket never lowers your take-home pay."},
+    fb:{1:"A common myth. Brackets tax slices, so the rest of your income is taxed exactly as before.",2:"You keep part of every extra dollar."},why:"Only the dollars above the bracket line pay the higher rate<br>Everything below is taxed exactly as before<br>So a raise never lowers your take-home pay"},
   {t:"gen",n:3}
 ]},
 
 {id:"tax-2",title:"Deductions vs. credits",skill:"tax-deduct",steps:[
-  {fig:{k:"bars",items:[["$2,000 deduction",600],["$500 credit",500,"fc2"]],u:"$",dp:0,lw:116,note:"Tax saved at a 30% marginal rate"},t:"read",html:"<p>A <b>deduction</b> lowers your <b>taxable income</b>. It saves tax at your marginal rate.</p><p class='ex'>$2,000 deduction at a 30% marginal rate → saves $600</p><p>A <b>credit</b> comes straight off your <b>tax</b>.</p><p class='ex'>$500 credit → saves $500</p>",code:"const deductionSaves = deduction * marginalRate;\nconst creditSaves = credit;"},
-  {t:"num",q:"Your marginal rate is 40%. A $3,000 deduction saves how much tax?",a:1200,pre:"$",hints:[[3000,"A deduction cuts income, not tax. It saves 40% of 3,000."],[1800,"That's what it still costs you. The saving is 40%."]],why:"0.4 × 3,000 = $1,200"},
+  {t:"read",html:"<p>Two things can lower your tax bill, and they work differently:</p><p>A <b>deduction</b> lowers your <b>taxable income</b>. The tax you save is the deduction × your marginal rate, because it removes dollars from your top slice.</p><p>Examples: RRSP contributions, union dues, child care costs.</p>"
+    +we("Marginal rate 30%. How much does a $2,000 deduction save?",["The deduction removes $2,000 from your top slice","That slice was taxed at 30%","Saving: 2,000 × 0.3 = <b>$600</b>"]),code:"const deductionSaves = deduction * marginalRate;"},
+  {t:"num",q:"Your marginal rate is 40%. A $3,000 deduction saves how much tax?",a:1200,pre:"$",hints:[[3000,"A deduction cuts income, not tax. It saves 40% of 3,000."],[1800,"That's what the deduction still costs you. The saving is 40%."]],why:"The deduction removes $3,000 taxed at 40%<br>0.4 × 3,000 = $1,200"},
+  {fig:{k:"bars",items:[["$2,000 deduction",600],["$500 credit",500,"fc2"]],u:"$",dp:0,lw:116,note:"Tax saved at a 30% marginal rate"},t:"read",html:"<p>A <b>credit</b> comes straight off your <b>tax bill</b>, dollar for dollar. It saves the same amount whatever your income.</p>"
+    +we("Marginal rate 30%. A $2,000 deduction or a $500 credit?",["Deduction: 2,000 × 0.3 = $600 saved","Credit: $500 off the tax = $500 saved","<b>The deduction</b> saves more here. At a 20% rate it would save only $400, and the credit would win."]),code:"const creditSaves = credit;"},
   {t:"choice",q:"Marginal rate 20%. Which saves more: a $2,000 deduction or a $500 credit?",opts:["The $500 credit","The $2,000 deduction","They save the same"],a:0,
-    fb:{1:"The deduction saves 20% × 2,000 = $400. The credit saves $500.",2:"$400 vs $500."},why:"Deduction: $400. Credit: $500."},
+    fb:{1:"The deduction saves 20% × 2,000 = $400. The credit saves $500.",2:"Work out each: $400 vs $500."},why:"Deduction: 2,000 × 0.2 = $400<br>Credit: $500<br>The credit saves more"},
   {t:"gen",n:3}
 ]},
 
 {id:"tax-3",title:"RRSP vs. TFSA",skill:"tax-reg",steps:[
-  {t:"read",html:"<p>Two Canadian accounts let investments grow without yearly tax:</p><p><b>RRSP</b>: contributions are <b>deducted</b> now. Withdrawals are <b>taxed</b> as income later. Room is 18% of last year's earned income, up to a yearly maximum.</p><p><b>TFSA</b>: no deduction going in. Growth and withdrawals are <b>tax-free</b>. Room builds every year from age 18, and what you withdraw comes back as room the next year.</p>"},
-  {t:"read",html:"<p>Compare $1,000 of pre-tax income, a tax rate t, and growth factor G:</p><p class='ex'>TFSA: 1,000 × (1 − t) × G<br>RRSP: 1,000 × G × (1 − t)</p><p>Multiplication doesn't care about order, so <b>with the same tax rate now and later, they come out identical</b>. The RRSP wins if your rate in retirement is lower; the TFSA wins if it's higher.</p>",
+  {t:"read",html:"<p>Canada has two main accounts where investments grow with <b>no yearly tax</b>. They differ in <b>when</b> you pay tax:</p><p><b>RRSP</b>: contributions are a <b>deduction</b> now. Withdrawals are <b>taxed</b> as income later. Room is 18% of last year's earned income, up to a yearly maximum.</p><p><b>TFSA</b>: no deduction going in. Growth and withdrawals are <b>tax-free</b>. Room builds every year from age 18, and what you withdraw comes back as room the next year.</p>"},
+  {t:"read",html:"<p><b>TFSA</b>: pay tax first, invest what's left, never pay tax again.</p>"
+    +we("$2,000 of income, 25% tax now, into a TFSA that doubles (×2). What do you withdraw?",["Pay tax first: 2,000 × 0.75 = $1,500 left","Invest it: 1,500 × 2 = $3,000","Withdrawals are tax-free: you keep <b>$3,000</b>"])},
+  {fig:{k:"chain",nodes:["$5,000","after tax","?"],ops:["− 30% tax","× 3.207"]},t:"num",q:"$5,000 of income, 30% tax now, invested in a TFSA that grows ×3.207 over 20 years. What can you withdraw tax-free?",a:11224.5,pre:"$",tol:5,hints:[[16035,"The TFSA takes after-tax money: tax comes off the $5,000 first."],[3500,"That's what goes in. Now let it grow ×3.207."]],why:"Tax first: 5,000 × 0.7 = $3,500<br>Grow: 3,500 × 3.207 = $11,224.50<br>Withdraw tax-free: $11,224.50"},
+  {t:"read",html:"<p><b>RRSP</b>: invest the whole amount now (the deduction cancels the tax), and pay tax when you take it out.</p>"
+    +we("$2,000 into an RRSP, grows ×2, 25% tax on withdrawal. What do you keep?",["No tax now: invest all $2,000","Grow: 2,000 × 2 = $4,000","Tax on the way out: 4,000 × 0.75 = <b>$3,000</b>","Same as the TFSA, because the tax rate was 25% both times"])},
+  {fig:{k:"chain",nodes:["$5,000","grown","?"],ops:["× 3.207","− 20% tax"]},t:"num",q:"Same $5,000 into an RRSP instead (no tax now), grows ×3.207, and you pay 20% tax on withdrawal in retirement. What do you keep?",a:12828,pre:"$",tol:5,hints:[[16035,"RRSP withdrawals are taxed: take off 20%."],[11224.5,"That's the TFSA result. Here the tax is 20%, at the end."]],why:"No tax now: invest all $5,000<br>Grow: 5,000 × 3.207 = $16,035<br>Tax on the way out: 16,035 × 0.8 = $12,828<br>More than the TFSA, because the rate dropped from 30% to 20%"},
+  {t:"read",html:"<p>Why do they match when the rate is the same? Both are just three multiplications, in a different order:</p><p class='ex'>TFSA: income × (1 − t<sub>now</sub>) × growth<br>RRSP: income × growth × (1 − t<sub>later</sub>)</p><p>Order doesn't matter in multiplication, so <b>only the two tax rates decide</b>: lower rate later → RRSP wins; higher rate later → TFSA wins.</p>",
     code:"const tfsa = income * (1 - tNow) * growth;\nconst rrsp = income * growth * (1 - tLater);\n// tNow === tLater → tfsa === rrsp"},
-  {fig:{k:"chain",nodes:["$5,000","$3,500","?"],ops:["− 30% tax","× 3.207"]},t:"num",q:"$5,000 of income, 30% tax now, invested in a TFSA that grows ×3.207 over 20 years. What can you withdraw tax-free?",a:11224.5,pre:"$",tol:5,hints:[[16035,"The TFSA takes after-tax money: invest $3,500, not $5,000."]],why:"5,000 × 0.7 × 3.207 = $11,224.50"},
-  {fig:{k:"chain",nodes:["$5,000","?","?"],ops:["× 3.207","− 20% tax"]},t:"num",q:"Same $5,000 into an RRSP instead (no tax now), grows ×3.207, and you pay 20% tax on withdrawal in retirement. What do you keep?",a:12828,pre:"$",tol:5,hints:[[16035,"RRSP withdrawals are taxed: take off 20%."],[11224.5,"That's the TFSA result. Here the tax is 20% at the end."]],why:"5,000 × 3.207 × 0.8 = $12,828: more, because the tax rate dropped from 30% to 20%."},
   {t:"read",html:"<p>There's also the <b>FHSA</b>, for a first home: deductible going in like an RRSP, and tax-free coming out like a TFSA when used for a qualifying home purchase.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"tax-4",title:"Taxes on investment income",skill:"tax-invest",steps:[
-  {t:"read",html:"<p>Outside a registered account, different investment income is taxed differently:</p><p><b>Interest</b> is fully taxed at your marginal rate.<br><b>Capital gains</b>: currently only <b>half</b> of a gain is taxable (the inclusion rate), and only when you sell.<br><b>Canadian dividends</b> get a dividend tax credit, so they're taxed less than interest.</p><p>Rules like the inclusion rate can change, so check current ones before acting.</p>"},
-  {fig:{k:"chain",nodes:["$10,000 gain","$5,000","?"],ops:["× ½ taxable","× 40%"]},t:"num",q:"You sell for a $10,000 capital gain. Half is taxable, and your marginal rate is 40%. How much tax?",a:2000,pre:"$",hints:[[4000,"Only half the gain is taxable: 10,000 × 0.5 first."],[5000,"That's the taxable part. Multiply by 40%."]],why:"10,000 × 0.5 × 0.4 = $2,000"},
-  {t:"num",q:"$1,000 of interest at the same 40% rate. What do you keep?",a:600,pre:"$",hints:[[800,"Interest isn't like capital gains: all of it is taxed."],[400,"That's the tax. Keep the rest."]],why:"1,000 × 0.6 = $600"},
+  {t:"read",html:"<p>Outside a registered account (a <b>regular</b> or non-registered account), different kinds of investment income are taxed differently:</p><p><b>Interest</b>: fully taxed at your marginal rate, every year.<br><b>Capital gains</b> (selling for more than you paid): currently only <b>half</b> of the gain is taxable (the inclusion rate), and only when you sell.<br><b>Canadian dividends</b>: get a dividend tax credit, so they're taxed less than interest.</p><p>Rules like the inclusion rate can change, so check current ones before acting.</p>"},
+  {t:"read",html:"<p>For a capital gain: halve it, then apply your marginal rate.</p>"
+    +we("A $4,000 capital gain at a 30% marginal rate. How much tax?",["Taxable part: 4,000 × 0.5 = $2,000","Tax: 2,000 × 0.3 = <b>$600</b>","So the gain is effectively taxed at 15%, half your rate"])},
+  {fig:{k:"chain",nodes:["$10,000 gain","taxable part","?"],ops:["× ½","× 40%"]},t:"num",q:"You sell for a $10,000 capital gain. Half is taxable, and your marginal rate is 40%. How much tax?",a:2000,pre:"$",hints:[[4000,"Only half the gain is taxable: 10,000 × 0.5 first."],[5000,"That's the taxable part. Multiply by 40%."]],why:"Taxable part: 10,000 × 0.5 = $5,000<br>Tax: 5,000 × 0.4 = $2,000"},
+  {t:"read",html:"<p>Interest has no discount: the whole amount is taxed. What you keep is (1 − rate) of it.</p>"
+    +we("$500 of interest at a 30% marginal rate. What do you keep?",["Tax: 500 × 0.3 = $150","Keep: 500 − 150 = <b>$350</b>","Shortcut: 500 × 0.7 = $350"])},
+  {t:"num",q:"$1,000 of interest at a 40% marginal rate. What do you keep?",a:600,pre:"$",hints:[[800,"Interest isn't like capital gains: all of it is taxed."],[400,"That's the tax. Keep the rest."]],why:"Tax: 1,000 × 0.4 = $400<br>Keep: 1,000 − 400 = $600"},
   {t:"gen",n:3}
 ]},
 
 {id:"tax-5",title:"Tax drag",skill:"tax-drag",steps:[
-  {t:"read",html:"<p>Tax taken from returns every year shrinks the rate you compound at. That's <b>tax drag</b>.</p><p class='ex'>7% interest taxed at 40% → 4.2% after tax</p><p>Over decades the gap compounds: Unit 2 meets Unit 10.</p>",widget:"drag",code:"const afterTax = r * (1 - taxRate);\nconst taxable = Math.pow(1 + afterTax, years);\nconst sheltered = Math.pow(1 + r, years);"},
-  {t:"num",q:"A 5% return is taxed at 30% every year. What's the after-tax return?",a:3.5,post:"%",tol:0.01,hints:[[2,"Take 30% of the return, not 3 points: 5 × 0.7."],[1.5,"That's the tax. What's left is 5 − 1.5."]],why:"5 × 0.7 = 3.5%"},
+  {t:"read",html:"<p>In a regular account, tax taken from your returns <b>every year</b> shrinks the rate you compound at. That's <b>tax drag</b>.</p><p>The after-tax return is the return × (1 − tax rate).</p>"
+    +we("7% interest, taxed at 40% each year. What's the after-tax return?",["You keep 1 − 0.4 = 0.6 of each year's return","7 × 0.6 = <b>4.2%</b>","Not 7 − 4 = 3%: the tax is 40% <i>of</i> the return, not 40 points"]),code:"const afterTax = r * (1 - taxRate);"},
+  {t:"num",q:"A 5% return is taxed at 30% every year. What's the after-tax return?",a:3.5,post:"%",tol:0.01,hints:[[2,"Take 30% of the return, not 3 points: 5 × 0.7."],[1.5,"That's the tax. What's left is 5 − 1.5."]],why:"You keep 1 − 0.3 = 0.7 of the return<br>5 × 0.7 = 3.5%"},
+  {t:"read",html:"<p>Over decades the gap compounds, because the lower rate is applied again and again (Unit 2). Drag the sliders to see a sheltered account pull away from a taxed one.</p>",widget:"drag",code:"const taxable = Math.pow(1 + afterTax, years);\nconst sheltered = Math.pow(1 + r, years);"},
+  {t:"read",html:"<p>If you can't shelter everything, put the <b>most heavily taxed</b> income inside the TFSA or RRSP. This is called <b>asset location</b>.</p>"
+    +we("A GIC (interest) or a stock fund (mostly gains): which goes in the TFSA? Rate 40%, both return 6%.",["GIC outside: 6 × 0.6 = 3.6% after tax, a loss of 2.4 points","Stock fund outside: half taxed, 6 − 6 × 0.5 × 0.4 = 4.8%, a loss of 1.2 points","Sheltering the GIC saves more: <b>put the GIC in the TFSA</b>"])},
   {t:"choice",q:"You can shelter only one fund in your TFSA: a bond fund (interest) or a stock fund (mostly capital gains). Which, all else equal?",opts:["The bond fund","The stock fund","It doesn't matter"],a:0,
-    fb:{1:"Interest is taxed more heavily than capital gains, so sheltering it saves more.",2:"Different income is taxed differently."},why:"Shelter the most heavily taxed income first: asset location."},
+    fb:{1:"Interest is taxed more heavily than capital gains, so sheltering it saves more.",2:"Different income is taxed differently."},why:"Interest is fully taxed; capital gains only half<br>Sheltering the bond fund saves more tax<br>Shelter the most heavily taxed income first: asset location"},
   {t:"read",html:"<p>Rules of thumb (not personal advice): use registered room first; pick RRSP vs. TFSA by comparing your tax rate now with what you expect later; keep the most heavily taxed income sheltered. For your own situation, check the CRA's current rules or ask a fee-only planner.</p>"},
   {t:"gen",n:3}
 ]}
 
 ]},
+
 {id:"bond",title:"Bonds and yields",blurb:"Coupons, prices, yields, and why bond prices fall when rates rise.",lessons:[
 
 {id:"bond-1",title:"How a bond works",skill:"bond-basics",steps:[

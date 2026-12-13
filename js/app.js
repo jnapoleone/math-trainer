@@ -938,7 +938,7 @@ var WIDGETS={
   },
   drag:function(root){
     root.innerHTML='<div class="trio" id="gt"></div><svg class="chart" viewBox="0 0 320 190" id="gc" role="img" aria-label="Sheltered versus taxed growth"></svg><div class="legend"><span class="k1">TFSA (no tax)</span><span class="k2">Taxed yearly</span></div>'
-      +slider("gr","Return:",2,10,0.5,6,"%")+slider("gx","Tax rate on it:",0,50,5,40,"%")+slider("gy","Years:",5,40,1,30);
+      +slider("gr","Return:",2,10,0.5,6,"%")+slider("gx","Tax rate on it:",0,50,5,35,"%")+slider("gy","Years:",5,40,1,30);
     var svg=root.querySelector("#gc"),W=290,H=160,x0=24,y0=176;
     bind(root,["gr","gx","gy"],function(){
       var r=val(root,"gr")/100,x=val(root,"gx")/100,n=val(root,"gy"),a=r*(1-x),S=[],T=[];
