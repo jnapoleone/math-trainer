@@ -895,7 +895,7 @@ var WIDGETS={
     });
   },
   bondprice:function(root){
-    root.innerHTML='<div class="trio" id="bpt"></div><svg class="chart" viewBox="0 0 320 180" id="bpc" role="img" aria-label="Bond price against market yield"></svg>'+slider("bc","Coupon:",1,8,0.5,5,"%")+slider("by","Market yield:",1,10,0.25,4,"%")+slider("bn","Years to maturity:",1,30,1,5);
+    root.innerHTML='<div class="trio" id="bpt"></div><svg class="chart" viewBox="0 0 320 180" id="bpc" role="img" aria-label="Bond price against market yield"></svg>'+slider("bc","Coupon:",1,8,0.5,4.5,"%")+slider("by","Market yield:",1,10,0.25,4,"%")+slider("bn","Years to maturity:",1,30,1,5);
     var svg=root.querySelector("#bpc"),W=270,H=140,x0=44,y0=160;
     function price(c,y,n){return y===0?1000+1000*c*n:1000*c*(1-Math.pow(1+y,-n))/y+1000*Math.pow(1+y,-n)}
     bind(root,["bc","by","bn"],function(){
