@@ -652,7 +652,7 @@ var WIDGETS={
     });
   },
   minpay:function(root){
-    root.innerHTML='<div id="mpg"></div>'+slider("mpb","Balance ($):",500,10000,250,3000)+slider("mpp","Minimum (% of balance):",1,5,0.5,3,"%")+slider("mpf","Your fixed payment ($):",25,600,5,90)+'<p class="muted small">At 19.99%. The minimum is never below $10.</p>';
+    root.innerHTML='<div id="mpg"></div>'+slider("mpb","Balance ($):",500,10000,250,3500)+slider("mpp","Minimum (% of balance):",1,5,0.5,3,"%")+slider("mpf","Your fixed payment ($):",25,600,5,100)+'<p class="muted small">At 19.99%. The minimum is never below $10.</p>';
     function run(B,pct,fixed){var b=B,m=0,int=0,path=[B];while(b>0.005&&m<1200){var i=b*19.99/1200;int+=i;b+=i;var p=fixed||Math.max(b*pct/100,10);if(p<=i&&fixed)return[Infinity,Infinity,path];b-=Math.min(p,b);m++;if(m%6===0||b<=0.005)path.push(Math.max(0,b))}return[m,int,path]}
     bind(root,["mpb","mpp","mpf"],function(){
       var B=val(root,"mpb"),a=run(B,val(root,"mpp"),0),f=run(B,0,val(root,"mpf"));

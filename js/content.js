@@ -2602,14 +2602,14 @@ var SKILLS={
   function(){
     var A=pick([19.99,20.99,22.99,24.99]),a=r4(A/365);
     return{t:"num",q:"A card charges "+A+"% a year, worked out daily. What's the daily rate, in percent? (4 decimals)",a:a,post:"%",tol:0.0002,
-      hints:[[r4(A/12),"That's monthly. Cards charge daily: ÷ 365."]],why:A+"% ÷ 365 = "+fmt(a,4)+"% a day"};
+      hints:[[r4(A/12),"That's monthly. Cards charge daily: ÷ 365."]],why:"Daily rate = yearly rate ÷ 365<br>"+A+"% ÷ 365 = "+fmt(a,4)+"% a day"};
   },
   function(){
     var B=pick([800,1200,1500,2400,3000,5000]),A=pick([19.99,20.99,22.99]),d=pick([30,31]),a=r2(B*A/100/365*d);
     return{t:"num",q:"You carry an average daily balance of "+money(B)+" for a "+d+"-day statement at "+A+"%. About how much interest is charged?",a:a,pre:"$",tol:0.02,
       fig:{k:"chain",nodes:[money(B),"?"],ops:["× "+A+"% ÷ 365 × "+d]},
       hints:[[r2(B*A/100),"That's a full year. Use the daily rate × "+d+" days."],[r2(B*A/100/12),"Close: cards use the daily rate. "+A+"% ÷ 365 × "+d+"."]].filter(function(h){return Math.abs(h[0]-a)>0.02}),
-      why:money(B)+" × "+A+"% ÷ 365 × "+d+" = "+money(a)};
+      why:"balance × rate ÷ 365 × days<br>"+money(B)+" × "+r4(A/100)+" = "+money(r2(B*A/100))+" a year<br>÷ 365 × "+d+" = "+money(a)};
   },
   function(){
     var S=pick([600,900,1500,2000]),P=pick(["all of it","all but $50","the minimum"]);
@@ -2617,7 +2617,7 @@ var SKILLS={
     return choice("Your statement balance of "+money(S)+" is due. You pay "+P+" by the due date. How much interest do this month's purchases cost?",right,
       P==="all of it"?[["Interest from the day of each purchase","Paying the full statement balance by the due date keeps the grace period: no interest."],["A month of interest on "+money(S),"No interest at all when the full balance is paid on time."]]
       :[["None: you paid most of it","The grace period only applies when the <b>full</b> balance is paid. Leave any of it and interest runs from each purchase date."],["Interest only on what's left unpaid","Interest is charged on the purchases from the day you made them, not only on the leftover."]],
-      "Pay the full statement balance by the due date and purchases cost no interest. Carry any balance and you lose that grace period.");
+      "Full statement balance paid by the due date: purchases cost no interest<br>Leave any of it unpaid and you lose that grace period<br>"+(P==="all of it"?"You paid all of it, so: none":"You paid "+P+", so interest runs from each purchase date"));
   }
 ]},
 
@@ -2625,23 +2625,23 @@ var SKILLS={
   function(){
     var B=pick([1500,2500,3000,4000,6000]),p=pick([2,3]),a=Math.max(10,r2(B*p/100));
     return{t:"num",q:"Your card's minimum payment is "+p+"% of the balance or $10, whichever is more. Your balance is "+money(B)+". What's the minimum payment?",a:a,pre:"$",
-      hints:[[10,"Take "+p+"% of "+money(B)+": it's more than $10."]],why:p+"% × "+money(B)+" = "+money(a)};
+      hints:[[10,"Take "+p+"% of "+money(B)+": it's more than $10."]],why:p+"% × "+money(B)+" = "+money(a)+"<br>That's more than $10, so the minimum is "+money(a)};
   },
   function(){
     var B=pick([1000,2000,3000,5000]),A=pick([19.99,22.99]),p=2,m=r2(B*p/100),i=r2(B*A/1200),a=r2(m-i);
     return{t:"num",q:"Balance "+money(B)+" at "+A+"%. The minimum is 2% of the balance: "+money(m)+". This month's interest is about "+money(i)+". How much of the minimum actually reduces the debt?",a:a,pre:"$",tol:0.02,
       fig:{k:"split",parts:[["Interest",i,"fbad"],["Debt paid down",a,"fgood"]],u:"$",nopct:true,total:"Minimum payment"},
-      hints:[[m,"Interest comes off first: subtract "+money(i)+"."]],why:money(m)+" − "+money(i)+" = "+money(a)+". Barely a dent: that's the trap."};
+      hints:[[m,"Interest comes off first: subtract "+money(i)+"."]],why:"Interest comes out first<br>"+money(m)+" − "+money(i)+" = "+money(a)+"<br>Barely a dent: that's the trap"};
   },
   function(){
     var c=pick([[3000,90,50,1414],[3000,150,25,679],[5000,150,50,2357],[2000,100,25,453],[4000,200,25,906]]);
     return{t:"num",q:"You owe "+money(c[0])+" at 19.99% and pay a fixed "+money(c[1])+" a month, which takes about "+c[2]+" months. About how much interest do you pay?",a:c[3],pre:"$",tol:Math.max(30,c[3]*0.03),
-      hints:[[c[1]*c[2],"That's everything you pay. Subtract the "+money(c[0])+" borrowed."]],why:"About "+c[2]+" × "+money(c[1])+" − "+money(c[0])+" ≈ "+money(c[3])+" (a bit less, since the last payment is smaller)."};
+      hints:[[c[1]*c[2],"That's everything you pay. Subtract the "+money(c[0])+" borrowed."]],why:"Paid: about "+c[2]+" × "+money(c[1])+" = "+money(c[2]*c[1])+"<br>Minus the "+money(c[0])+" borrowed ≈ "+money(c[2]*c[1]-c[0])+"<br>Really about "+money(c[3])+", since the last payment is smaller"};
   },
   function(){
     return choice("Why does paying only the minimum take so long?","The minimum shrinks as the balance shrinks, so most of each payment keeps going to interest",
       [["Card companies add a penalty for minimum payments","No penalty: the maths alone does it."],["The interest rate rises over time","The rate stays the same; the payment falls."]],
-      "A minimum that's a % of the balance falls as you pay, so it never gets ahead. Fix a dollar amount and keep paying it.");
+      "The minimum is a % of the balance, so it falls as you pay<br>Most of each smaller payment still goes to interest<br>Fix a dollar amount and keep paying it");
   }
 ]},
 
@@ -2649,18 +2649,18 @@ var SKILLS={
   function(){
     var X=pick([200,400,500,1000]),f=3.5,pf=pick([1,0]),A=22.99,d=pick([20,30,45]),fee=pf?Math.max(f,r2(X*0.01)):f,a=r2(fee+X*A/100/365*d);
     return{t:"num",q:"You take a "+money(X)+" cash advance. Fee: "+(pf?"1% or $3.50, whichever is more":"$3.50")+". Interest: "+A+"% a year, from the same day (no grace period). You repay it after "+d+" days. Total cost?",a:a,pre:"$",tol:0.05,
-      hints:[[fee,"Add the interest for "+d+" days too."],[r2(X*A/100/365*d),"Add the "+money(fee)+" fee."]],why:money(fee)+" fee + "+money(X)+" × "+A+"% ÷ 365 × "+d+" = "+money(a)};
+      hints:[[fee,"Add the interest for "+d+" days too."],[r2(X*A/100/365*d),"Add the "+money(fee)+" fee."]],why:"Fee: "+(pf?"1% × "+money(X)+" = "+money(r2(X*0.01))+(X*0.01<f?", below $3.50, so $3.50":""):"$3.50")+"<br>Interest: "+money(X)+" × "+r4(A/100)+" ÷ 365 × "+d+" = "+money(r2(X*A/100/365*d))+"<br>Total: "+money(fee)+" + "+money(r2(X*A/100/365*d))+" = "+money(a)};
   },
   function(){
     var X=pick([300,500,1200,2000]),f=pick([2.5,2.7,3]),a=r2(X*f/100);
     return{t:"num",q:"You spend "+money(X)+" in US dollars abroad on a card with a "+f+"% foreign transaction fee. How much is the fee, in dollars? (Ignore the exchange rate.)",a:a,pre:"$",
-      hints:[[f,"That's the rate. Take "+f+"% of "+money(X)+"."]],why:f+"% × "+money(X)+" = "+money(a)+". Some cards charge no foreign transaction fee."};
+      hints:[[f,"That's the rate. Take "+f+"% of "+money(X)+"."]],why:f+"% × "+money(X)+" = "+money(a)+"<br>Some cards charge no foreign transaction fee"};
   },
   function(){
     var c=pick([[120,1.5,0.5],[139,2,1],[99,1.25,0.5],[150,2,0.5]]),a=r2(c[0]/((c[1]-c[2])/100));
     return{t:"num",q:"Card A has a $"+c[0]+" annual fee and "+c[1]+"% cash back. Card B is free with "+c[2]+"% back. How much must you spend a year for card A to break even?",a:a,pre:"$",tol:1,
       fig:{k:"chain",nodes:["$"+c[0]+" fee","?"],ops:["÷ "+r2(c[1]-c[2])+"% extra back"]},
-      hints:[[r2(c[0]/(c[1]/100)),"Card B pays "+c[2]+"% too. Divide by the <b>difference</b>: "+r2(c[1]-c[2])+"%."]],why:"$"+c[0]+" ÷ "+r2(c[1]-c[2])+"% = "+money(a)+" a year. Spend less and the free card wins."};
+      hints:[[r2(c[0]/(c[1]/100)),"Card B pays "+c[2]+"% too. Divide by the <b>difference</b>: "+r2(c[1]-c[2])+"%."]],why:"Extra rate: "+c[1]+"% − "+c[2]+"% = "+r2(c[1]-c[2])+"%<br>$"+c[0]+" ÷ "+r4((c[1]-c[2])/100)+" = "+money(a)+" a year<br>Spend less and the free card wins"};
   }
 ]},
 
@@ -2668,19 +2668,19 @@ var SKILLS={
   function(){
     var S=pick([1500,2000,2500,3000]),r=pick([1,1.5,2]),a=r2(S*12*r/100);
     return{t:"num",q:"You put "+money(S)+" a month on a card paying "+r+"% cash back, and pay it in full. How much cash back a year?",a:a,pre:"$",
-      hints:[[r2(S*r/100),"That's one month. × 12."]],why:money(S)+" × 12 × "+r+"% = "+money(a)};
+      hints:[[r2(S*r/100),"That's one month. × 12."]],why:"A year's spending: "+money(S)+" × 12 = "+money(S*12)+"<br>× "+r+"% = "+money(a)};
   },
   function(){
     var S=pick([1500,2000,3000]),r=pick([1,2]),B=pick([2000,3000,5000]),A=19.99,a=r2(S*12*r/100-B*A/100);
     return{t:"num",q:"You earn "+r+"% back on "+money(S)+" a month of spending, but carry a "+money(B)+" balance at "+A+"% all year. What's your net gain (negative if a loss) for the year?",a:a,pre:"$",tol:1,
       fig:{k:"wf",items:[["Cash back",r2(S*12*r/100)],["Interest",-r2(B*A/100)]],u:"$",total:"Net",ask:true},
-      hints:[[r2(S*12*r/100),"Subtract the interest: "+money(r2(B*A/100))+"."]],why:money(r2(S*12*r/100))+" − "+money(r2(B*A/100))+" = "+money(a)+". Rewards only pay if you clear the balance every month."};
+      hints:[[r2(S*12*r/100),"Subtract the interest: "+money(r2(B*A/100))+"."]],why:"Cash back: "+money(S)+" × 12 × "+r+"% = "+money(r2(S*12*r/100))+"<br>Interest: "+money(B)+" × "+A+"% = "+money(r2(B*A/100))+"<br>Net: "+money(r2(S*12*r/100))+" − "+money(r2(B*A/100))+" = "+(a<0?"−":"")+money(Math.abs(a))+(a<0?"<br>Rewards only pay if you clear the balance every month":"<br>Still ahead, but clearing the balance would keep the whole "+money(r2(B*A/100))+" too")};
   },
   function(){
     var p=pick([1,1.5,2]),A=pick([19.99,20.99]);
     return choice("You can't pay the full balance this month. Is it worth buying more to earn "+p+"% back?","No: the "+A+"% interest is far more than the "+p+"% reward",
       [["Yes: free money is free money","It isn't free if it costs "+A+"% a year."],["Yes, if you buy enough","More spending means more interest, not less."]],
-      "Rewards are a small discount for people who pay in full. With a balance, interest swamps them.");
+      "Each $100 more earns $"+p+" back<br>But carried at "+A+"% it costs about $"+Math.round(A)+" a year<br>Rewards are a small discount for people who pay in full");
   }
 ]},
 
@@ -2690,18 +2690,18 @@ var SKILLS={
     return{t:"num",q:"Move "+money(B)+" from a "+A+"% card to a "+pr+"% promo for "+m+" months, with a "+f+"% transfer fee. If the balance stays the same, roughly how much do you save over those "+m+" months?",a:a,pre:"$",tol:Math.max(2,a*0.01),
       fig:{k:"bars",items:[["Stay at "+A+"%",old,"fbad"],["Transfer",nw,"fgood"]],u:"$",lw:96,vw:84},
       hints:[[old,"That's what staying costs. Subtract the transfer's cost: fee + promo interest."],[r2(old-B*pr/100*m/12),"Include the "+f+"% fee: "+money(B*f/100)+"."]].filter(function(h){return Math.abs(h[0]-a)>2}),
-      why:"Stay: "+money(B)+" × "+A+"% × "+m+"/12 = "+money(old)+". Transfer: "+money(B*f/100)+" fee + "+money(r2(B*pr/100*m/12))+" interest. Saving ≈ "+money(a)+"."};
+      why:"Stay: "+money(B)+" × "+A+"% × "+m+" ÷ 12 = "+money(old)+"<br>Transfer: "+money(B*f/100)+" fee + "+money(r2(B*pr/100*m/12))+" interest = "+money(nw)+"<br>Saving ≈ "+money(old)+" − "+money(nw)+" = "+money(a)};
   },
   function(){
     var B=pick([3000,4500,6000,8000]),m=pick([6,8,10,12]),a=Math.ceil(B/m);
     return{t:"num",q:"A "+money(B)+" balance transfer is at 0% for "+m+" months. How much a month clears it before the promo ends? (Round up to the dollar.)",a:a,pre:"$",
-      hints:[[B,"Spread it over "+m+" months."]],why:money(B)+" ÷ "+m+" ≈ "+money(a)+". After the promo the rate usually jumps to 20% or more, so plan to finish in time."};
+      hints:[[B,"Spread it over "+m+" months."]],why:money(B)+" ÷ "+m+" = "+money(r2(B/m))+(B%m?"<br>Round up: "+money(a):"")+"<br>After the promo the rate usually jumps to 20% or more, so plan to finish in time"};
   },
   function(){
     var L=pick([2000,5000,8000,10000]),u=pick([10,25,30,50,80]),B=L*u/100;
     return{t:"num",q:"Your card limit is "+money(L)+" and your statement balance is "+money(B)+". What's your credit utilization?",a:u,post:"%",
       fig:{k:"split",parts:[["Used",B,"fc2"],["Available",L-B,"fmuted"]],u:"$",nopct:true},
-      hints:[[r2(L/B*100),"Flip it: balance ÷ limit."]],why:money(B)+" ÷ "+money(L)+" = "+u+"%"+(u>30?". Above about 30% can weigh on a credit score.":". Lower is generally better for a credit score.")};
+      hints:[[r2(L/B*100),"Flip it: balance ÷ limit."]],why:"balance ÷ limit<br>"+money(B)+" ÷ "+money(L)+" = "+r2(u/100)+" = "+u+"%"+(u>30?"<br>Above about 30% can weigh on a credit score":"<br>Lower is generally better for a credit score")};
   }
 ]},
 
@@ -5585,46 +5585,69 @@ var UNITS=[
 {id:"cc",title:"Credit cards",blurb:"How card interest works, the minimum-payment trap, fees, rewards, balance transfers and utilization.",lessons:[
 
 {id:"cc-1",title:"How card interest works",skill:"cc-interest",steps:[
-  {t:"read",html:"<p>Card rates are quoted yearly (often around 20%) but charged <b>daily</b>:</p><p><span class='f'>interest = average daily balance × rate ÷ 365 × days</span></p><p class='ex'>$2,000 for 30 days at 19.99%: 2,000 × 0.1999 ÷ 365 × 30 ≈ $32.86</p>",
-    fig:{k:"chain",nodes:["19.99% a year","0.0548% a day"],ops:["÷ 365"]},code:"const daily = 0.1999 / 365;\nconst interest =\n  avgDailyBalance * daily * days;"},
-  {t:"num",q:"Average daily balance $1,500 for a 31-day statement at 19.99%. About how much interest?",a:25.47,pre:"$",tol:0.05,hints:[[299.85,"That's a full year. Use ÷ 365 × 31."],[24.99,"Close: cards use the daily rate, × 31 days."]],why:"1,500 × 0.1999 ÷ 365 × 31 ≈ $25.47"},
+  {t:"read",html:"<p>A credit card is either a free 3-week loan or one of the most expensive debts you can have. Which one depends on a few rules. This unit uses daily rates, percentages and the payoff maths from Unit 23 to answer:</p><p><b>What does a balance really cost? Why does the minimum payment take forever? Are cash advances, fees and rewards worth it? When does a balance transfer help?</b></p>"},
+  {t:"read",html:"<p>Card rates are quoted yearly (often around 20%) but charged <b>daily</b>. The daily rate is the yearly rate ÷ 365:</p>"
+    +we("A card at 21.99% a year",["21.99% ÷ 365 = <b>0.0602%</b> a day"]),
+    fig:{k:"chain",nodes:["19.99% a year","0.0548% a day"],ops:["÷ 365"]}},
+  {t:"read",html:"<p>Then interest for the statement is:</p><p><span class='f'>average daily balance × rate ÷ 365 × days</span></p>"
+    +we("$2,000 for 30 days at 19.99%",["Daily: 0.1999 ÷ 365 = 0.000548","× 2,000 = $1.095 a day","× 30 days ≈ <b>$32.86</b>"]),code:"const daily = 0.1999 / 365;\nconst interest =\n  avgDailyBalance * daily * days;"},
+  {t:"num",q:"Average daily balance $1,500 for a 31-day statement at 19.99%. About how much interest?",a:25.47,pre:"$",tol:0.05,hints:[[299.85,"That's a full year. Use ÷ 365 × 31."],[24.99,"Close: cards use the daily rate, × 31 days."]],why:"balance × rate ÷ 365 × days<br>1,500 × 0.1999 = $299.85 a year<br>÷ 365 × 31 ≈ $25.47"},
   {t:"read",html:"<p>The best feature of a card: the <b>grace period</b>. Pay the <b>full statement balance</b> by the due date and new purchases cost <b>no interest at all</b>.</p><p>Pay anything less and you lose it: interest is charged on those purchases <b>from the day you made them</b>, and new purchases start costing interest right away too.</p>"},
-  {t:"choice",q:"Your statement says $1,000, due on the 20th. You pay $950 on time. What happens?",opts:["You pay interest on the purchases from the day each was made","You pay interest only on the $50 left","No interest: you paid almost all of it"],a:0,fb:{1:"Partly paying loses the grace period, so the purchases themselves are charged interest from their dates.",2:"The grace period needs the full balance paid."},why:"Always pay the full statement balance if you can. Missing it by $50 costs far more than $50 × 20%."},
+  {t:"choice",q:"Your statement says $1,000, due on the 20th. You pay $950 on time. What happens?",opts:["You pay interest on the purchases from the day each was made","You pay interest only on the $50 left","No interest: you paid almost all of it"],a:0,fb:{1:"Partly paying loses the grace period, so the purchases themselves are charged interest from their dates.",2:"The grace period needs the full balance paid."},why:"The grace period needs the <b>full</b> statement balance paid<br>Miss it and the purchases are charged from their own dates<br>Missing by $50 costs far more than $50 × 20%"},
   {t:"gen",n:3}
 ]},
 
 {id:"cc-2",title:"The minimum payment trap",skill:"cc-min",steps:[
-  {t:"read",html:"<p>Minimum payments are usually a small % of the balance (say 3%, at least $10). As the balance shrinks, so does the minimum, so you never really get ahead.</p><p class='ex'>$3,000 at 19.99%, minimum 3%: first payment ≈ $90, then smaller each month. Debt-free in about <b>17 years</b>, paying about <b>$3,366</b> in interest.</p><p>Keep paying a fixed $90 instead: about <b>4 years</b> and <b>$1,414</b>.</p>",
-    fig:{k:"bars",items:[["Minimum only",3366,"fbad"],["Fixed $90",1414],["Fixed $150",679,"fgood"]],u:"$",lw:96,note:"Interest on $3,000 at 19.99%"}},
-  {t:"num",q:"Balance $2,000 at 19.99%. A 2% minimum is $40. This month's interest is about $33.32. How much of the $40 reduces the debt?",a:6.68,pre:"$",tol:0.02,hints:[[40,"Interest comes out first: subtract $33.32."]],why:"$40 − $33.32 = $6.68. Over 80% of the payment is interest."},
+  {t:"read",html:"<p>Minimum payments are usually a small % of the balance (say 3%), with a floor such as $10.</p>"
+    +we("Minimum is 3% or $10, whichever is more",["Balance $4,800: 3% × 4,800 = <b>$144</b>","Balance $250: 3% × 250 = $7.50, below the floor, so <b>$10</b>"])},
+  {t:"read",html:"<p>Interest comes out of the payment first. Only the rest reduces the debt.</p>"
+    +we("$2,500 at 19.99%, minimum 2%",["Minimum: 2% × 2,500 = $50","Interest: 2,500 × 0.1999 ÷ 12 = $41.65","Debt paid down: 50 − 41.65 = <b>$8.35</b>"])},
+  {t:"num",q:"Balance $2,000 at 19.99%. A 2% minimum is $40. This month's interest is about $33.32. How much of the $40 reduces the debt?",a:6.68,pre:"$",tol:0.02,hints:[[40,"Interest comes out first: subtract $33.32."]],why:"Interest comes out first<br>$40 − $33.32 = $6.68<br>Over 80% of the payment is interest"},
+  {t:"read",html:"<p>As the balance shrinks, so does the minimum, so you never really get ahead. A <b>fixed</b> payment keeps the same amount going in while the interest shrinks.</p>"
+    +we("$3,500 at 19.99%",["Minimum 3% only: about <b>18 years</b> and <b>$3,968</b> of interest","Fixed $100 a month: about <b>4½ years</b> and <b>$1,795</b>","Fixed $175 a month: about <b>2 years</b> and <b>$793</b>"]),
+    fig:{k:"bars",items:[["Minimum only",3968,"fbad"],["Fixed $100",1795],["Fixed $175",793,"fgood"]],u:"$",lw:96,note:"Interest on $3,500 at 19.99%"}},
+  {t:"read",html:"<p>To estimate the interest on a fixed payment: <span class='f'>months × payment − balance</span>. It's a slight overestimate, because the last payment is smaller.</p>"
+    +we("$3,500 at $175 a month takes about 25 months",["Paid: 25 × 175 = $4,375","Minus the $3,500 borrowed ≈ <b>$875</b> (really $793)"])},
   {t:"read",html:"<p>Compare the minimum with a fixed payment:</p>",widget:"minpay"},
-  {t:"choice",q:"What's the simplest way out of the minimum trap?",opts:["Pick a fixed dollar payment and keep paying it as the balance falls","Pay the minimum, but twice a year","Wait for the minimum to grow"],a:0,fb:{1:"Two minimums a year is far less than one fixed payment a month.",2:"The minimum shrinks as you pay; it won't grow unless you spend more."},why:"A fixed payment stays the same as the interest shrinks, so more of it hits the debt every month. And stop adding new purchases to the card."},
+  {t:"choice",q:"What's the simplest way out of the minimum trap?",opts:["Pick a fixed dollar payment and keep paying it as the balance falls","Pay the minimum, but twice a year","Wait for the minimum to grow"],a:0,fb:{1:"Two minimums a year is far less than one fixed payment a month.",2:"The minimum shrinks as you pay; it won't grow unless you spend more."},why:"A fixed payment stays the same as the interest shrinks<br>So more of it hits the debt every month<br>And stop adding new purchases to the card"},
   {t:"gen",n:3}
 ]},
 
 {id:"cc-3",title:"Cash advances and fees",skill:"cc-fees",steps:[
   {t:"read",html:"<p>Not all card charges are purchases:</p><p>• <b>Cash advances</b> (ATM cash, some transfers): a fee, a higher rate, and interest from day one, with <b>no grace period</b>.<br>• <b>Foreign transaction fees</b>: often about 2.5% on purchases in other currencies.<br>• <b>Annual fees</b>: only worth it if the perks pay you back more.</p>",
     fig:{k:"bars",items:[["Purchase",0,"fgood"],["Cash advance",6.33,"fbad"]],u:"$",lw:100,note:"Cost of $300 for 15 days. A purchase paid in full: nothing. A cash advance: $3.50 fee + 22.99% from day one."}},
-  {t:"num",q:"A $500 cash advance costs a $3.50 fee plus 22.99% a year from day one. You repay it after 30 days. Total cost?",a:12.95,pre:"$",tol:0.05,hints:[[3.5,"Add 30 days of interest: 500 × 0.2299 ÷ 365 × 30."],[9.45,"Add the $3.50 fee."]],why:"$3.50 + $9.45 ≈ $12.95, for a one-month loan of $500: about 31% a year."},
-  {t:"read",html:"<p>An annual fee pays off only if you spend enough. If a fee card earns extra cash back over a free card:</p><p><span class='f'>break-even spend = annual fee ÷ extra rate</span></p><p class='ex'>$120 fee, 1.5% back vs. a free 0.5% card: 120 ÷ 1% = $12,000 a year</p>"},
+  {t:"read",html:"<p>Cash advance cost = <span class='f'>fee + amount × rate ÷ 365 × days</span>.</p>"
+    +we("$800 advance, fee 1% or $3.50 (whichever is more), 22.99%, repaid after 25 days",["Fee: 1% × 800 = $8, more than $3.50, so $8","Interest: 800 × 0.2299 ÷ 365 × 25 = $12.60","Total: 8 + 12.60 = <b>$20.60</b>"])},
+  {t:"num",q:"A $500 cash advance costs a $3.50 fee plus 22.99% a year from day one. You repay it after 30 days. Total cost?",a:12.95,pre:"$",tol:0.05,hints:[[3.5,"Add 30 days of interest: 500 × 0.2299 ÷ 365 × 30."],[9.45,"Add the $3.50 fee."]],why:"Interest: 500 × 0.2299 ÷ 365 × 30 = $9.45<br>Plus the fee: 9.45 + 3.50 ≈ $12.95<br>For a one-month loan of $500, that's about 31% a year"},
+  {t:"read",html:"<p>A foreign transaction fee is just a percentage of what you spend.</p>"
+    +we("$750 spent abroad with a 2.5% fee",["2.5% × 750 = <b>$18.75</b>"])},
+  {t:"read",html:"<p>An annual fee pays off only if you spend enough. If a fee card earns extra cash back over a free card:</p><p><span class='f'>break-even spend = annual fee ÷ extra rate</span></p>"
+    +we("$90 fee, 2% back vs. a free 0.5% card",["Extra rate: 2% − 0.5% = 1.5%","90 ÷ 0.015 = <b>$6,000</b> a year","Spend less and the free card wins"])},
   {t:"gen",n:3}
 ]},
 
 {id:"cc-4",title:"Rewards vs. interest",skill:"cc-rewards",steps:[
-  {t:"read",html:"<p>Rewards look generous: 2% back on $2,000 a month is <b>$480 a year</b>.</p><p>But they're tiny next to card interest. Carry a $3,000 balance at 19.99% all year and you pay about <b>$600</b>, more than the rewards.</p>",
-    fig:{k:"wf",items:[["Cash back",480],["Interest",-600]],u:"$",total:"Net"}},
-  {t:"num",q:"You earn 1% back on $1,500 a month and carry a $2,000 balance at 19.99% all year. Net result for the year? (Negative if a loss.)",a:-219.8,pre:"$",tol:1,hints:[[180,"That's only the cash back. Subtract $399.80 of interest."],[219.8,"It's a loss: enter it as negative."]],why:"$180 − $399.80 = −$219.80. The rewards don't come close."},
-  {t:"choice",q:"Who gains most from a rewards card?",opts:["Someone who pays the full balance every month","Someone who pays the minimum","Someone who uses cash advances"],a:0,fb:{1:"Interest swamps the rewards.",2:"Cash advances earn no rewards and cost the most."},why:"Rewards are funded partly by interest and fees from people who carry balances. Pay in full and you're on the winning side."},
+  {t:"read",html:"<p>Rewards look generous. Yearly cash back = <span class='f'>monthly spend × 12 × rate</span>.</p>"
+    +we("1.25% back on $1,800 a month",["A year's spending: 1,800 × 12 = $21,600","× 1.25% = <b>$270</b> a year"])},
+  {t:"read",html:"<p>But rewards are tiny next to card interest. A balance carried all year costs <span class='f'>balance × rate</span>.</p>"
+    +we("Same $270 of cash back, but you carry $2,500 at 20.99% all year",["Interest: 2,500 × 0.2099 = $524.75","Net: 270 − 524.75 = <b>−$254.75</b>, a loss"]),
+    fig:{k:"wf",items:[["Cash back",270],["Interest",-524.75]],u:"$",total:"Net"}},
+  {t:"num",q:"You earn 1% back on $1,500 a month and carry a $2,000 balance at 19.99% all year. Net result for the year? (Negative if a loss.)",a:-219.8,pre:"$",tol:1,hints:[[180,"That's only the cash back. Subtract $399.80 of interest."],[219.8,"It's a loss: type − first."]],why:"Cash back: 1,500 × 12 × 1% = $180<br>Interest: 2,000 × 0.1999 = $399.80<br>180 − 399.80 = −$219.80: the rewards don't come close"},
+  {t:"choice",q:"Who gains most from a rewards card?",opts:["Someone who pays the full balance every month","Someone who pays the minimum","Someone who uses cash advances"],a:0,fb:{1:"Interest swamps the rewards.",2:"Cash advances earn no rewards and cost the most."},why:"Rewards are funded partly by interest and fees from people who carry balances<br>Pay in full and you get the rewards with none of the interest"},
   {t:"gen",n:3}
 ]},
 
 {id:"cc-5",title:"Balance transfers and utilization",skill:"cc-transfer",steps:[
-  {t:"read",html:"<p>A <b>balance transfer</b> moves card debt to a low promo rate (sometimes 0%) for a set time, usually for a fee of 1–3%.</p><p class='ex'>$5,000 at 19.99% for 10 months ≈ $833 interest. Transfer at 0.99% with a 3% fee: $150 + $41 ≈ $191. Saves about $642.</p><p>Two catches: the rate jumps back up when the promo ends, and it only helps if you stop adding to the card.</p>",
-    fig:{k:"bars",items:[["Stay at 19.99%",833,"fbad"],["Transfer",191,"fgood"]],u:"$",lw:96}},
-  {t:"num",q:"A $6,000 transfer at 0% for 12 months. How much a month pays it off before the promo ends?",a:500,pre:"$",hints:[[6000,"Spread it over the 12 months."]],why:"$6,000 ÷ 12 = $500 a month. Set it up as an automatic payment."},
-  {t:"read",html:"<p><b>Credit utilization</b> is your balance ÷ your limit. Lenders and credit scores look at it: keeping it low (a common guideline is under 30%) helps your score.</p><p class='ex'>$1,500 balance on a $5,000 limit = 30%</p>",
-    fig:{k:"split",parts:[["Used",1500,"fc2"],["Available",3500,"fmuted"]],u:"$"}},
-  {t:"choice",q:"You pay your card in full every month. Should you close your oldest card that has no annual fee?",opts:["Usually not: it lowers your total limit and can raise your utilization","Yes: fewer cards always means a better score","It makes no difference"],a:0,fb:{1:"Closing it shrinks your available credit, so the same spending is a bigger % of your limit.",2:"Your total limit, and so your utilization, changes."},why:"A free card you don't misuse keeps your total limit up and your history long. Close cards with fees you don't earn back."},
+  {t:"read",html:"<p>A <b>balance transfer</b> moves card debt to a low promo rate (sometimes 0%) for a set time, usually for a fee of 1–3%.</p><p>Two catches: the rate jumps back up when the promo ends, and it only helps if you stop adding to the card.</p>"
+    +we("$4,000 at 22.99% for 8 months, or transfer to 1.49% with a 3% fee",["Stay: 4,000 × 0.2299 × 8 ÷ 12 ≈ $613","Transfer: fee 3% × 4,000 = $120, plus 4,000 × 0.0149 × 8 ÷ 12 = $40, total ≈ $160","Saving ≈ 613 − 160 = <b>$453</b>"]),
+    fig:{k:"bars",items:[["Stay at 22.99%",613,"fbad"],["Transfer",160,"fgood"]],u:"$",lw:96}},
+  {t:"read",html:"<p>To clear it before the promo ends, divide by the months, and round <b>up</b>.</p>"
+    +we("$4,200 at 0% for 9 months",["4,200 ÷ 9 = 466.67","Round up: <b>$467</b> a month"])},
+  {t:"num",q:"A $6,000 transfer at 0% for 12 months. How much a month pays it off before the promo ends?",a:500,pre:"$",hints:[[6000,"Spread it over the 12 months."]],why:"balance ÷ months<br>$6,000 ÷ 12 = $500 a month<br>Set it up as an automatic payment"},
+  {t:"read",html:"<p><b>Credit utilization</b> is <span class='f'>balance ÷ limit</span>. Lenders and credit scores look at it: keeping it low (a common guideline is under 30%) helps your score.</p>"
+    +we("$1,050 balance on a $3,500 limit",["1,050 ÷ 3,500 = 0.3","= <b>30%</b>"]),
+    fig:{k:"split",parts:[["Used",1050,"fc2"],["Available",2450,"fmuted"]],u:"$"}},
+  {t:"choice",q:"You pay your card in full every month. Should you close your oldest card that has no annual fee?",opts:["Usually not: it lowers your total limit and can raise your utilization","Yes: fewer cards always means a better score","It makes no difference"],a:0,fb:{1:"Closing it shrinks your available credit, so the same spending is a bigger % of your limit.",2:"Your total limit, and so your utilization, changes."},why:"Closing it shrinks your total limit<br>The same balance becomes a bigger % of it<br>Keep free cards you don't misuse; close cards with fees you don't earn back"},
   {t:"gen",n:3}
 ]}
 
