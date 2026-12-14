@@ -739,7 +739,7 @@ var WIDGETS={
     bind(root,["mfr","mfv","mfy"],draw);root.querySelector("#mfa").addEventListener("click",draw);
   },
   mcret:function(root){
-    root.innerHTML='<div class="trio" id="mrt"></div><div id="mrg"></div>'+slider("mrw","Spend a year ($k):",20,80,1,40)+slider("mrr","Average real return:",0,8,0.5,5,"%")+slider("mrv","Ups and downs (volatility):",0,20,1,12,"%")+'<button class="btn" id="mra">Run again</button><p class="muted small">$1,000,000 at the start, 30 years, 500 simulated futures. Red paths ran out of money.</p>';
+    root.innerHTML='<div class="trio" id="mrt"></div><div id="mrg"></div>'+slider("mrw","Spend a year ($k):",20,80,1,45)+slider("mrr","Average real return:",0,8,0.5,5,"%")+slider("mrv","Ups and downs (volatility):",0,20,1,12,"%")+'<button class="btn" id="mra">Run again</button><p class="muted small">$1,000,000 at the start, 30 years, 500 simulated futures. Red paths ran out of money.</p>';
     function rn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
     function draw(){
       var w=val(root,"mrw")*1000,r=val(root,"mrr")/100,v=val(root,"mrv")/100,P=[],ok=0,ends=[],bad=[],k,y;

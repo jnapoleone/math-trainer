@@ -2066,22 +2066,22 @@ var SKILLS={
     var N=pick([500,1000,2000,4000,5000]),p=pick([3,6,8,12,15,17,22,35,41]),k=Math.round(N*(p+pick([-0.4,-0.2,0.2,0.4]))/100),a=r2(k/N*100);
     return{t:"num",q:"You simulate a trading strategy "+fmt(N)+" times. It loses money in "+fmt(k)+" of the runs. Estimate the chance it loses money.",a:a,post:"%",tol:0.01,
       fig:{k:"bars",items:[["Lost money",k,"fbad"],["Made money",N-k]],u:""},
-      hints:[[r2(k/N),"That's the decimal. Multiply by 100 for a percent."],[r2((N-k)/N*100),"That's the chance it makes money."]],why:fmt(k)+" ÷ "+fmt(N)+" = "+fmt(a)+"%"};
+      hints:[[r2(k/N),"That's the decimal. Multiply by 100 for a percent."],[r2((N-k)/N*100),"That's the chance it makes money."]],why:"Estimate = losing runs ÷ all runs<br>"+fmt(k)+" ÷ "+fmt(N)+" = "+r4(k/N)+"<br>× 100 = "+fmt(a)+"%"};
   },
   function(){
     var N=pick([1000,2000,5000]),per=pick([-0.35,-0.24,-0.12,0.08,0.15,0.3]),T=r2(per*N),a=per;
     return{t:"num",q:"You simulate "+fmt(N)+" plays of a bet. The winnings add up to "+money(T)+" in total. What's the estimated average result per play?",a:a,pre:"$",tol:0.005,
-      hints:[[T,"That's the total. Divide by the "+fmt(N)+" plays."],[-a,"Watch the sign: the total is "+(T<0?"a loss":"a gain")+"."]],why:money(T)+" ÷ "+fmt(N)+" = "+money(a)+" a play. That estimates the expected value (Unit 7)."};
+      hints:[[T,"That's the total. Divide by the "+fmt(N)+" plays."],[-a,"Watch the sign: the total is "+(T<0?"a loss":"a gain")+"."]],why:"Average = total ÷ plays<br>"+money(T)+" ÷ "+fmt(N)+" = "+money(a)+" a play<br>That estimates the expected value (Unit 7)"};
   },
   function(){
     var c=pick([[12,25,3],[20,30,6],[15,40,6],[8,50,4],[25,20,5],[10,30,3]]);
     return{t:"num",q:"A simulation says a portfolio has a "+c[0]+"% chance of losing money in any one year. Over "+c[1]+" years, about how many losing years should you expect?",a:c[2],
-      hints:[[c[0],"That's the chance per year. Multiply by "+c[1]+" years."]],why:c[0]+"% of "+c[1]+" = "+c[2]+" years. Expect a few: losing years are normal."};
+      hints:[[c[0],"That's the chance per year. Multiply by "+c[1]+" years."]],why:"Expected count = chance × years<br>"+c[0]/100+" × "+c[1]+" = "+c[2]+" years<br>Losing years are normal"};
   },
   function(){
     return choice("Which question most needs a Monte Carlo simulation instead of a formula?","Will my savings last 30 years with random returns and yearly spending?",
       [["What's 5% interest on $1,000 for a year?","One multiplication answers that: $50."],["What's the chance a fair coin lands heads?","That's exactly 50%: no need to simulate."]],
-      "Simulation shines when many random steps pile up and the exact maths gets messy.");
+      "The other two have quick exact answers<br>Simulation shines when many random steps pile up and the exact maths gets messy");
   }
 ]},
 
@@ -2089,31 +2089,31 @@ var SKILLS={
   function(){
     var p=pick([0.03,0.05,0.15,0.25,0.35,0.6,0.7,0.85]),a=r2(p*100);
     return{t:"num",q:"In a simulation, <b>Math.random() &lt; "+p+"</b> decides whether an event happens. What percent of runs will it happen in, on average?",a:a,post:"%",
-      hints:[[r2(100-a),"Being <b>below</b> "+p+" covers "+a+"% of the range from 0 to 1."],[p,"That's the decimal. × 100."]],why:"Math.random() is spread evenly from 0 to 1, so it's below "+p+" in "+a+"% of runs."};
+      hints:[[r2(100-a),"Being <b>below</b> "+p+" covers "+a+"% of the range from 0 to 1."],[p,"That's the decimal. × 100."]],why:"Math.random() is spread evenly from 0 to 1<br>The slice below "+p+" is "+p+" wide<br>So it happens in "+a+"% of runs"};
   },
   function(){
     var c=pick([[-10,30],[-20,40],[-30,50],[0,20],[-15,25]]),r=pick([0.1,0.25,0.4,0.5,0.75,0.9]),a=r2(c[0]+(c[1]-c[0])*r);
     return{t:"num",q:"This line picks a random return from "+c[0]+"% to "+c[1]+"%: <b>ret = "+c[0]+" + "+(c[1]-c[0])+" * r</b>. What return do you get when r = "+r+"?",a:a,post:"%",
       fig:{k:"numline",lo:c[0],hi:c[1],m:[[c[0],"r = 0"],[c[1],"r = 1"]],u:"%"},
       hints:[[r2((c[1]-c[0])*r),"Start from "+c[0]+", then add "+(c[1]-c[0])+" × "+r+"."],[r2(c[0]*r+c[1]),"Multiply the width, "+(c[1]-c[0])+", by r, then add the start."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
-      why:c[0]+" + "+(c[1]-c[0])+" × "+r+" = "+fmt(a)+"%"};
+      why:(c[1]-c[0])+" × "+r+" = "+fmt(r2((c[1]-c[0])*r))+"<br>"+c[0]+" + "+fmt(r2((c[1]-c[0])*r))+" = "+fmt(a)+"%"};
   },
   function(){
     var n=pick([4,6,10,12,20,100]),ask=pick(["most","count"]),a=n;
     return{t:"num",q:"<b>Math.floor(Math.random() * "+n+") + 1</b> picks a random whole number. "+(ask==="most"?"What's the largest number it can give?":"How many different numbers can it give?"),a:a,
       hints:[[n-1,"Math.random() * "+n+" goes up to just under "+n+". Floor gives up to "+(n-1)+", then + 1."],[n+1,"Math.random() never reaches 1, so the floor never reaches "+n+" before the + 1."]],
-      why:"Math.floor(Math.random() * "+n+") is 0 to "+(n-1)+"; + 1 makes it 1 to "+n+"."};
+      why:"Math.random() * "+n+" runs from 0 to just under "+n+"<br>Floor gives 0 to "+(n-1)+"<br>+ 1 makes it 1 to "+n+": "+n+" numbers, largest "+n};
   },
   function(){
     var c=pick([[0.2,0.5],[0.1,0.4],[0.25,0.75],[0.6,0.9],[0.05,0.15]]),a=r2((c[1]-c[0])*100);
     return{t:"num",q:"What's the chance that Math.random() lands from "+c[0]+" up to "+c[1]+"?",a:a,post:"%",
       fig:{k:"numline",lo:0,hi:1,m:[[c[0],String(c[0]),"c2"],[c[1],String(c[1]),"c2"]]},
-      hints:[[r2(c[1]*100),"Subtract the part below "+c[0]+"."]],why:"Width of the slice: "+c[1]+" − "+c[0]+" = "+r2(c[1]-c[0])+" → "+fmt(a)+"%"};
+      hints:[[r2(c[1]*100),"Subtract the part below "+c[0]+"."]],why:"Chance = width of the slice<br>"+c[1]+" − "+c[0]+" = "+r2(c[1]-c[0])+"<br>= "+fmt(a)+"%"};
   },
   function(){
     return choice("Why run a simulation thousands of times instead of once?","One run is one random story; many runs show the whole spread of what can happen",
       [["Once is enough if the code is right","Even perfect code gives a different random result each run."],["To make the answer exactly right","More runs make it more precise, never exact."]],
-      "The answer comes from the pattern across many runs: the average, and how far the good and bad cases go.");
+      "Each run is one random story<br>The answer comes from the pattern across many: the average, and how far the good and bad cases go");
   }
 ]},
 
@@ -2122,24 +2122,24 @@ var SKILLS={
     var c=pick([[0.5,100,5],[0.5,400,2.5],[0.5,2500,1],[0.2,400,2],[0.2,100,4],[0.1,900,1],[0.1,100,3],[0.4,600,2],[0.9,100,3],[0.3,2100,1]]),p=c[0],n=c[1],a=c[2];
     return{t:"num",q:"A simulation of "+fmt(n)+" runs estimates a "+r2(p*100)+"% chance. Its standard error is √(p × (1 − p) ÷ n). How many percentage points is that?",a:a,tol:0.02,
       hints:[[r2(a/100),"That's the decimal. × 100 for percentage points."],[r2(p*(1-p)/n*100),"Take the square root."],[r2(Math.sqrt(p/n)*100),"Use p × (1 − p) on top: "+p+" × "+r2(1-p)+"."]].filter(function(h){return Math.abs(h[0]-a)>0.02}),
-      why:"√("+p+" × "+r2(1-p)+" ÷ "+fmt(n)+") = "+r4(a/100)+" = "+fmt(a)+" points"};
+      why:"p × (1 − p) = "+p+" × "+r2(1-p)+" = "+r4(p*(1-p))+"<br>÷ n: "+r4(p*(1-p))+" ÷ "+fmt(n)+"<br>Square root: "+r4(a/100)+" = "+fmt(a)+" points"};
   },
   function(){
     var est=pick([12,18,25,40,63]),se=pick([0.5,1,1.5,2]),lohi=pick(["top","bottom"]),a=r2(lohi==="top"?est+2*se:est-2*se);
     return{t:"num",q:"A simulation estimates a "+est+"% chance, with a standard error of "+se+" points. Give the "+lohi+" of the range it's about 95% sure the true chance is in.",a:a,post:"%",
       fig:{k:"numline",lo:est-5,hi:est+5,m:[[est,est+"%"]],u:"%"},
-      hints:[[r2(lohi==="top"?est+se:est-se),"That's one standard error. About 95% needs two."]],why:est+" "+(lohi==="top"?"+":"−")+" 2 × "+se+" = "+fmt(a)+"%"};
+      hints:[[r2(lohi==="top"?est+se:est-se),"That's one standard error. About 95% needs two."]],why:"95% range: 2 standard errors each way<br>2 × "+se+" = "+fmt(2*se)+" points<br>"+est+" "+(lohi==="top"?"+":"−")+" "+fmt(2*se)+" = "+fmt(a)+"%"};
   },
   function(){
     var n=pick([500,1000,2000,2500]),k=pick([2,3,4,5,10]),a=n*k*k;
     return{t:"num",q:"Your "+fmt(n)+"-run simulation has some error. How many runs do you need to make that error "+k+" times smaller?",a:a,
       fig:{k:"chain",nodes:[fmt(n)+" runs","?"],ops:["error ÷ "+k]},
-      hints:[[n*k,"Error shrinks with the <b>square root</b> of the runs. "+k+" times smaller needs "+k+"² = "+(k*k)+" times as many runs."]],why:fmt(n)+" × "+k+"² = "+fmt(a)+" runs"};
+      hints:[[n*k,"Error shrinks with the <b>square root</b> of the runs. "+k+" times smaller needs "+k+"² = "+(k*k)+" times as many runs."]],why:"Error goes with 1 ÷ √n, so "+k+" times smaller needs "+k+"² = "+(k*k)+" times the runs<br>"+fmt(n)+" × "+(k*k)+" = "+fmt(a)+" runs"};
   },
   function(){
     return choice("You double the number of runs. What happens to the error?","It shrinks by about 30% (to 1 ÷ √2 ≈ 71% of what it was)",
       [["It halves","Halving the error takes 4 times the runs."],["Nothing changes","More runs always tighten the estimate, just slowly."]],
-      "Error goes with 1 ÷ √n. Doubling n divides it by √2 ≈ 1.41.");
+      "Error goes with 1 ÷ √n<br>Doubling n divides it by √2 ≈ 1.41<br>1 ÷ 1.41 ≈ 0.71: about 30% smaller");
   }
 ]},
 
@@ -2150,31 +2150,31 @@ var SKILLS={
     return{t:"num",q:"One simulated path for $10,000 draws these yearly returns: "+r.map(signed).join(", ")+". What's it worth after 3 years?",a:a,pre:"$",tol:0.5,
       fig:{k:"chain",nodes:["$10,000","…","…","?"],ops:r.map(signed)},
       hints:Math.abs(add-a)>0.5?[[add,"Returns compound: multiply by 1 + each return, one year at a time. Don't add them up."]]:[],
-      why:"10,000 × "+r.map(function(x){return r2(1+x/100)}).join(" × ")+" = "+money(a)};
+      why:(function(){var v=10000,o=[];r.forEach(function(x,i){var nv=r2(v*(1+x/100));o.push("Year "+(i+1)+": "+fmt(v)+" × "+r2(1+x/100)+" = "+money(nv));v=nv});return o.join("<br>")})()};
   },
   function(){
     var X=pick([10000,20000,50000]),r=pick([10,20,25,30,50]),a=r2(X*(1-r*r/10000));
     return{t:"num",q:"A path gains "+r+"% one year and loses "+r+"% the next. It started at "+money(X)+". What's it worth now?",a:a,pre:"$",
       fig:{k:"chain",nodes:[money(X),"…","?"],ops:["+"+r+"%","−"+r+"%"]},
-      hints:[[X,"The "+r+"% loss is taken from a bigger amount than the gain was. You end down."]],why:money(X)+" × "+r2(1+r/100)+" × "+r2(1-r/100)+" = "+money(a)+". Ups and downs cost you: this is volatility drag."};
+      hints:[[X,"The "+r+"% loss is taken from a bigger amount than the gain was. You end down."]],why:"Up: "+fmt(X)+" × "+r2(1+r/100)+" = "+money(r2(X*(1+r/100)))+"<br>Down: "+fmt(r2(X*(1+r/100)))+" × "+r2(1-r/100)+" = "+money(a)+"<br>Ups and downs cost you: volatility drag"};
   },
   function(){
     var N=pick([500,1000,2000,5000,10000]),p=pick([5,10,25]),a=N*p/100;
     return{t:"num",q:"You sort "+fmt(N)+" simulated results from worst to best. Which position marks the "+p+"th percentile (the result only "+p+"% of paths do worse than)?",a:a,
       fig:{k:"numline",lo:0,hi:N,m:[[0,"worst"],[N,"best"]]},
-      hints:[[N/2,"That's the median. You want "+p+"% of the way up."],[N-a,"Count up from the worst end."]],why:p+"% of "+fmt(N)+" = "+fmt(a)+". Read the "+fmt(a)+"th result: 1 path in "+(100/p)+" does worse."};
+      hints:[[N/2,"That's the median. You want "+p+"% of the way up."],[N-a,"Count up from the worst end."]],why:p+"% of "+fmt(N)+" = "+fmt(a)+"<br>Count "+fmt(a)+" up from the worst end<br>1 path in "+(100/p)+" does worse"};
   },
   function(){
     var v=shuffle(pick([[42,88,95,104,131,176,390],[61,75,99,112,140,168,512],[38,70,83,97,120,205,460],[55,90,96,118,150,190,335]])),s=v.slice().sort(function(a,b){return a-b}),a=s[3],mean=r2(v.reduce(function(x,y){return x+y},0)/7);
     return{t:"num",q:"Seven simulated 20-year results, in $1,000s. What's the median?",a:a,
       fig:{k:"tiles",items:v.map(String)},
       hints:[[mean,"That's the mean. The median is the middle one once sorted."],[v[3],"Sort them first, then take the 4th."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
-      why:"Sorted: "+s.join(", ")+". The middle one is "+a+". One lucky path pulls the mean up to "+fmt(mean,1)+", so the median is the better 'typical' result."};
+      why:"Sorted: "+s.join(", ")+"<br>The middle (4th) one is "+a+"<br>One lucky path pulls the mean up to "+fmt(mean,1)+", so the median is the better 'typical' result"};
   },
   function(){
     return choice("Two portfolios average the same yearly return, but one swings up and down much more. In a simulation, the wilder one has:","A lower median result and a wider spread",
       [["The same median result","Volatility drag: a loss needs a bigger gain to recover, so the typical path ends lower."],["A higher median result","Some paths do better, but the typical one does worse."]],
-      "Same average, more swings: the best paths get better, but the middle and the worst get worse.");
+      "Same average, more swings<br>A loss needs a bigger gain to recover, so the typical path ends lower<br>The best paths get better, the middle and worst get worse");
   }
 ]},
 
@@ -2183,31 +2183,31 @@ var SKILLS={
     var N=pick([500,1000,2000,10000]),f=pick([4,7,10,13,18,26]),k=N*f/100,a=100-f;
     return{t:"num",q:"You simulate "+fmt(N)+" retirements. In "+fmt(k)+" of them the money runs out before 30 years. What's the success rate?",a:a,post:"%",
       fig:{k:"bars",items:[["Lasted",N-k,"fgood"],["Ran out",k,"fbad"]],u:""},
-      hints:[[f,"That's the failure rate. Success is the rest."]],why:fmt(N-k)+" ÷ "+fmt(N)+" = "+a+"%"};
+      hints:[[f,"That's the failure rate. Success is the rest."]],why:"Lasted: "+fmt(N)+" − "+fmt(k)+" = "+fmt(N-k)+"<br>"+fmt(N-k)+" ÷ "+fmt(N)+" = "+a+"%"};
   },
   function(){
     var S=pick([100000,200000,500000]),r=pick([10,20,30]),w=S*pick([5,10])/100,R=r/100,bad=r2((S*(1-R)-w)*(1+R)-w),good=r2((S*(1+R)-w)*(1-R)-w),ask=pick(["bad","good"]),a=ask==="bad"?bad:good;
     return{t:"num",q:"You have "+money(S)+" and withdraw "+money(w)+" at the end of each year. The returns are "+(ask==="bad"?"−"+r+"% then +"+r+"%":"+"+r+"% then −"+r+"%")+". What's left after 2 years?",a:a,pre:"$",
       fig:{k:"chain",nodes:[money(S),"…","?"],ops:[(ask==="bad"?"−":"+")+r+"%, −"+fmt(w/1000)+"k",(ask==="bad"?"+":"−")+r+"%, −"+fmt(w/1000)+"k"]},
       hints:[[ask==="bad"?good:bad,"That's the other order. Apply the "+(ask==="bad"?"loss":"gain")+" first."],[r2(S*(1-R*R)-2*w),"Withdraw after each year's return, so the second year grows a smaller amount."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),
-      why:"Year 1: "+money(S)+" × "+r2(ask==="bad"?1-R:1+R)+" − "+money(w)+" = "+money(r2(S*(ask==="bad"?1-R:1+R)-w))+". Year 2: × "+r2(ask==="bad"?1+R:1-R)+" − "+money(w)+" = "+money(a)+"."};
+      why:"Year 1: "+fmt(S)+" × "+r2(ask==="bad"?1-R:1+R)+" − "+fmt(w)+" = "+money(r2(S*(ask==="bad"?1-R:1+R)-w))+"<br>Year 2: "+fmt(r2(S*(ask==="bad"?1-R:1+R)-w))+" × "+r2(ask==="bad"?1+R:1-R)+" − "+fmt(w)+" = "+money(a)};
   },
   function(){
     var S=pick([100000,200000,500000]),r=pick([10,20,30]),w=S*pick([5,10])/100,a=r2(2*w*r/100);
     return{t:"num",q:"You have "+money(S)+" and withdraw "+money(w)+" at the end of each year. Over two years you get one +"+r+"% year and one −"+r+"% year. How much more is left if the good year comes first?",a:a,pre:"$",
       hints:[[0,"With withdrawals, the order matters. Work out both orders and subtract."]],
-      why:"Good first leaves "+money(r2((S*(1+r/100)-w)*(1-r/100)-w))+"; bad first leaves "+money(r2((S*(1-r/100)-w)*(1+r/100)-w))+". Difference: "+money(a)+". Losses early, while you withdraw, hurt most."};
+      why:"Good first: "+money(r2((S*(1+r/100)-w)*(1-r/100)-w))+" left<br>Bad first: "+money(r2((S*(1-r/100)-w)*(1+r/100)-w))+" left<br>Difference: "+money(a)+"<br>Losses early, while you withdraw, hurt most"};
   },
   function(){
     var c=pick([[1000000,40000],[800000,40000],[1200000,60000],[500000,25000],[750000,45000],[1000000,35000]]),a=r2(c[1]/c[0]*100);
     return{t:"num",q:"You retire with "+money(c[0])+" and plan to spend "+money(c[1])+" a year from it. What's your withdrawal rate?",a:a,post:"%",
-      hints:[[r2(c[0]/c[1]),"Flip it: spending ÷ savings."]],why:money(c[1])+" ÷ "+money(c[0])+" = "+fmt(a)+"%. Simulations show success falling fast above about 4–5% (Unit 15)."};
+      hints:[[r2(c[0]/c[1]),"Flip it: spending ÷ savings."]],why:"Withdrawal rate = spending ÷ savings<br>"+fmt(c[1])+" ÷ "+fmt(c[0])+" = "+r4(c[1]/c[0])+" = "+fmt(a)+"%<br>Simulations show success falling fast above about 4–5% (Unit 15)"};
   },
   function(){
     var c=pick([[90,"1 in 10"],[80,"1 in 5"],[95,"1 in 20"],[75,"1 in 4"]]);
     return choice("A retirement plan shows "+(c[0]===80?"an ":"a ")+c[0]+"% success rate. What does that mean?","In about "+c[1]+" simulated futures, the money ran out",
       [["You'll end with "+c[0]+"% of your savings","It counts futures where money lasted, not how much is left."],["Returns will be "+c[0]+"% of average","It's the share of simulated futures that never ran out."]],
-      "Success rate = paths that lasted ÷ all paths. It's only as good as the assumptions about returns and spending.");
+      "Success rate = paths that lasted ÷ all paths<br>"+c[0]+"% lasted, so about "+c[1]+" ran out<br>It's only as good as the assumptions");
   }
 ]},
 
@@ -5302,33 +5302,42 @@ var UNITS=[
 {id:"mc",title:"Monte Carlo simulation",blurb:"Answer hard probability questions by playing them out thousands of times: accuracy, investment paths, and whether retirement money lasts.",lessons:[
 
 {id:"mc-1",title:"Estimate by simulating",skill:"mc-est",steps:[
-  {t:"read",html:"<p>A <b>Monte Carlo simulation</b> answers a probability question by playing it out thousands of times and counting (you met it in Unit 7).</p><p>Chance two dice add to 7? Roll them 1,000 times in code and count the sevens:</p>",
-    fig:{k:"hist",items:[["2",28],["3",55],["4",84],["5",110],["6",139],["7",171],["8",137],["9",113],["10",82],["11",54],["12",27]],hl:5,vals:false,cap:"1,000 simulated rolls: 171 sevens"},
+  {t:"read",html:"<p>Some money questions are too tangled for a formula: 30 years of random returns, with spending taken out every year. As a programmer you have a shortcut: <b>play it out thousands of times in code and count</b>.</p><p>This unit answers: <b>How do you build a simulation? How much can you trust it? Will a retirement plan last?</b></p>"},
+  {fig:{k:"hist",items:[["2",28],["3",55],["4",84],["5",110],["6",139],["7",171],["8",137],["9",113],["10",82],["11",54],["12",27]],hl:5,vals:false,cap:"1,000 simulated rolls: 171 sevens"},t:"read",html:"<p>A <b>Monte Carlo simulation</b> answers a probability question by playing it out many times and counting (you met it in Unit 7).</p>"
+    +we("Chance two dice add to 7? Roll them 1,000 times in code.",["Count the sevens: 171","Estimate: 171 ÷ 1,000 = 0.171 = <b>17.1%</b>"]),
     code:"let sevens = 0;\nfor (let i = 0; i < 1000; i++) {\n  const a = Math.floor(Math.random() * 6) + 1;\n  const b = Math.floor(Math.random() * 6) + 1;\n  if (a + b === 7) sevens++;\n}\nsevens / 1000; // ≈ 0.17"},
-  {t:"num",q:"Check it exactly: of the 36 equally likely pairs of dice, 6 add to 7. What's the exact chance?",a:16.67,post:"%",tol:0.01,hints:[[6,"6 out of 36: divide."],[17.1,"That's the simulation's estimate. The exact answer is 6 ÷ 36."]],why:"6 ÷ 36 = 16.67%. The simulation's 17.1% was close, not exact."},
+  {t:"num",q:"Check it exactly: of the 36 equally likely pairs of dice, 6 add to 7. What's the exact chance?",a:16.67,post:"%",tol:0.01,hints:[[6,"6 out of 36: divide."],[17.1,"That's the simulation's estimate. The exact answer is 6 ÷ 36."]],why:"6 ÷ 36 = 0.1667 = 16.67%<br>The simulation's 17.1% was close, not exact"},
   {t:"read",html:"<p>Roll more and watch the estimate settle toward 16.7%:</p>",widget:"mcdice"},
-  {t:"choice",q:"If dice have an exact answer, why simulate money questions?",opts:["Real money problems stack up many random steps, and the exact maths gets messy fast","A simulation is always more accurate than maths","Computers can't do the exact maths"],a:0,fb:{1:"A simulation is only ever an estimate. It's useful when the exact answer is hard to get.",2:"They can, when there's a formula. Often there isn't a practical one."},why:"30 years of random returns plus yearly spending has millions of possible paths. Sampling a few thousand of them is easy."},
+  {t:"read",html:"<p>Averages work the same way: add up every run's result and divide by the number of runs. That estimates the <b>expected value</b> (Unit 7).</p>"
+    +we("2,000 simulated plays of a bet lose $300 in total",["−300 ÷ 2,000 = <b>−$0.15</b> a play","On average you lose 15 cents each time"])},
+  {t:"choice",q:"If dice have an exact answer, why simulate money questions?",opts:["Real money problems stack up many random steps, and the exact maths gets messy fast","A simulation is always more accurate than maths","Computers can't do the exact maths"],a:0,fb:{1:"A simulation is only ever an estimate. It's useful when the exact answer is hard to get.",2:"They can, when there's a formula. Often there isn't a practical one."},why:"30 years of random returns plus yearly spending has millions of possible paths<br>No neat formula covers them<br>Sampling a few thousand of them is easy"},
   {t:"gen",n:3}
 ]},
 
 {id:"mc-2",title:"Random numbers in code",skill:"mc-rand",steps:[
-  {t:"read",html:"<p><b>Math.random()</b> returns a number from 0 up to (not including) 1, every value equally likely. Three recipes turn it into anything:</p><p>• An event with chance p: <span class='f'>r &lt; p</span><br>• A whole number 1 to n: <span class='f'>floor(r × n) + 1</span><br>• A value from lo to hi: <span class='f'>lo + (hi − lo) × r</span></p>",
-    fig:{k:"split",nopct:true,parts:[["r < 0.3: event happens",30,"fc1"],["r ≥ 0.3: it doesn't",70,"fmuted"]],u:"%"},
+  {fig:{k:"split",nopct:true,parts:[["r < 0.3: event happens",30,"fc1"],["r ≥ 0.3: it doesn't",70,"fmuted"]],u:"%"},t:"read",html:"<p><b>Math.random()</b> returns a number r from 0 up to (not including) 1, every value equally likely. Three recipes turn it into anything:</p><p>• An event with chance p: <span class='f'>r &lt; p</span><br>• A whole number 1 to n: <span class='f'>floor(r × n) + 1</span><br>• A value from lo to hi: <span class='f'>lo + (hi − lo) × r</span></p>",
     code:"const r = Math.random();\nconst defaults = r < 0.03;               // 3% chance\nconst die = Math.floor(r * 6) + 1;       // 1 to 6\nconst ret = -10 + 40 * r;                // -10% to +30%"},
-  {t:"num",q:"Math.random() returns 0.99. What does <b>Math.floor(0.99 * 6) + 1</b> give?",a:6,hints:[[5.94,"Math.floor rounds down to a whole number first."],[5,"Don't forget the + 1."]],why:"0.99 × 6 = 5.94 → floor 5 → + 1 = 6. Values near 1 give the top face."},
-  {t:"num",q:"A return from −20% to +40%: <b>ret = −20 + 60 * r</b>. What is it when r = 0.5?",a:10,post:"%",hints:[[30,"Start from −20, then add 60 × 0.5."],[40,"That's the top of the range, when r = 1."]],why:"−20 + 60 × 0.5 = 10%: halfway between −20% and +40%."},
-  {t:"read",html:"<p>Real returns aren't evenly spread from lo to hi: small moves are common, big ones rare. Simulations usually draw from a <b>bell curve</b> (Unit 8): <span class='f'>return = average + volatility × z</span>, where z is a random standard-normal number.</p>",
-    fig:{k:"bell",mean:7,sd:15,from:-1,to:1,u:"%",dp:0,cap:"About 2 in 3 years"},code:"// z: random standard-normal number\nconst ret = 0.07 + 0.15 * z;"},
+  {t:"read",html:"<p>Try all three recipes on one draw.</p>"
+    +we("r = 0.42",["Event with chance 0.3: is 0.42 &lt; 0.3? No, it doesn't happen","Die: 0.42 × 6 = 2.52 → floor 2 → + 1 = <b>3</b>","Return from −10% to +30%: −10 + 40 × 0.42 = <b>6.8%</b>"])},
+  {t:"num",q:"Math.random() returns 0.99. What does <b>Math.floor(0.99 * 6) + 1</b> give?",a:6,hints:[[5.94,"Math.floor rounds down to a whole number first."],[5,"Don't forget the + 1."]],why:"0.99 × 6 = 5.94<br>Floor: 5<br>+ 1 = 6. Values near 1 give the top face"},
+  {t:"num",q:"A return from −20% to +40%: <b>ret = −20 + 60 * r</b>. What is it when r = 0.5?",a:10,post:"%",hints:[[30,"Start from −20, then add 60 × 0.5."],[40,"That's the top of the range, when r = 1."]],why:"60 × 0.5 = 30<br>−20 + 30 = 10%: halfway between −20% and +40%"},
+  {t:"read",html:"<p>Because r is spread evenly, the chance it lands in a slice is just the slice's <b>width</b>.</p>"
+    +we("Chance r lands from 0.3 up to 0.7",["Width: 0.7 − 0.3 = 0.4","<b>40%</b> of runs"])},
+  {fig:{k:"bell",mean:7,sd:15,from:-1,to:1,u:"%",dp:0,cap:"About 2 in 3 years"},t:"read",html:"<p>Real returns aren't evenly spread from lo to hi: small moves are common, big ones rare. Simulations usually draw from a <b>bell curve</b> (Unit 8): <span class='f'>return = average + volatility × z</span>, where z is a random standard-normal number.</p>",code:"// z: random standard-normal number\nconst ret = 0.07 + 0.15 * z;"},
   {t:"gen",n:3}
 ]},
 
 {id:"mc-3",title:"How many runs?",skill:"mc-err",steps:[
-  {t:"read",html:"<p>Run the same simulation twice and you get slightly different answers. The typical wobble is the <b>standard error</b>:</p><p><span class='f'>SE = √(p × (1 − p) ÷ n)</span></p><p>About 95% of the time the true answer is within <b>2 standard errors</b> of the estimate.</p><p class='ex'>1,000 dice rolls, p ≈ 0.17: SE = √(0.17 × 0.83 ÷ 1,000) ≈ 0.012, about 1.2 points</p>",
-    code:"const se = Math.sqrt(p * (1 - p) / n);\nconst low = p - 2 * se;\nconst high = p + 2 * se;"},
-  {t:"num",q:"The simulation estimated 17.1% sevens, with a standard error of 1.2 points. What's the top of the range it's about 95% sure of?",a:19.5,post:"%",tol:0.05,hints:[[18.3,"That's one standard error up. About 95% takes two."]],why:"17.1 + 2 × 1.2 = 19.5%. The exact 16.67% is inside the range 14.7% to 19.5%."},
-  {t:"read",html:"<p>The catch: error shrinks with the <b>square root</b> of the runs. Four times the runs only halves it.</p>",
-    fig:{k:"bars",items:[["100 runs",5],["400 runs",2.5],["1,600 runs",1.25],["6,400 runs",0.63]],u:" pts",note:"Typical error (p = 0.5). Each step is 4 times the runs."}},
-  {t:"choice",q:"To make the error 10 times smaller, you need:",opts:["100 times as many runs","10 times as many runs","20 times as many runs"],a:0,fb:{1:"That only shrinks it by √10 ≈ 3.2 times.",2:"Square it: 10² = 100."},why:"Error ∝ 1 ÷ √n, so 10 times smaller needs 10² = 100 times the runs. Luckily runs are cheap: 10,000 or more is normal."},
+  {t:"read",html:"<p>Run the same simulation twice and you get slightly different answers. The typical wobble is the <b>standard error</b>:</p><p><span class='f'>SE = √(p × (1 − p) ÷ n)</span></p><p>p is the estimated chance and n the number of runs.</p>"
+    +we("1,600 runs estimate a 20% chance",["p × (1 − p) = 0.2 × 0.8 = 0.16","÷ n: 0.16 ÷ 1,600 = 0.0001","√0.0001 = 0.01 = <b>1 percentage point</b>"]),
+    code:"const se = Math.sqrt(p * (1 - p) / n);"},
+  {t:"read",html:"<p>About 95% of the time the true answer is within <b>2 standard errors</b> of the estimate.</p>"
+    +we("Estimate 30%, standard error 2 points",["2 × 2 = 4 points","Range: 30 − 4 = <b>26%</b> to 30 + 4 = <b>34%</b>"]),
+    code:"const low = p - 2 * se;\nconst high = p + 2 * se;"},
+  {t:"num",q:"The dice simulation estimated 17.1% sevens, with a standard error of 1.2 points. What's the top of the range it's about 95% sure of?",a:19.5,post:"%",tol:0.05,hints:[[18.3,"That's one standard error up. About 95% takes two."]],why:"2 × 1.2 = 2.4 points<br>17.1 + 2.4 = 19.5%<br>The exact 16.67% is inside the range 14.7% to 19.5%"},
+  {fig:{k:"bars",items:[["100 runs",5],["400 runs",2.5],["1,600 runs",1.25],["6,400 runs",0.63]],u:" pts",note:"Typical error (p = 0.5). Each step is 4 times the runs."},t:"read",html:"<p>The catch: error shrinks with the <b>square root</b> of the runs. Four times the runs only halves it.</p>"
+    +we("800 runs. How many to make the error 3 times smaller?",["Error goes with 1 ÷ √n, so you need 3² = 9 times the runs","800 × 9 = <b>7,200 runs</b>"])},
+  {t:"choice",q:"To make the error 10 times smaller, you need:",opts:["100 times as many runs","10 times as many runs","20 times as many runs"],a:0,fb:{1:"That only shrinks it by √10 ≈ 3.2 times.",2:"Square it: 10² = 100."},why:"Error goes with 1 ÷ √n<br>10 times smaller needs 10² = 100 times the runs<br>Luckily runs are cheap: 10,000 or more is normal"},
   {t:"gen",n:3}
 ]},
 
@@ -5336,18 +5345,26 @@ var UNITS=[
   {t:"read",html:"<p>To simulate $10,000 in stocks: each year draw a random return, multiply, repeat. That's one <b>path</b>. Here are 14 paths, averaging 7% a year with 15% volatility:</p>",
     fig:{k:"paths",s:[[10000,10300,11800,12300,12500,11700,12100,15000,17000,20800,23000],[10000,11300,12400,10200,12200,14000,16000,13000,10500,9900,9900],[10000,11200,11900,13600,13300,14800,16700,16200,21500,24900,31100],[10000,9800,9400,9500,10100,11700,13000,13000,12100,12000,15000],[10000,9500,10500,11900,10100,10900,13700,10600,10800,11400,10800],[10000,11400,12100,10300,12300,14400,17500,22500,25300,27500,24100],[10000,11600,11400,11400,10000,9300,9200,11600,8900,7600,8400],[10000,12900,14900,11700,8100,9100,8700,7900,9600,11800,12900],[10000,11100,12600,16400,19100,22000,25300,21100,26700,32300,37200],[10000,7700,7500,9000,7200,7500,9200,8000,10500,12100,12700],[10000,11200,13100,14200,17600,17100,17300,21200,22700,21300,25800],[10000,12900,12900,11200,11700,12300,12600,16100,14800,18600,16400],[10000,9500,11100,13700,16500,18500,20200,22000,25500,26600,29600],[10000,11600,12400,14700,16900,23200,26000,26100,26500,28300,34200]],lo:0,hi:40000,u:"$",ref:[10000],x:["Now","10 years"],cap:"Same average return, very different endings"},
     code:"let v = 10000;\nfor (let year = 0; year < 10; year++) {\n  const z = randomNormal(); // bell curve\n  v *= 1 + 0.07 + 0.15 * z;\n}"},
-  {t:"num",q:"One path draws +20%, −10%, then +5%. What's $10,000 worth after those 3 years?",a:11340,pre:"$",hints:[[11500,"Returns compound: 10,000 × 1.2 × 0.9 × 1.05. Don't add them."]],why:"10,000 × 1.2 = 12,000 → × 0.9 = 10,800 → × 1.05 = $11,340"},
-  {t:"read",html:"<p>With thousands of paths, don't report one number. Sort the results and read <b>percentiles</b>:</p><p>• <b>Median</b> (50th): the typical path.<br>• <b>10th percentile</b>: only 1 path in 10 does worse. A sober 'bad case'.<br>• Share ending below where you started.</p><p>The <b>mean</b> gets pulled up by a few lucky paths, so the median is the better guide.</p>",widget:"mcfan"},
-  {t:"choice",q:"A path gains 50% one year and loses 50% the next. Where does it end?",opts:["Down 25%","Back where it started","Up 25%"],a:0,fb:{1:"The 50% loss comes off a bigger amount: 1.5 × 0.5 = 0.75.",2:"The average return is 0%, but the path ends lower."},why:"1.5 × 0.5 = 0.75. This volatility drag is why the median path ends below what the average return suggests. Try raising the volatility in the simulator."},
+  {t:"read",html:"<p>Following one path by hand: multiply by 1 + each year's return, in order.</p>"
+    +we("$10,000 draws +12%, −8%, then +5%",["Year 1: 10,000 × 1.12 = $11,200","Year 2: 11,200 × 0.92 = $10,304","Year 3: 10,304 × 1.05 = <b>$10,819.20</b>","Not 10,000 × (1 + 0.09): returns compound, they don't add"])},
+  {t:"num",q:"One path draws +20%, −10%, then +5%. What's $10,000 worth after those 3 years?",a:11340,pre:"$",hints:[[11500,"Returns compound: 10,000 × 1.2 × 0.9 × 1.05. Don't add them."]],why:"Year 1: 10,000 × 1.2 = $12,000<br>Year 2: 12,000 × 0.9 = $10,800<br>Year 3: 10,800 × 1.05 = $11,340"},
+  {t:"read",html:"<p>With thousands of paths, don't report one number. Sort the results and read <b>percentiles</b>:</p><p>• <b>Median</b> (50th): the middle, the typical path.<br>• <b>10th percentile</b>: only 1 path in 10 does worse. A sober 'bad case'.</p><p>The <b>mean</b> gets pulled up by a few lucky paths, so the median is the better guide.</p>"
+    +we("Five results: $30k, $85k, $60k, $250k, $70k",["Sort: 30, 60, 70, 85, 250","Median: the middle one, <b>$70k</b>","Mean: 495 ÷ 5 = $99k, pulled up by the one lucky $250k"])
+    +we("2,000 sorted results. Where's the 20th percentile?",["20% of 2,000 = 400","Read the <b>400th</b> result from the worst end"])},
+  {t:"read",html:"<p>Drag the sliders and run it again. The bold line is the median path.</p>",widget:"mcfan"},
+  {t:"choice",q:"A path gains 50% one year and loses 50% the next. Where does it end?",opts:["Down 25%","Back where it started","Up 25%"],a:0,fb:{1:"The 50% loss comes off a bigger amount: 1.5 × 0.5 = 0.75.",2:"The average return is 0%, but the path ends lower."},why:"1.5 × 0.5 = 0.75: down 25%<br>This volatility drag is why the median path ends below what the average return suggests<br>Try raising the volatility in the simulator"},
   {t:"gen",n:3}
 ]},
 
 {id:"mc-5",title:"Will the money last?",skill:"mc-ret",steps:[
-  {t:"read",html:"<p>The classic use: retirement. Start with $1,000,000, spend a fixed amount each year (in today's dollars, so use <b>real</b> returns), draw random returns for 30 years, and run it 500 or 10,000 times.</p><p>The <b>success rate</b> is the share of paths that never ran out. Try spending more:</p>",widget:"mcret"},
-  {t:"read",html:"<p>Why do some paths fail even with a good average? <b>Sequence of returns risk</b>: when you're withdrawing, the <b>order</b> of the returns matters.</p><p>$100,000, withdraw $20,000 at the end of each year, one −20% year and one +20% year:</p>",
-    fig:{k:"bars",items:[["Bad year first",52000,"fbad"],["Good year first",60000,"fgood"]],u:"$",lw:110},code:"let bad = 100000;\nbad = bad * 0.8 - 20000;   // 60000\nbad = bad * 1.2 - 20000;   // 52000\n\nlet good = 100000;\ngood = good * 1.2 - 20000; // 100000\ngood = good * 0.8 - 20000; // 60000"},
-  {t:"num",q:"Without any withdrawals, what's $100,000 worth after −20% and then +20%?",a:96000,pre:"$",hints:[[100000,"−20% then +20% doesn't cancel: 0.8 × 1.2 = 0.96."]],why:"100,000 × 0.8 × 1.2 = $96,000, and the same in either order. Only withdrawals make the order matter: early losses force you to sell more at low prices."},
-  {t:"choice",q:"A plan shows a 90% success rate. What does that mean?",opts:["In about 1 in 10 simulated futures, the money ran out","You'll end with 90% of your savings","You're guaranteed to be fine"],a:0,fb:{1:"It counts futures where the money lasted, not how much is left.",2:"1 in 10 simulated futures failed. And the model itself can be wrong."},why:"A success rate is only as good as its assumptions. Real people also adapt: spending a little less after a bad year raises the success rate a lot."},
+  {t:"read",html:"<p>The classic use: retirement. Start with $1,000,000, spend a fixed amount each year (in today's dollars, so use <b>real</b> returns), draw random returns for 30 years, and run it 500 or 10,000 times.</p><p>The <b>success rate</b> is the share of paths that never ran out. The <b>withdrawal rate</b> is yearly spending ÷ starting savings (Unit 15).</p>"
+    +we("$900,000 saved, spending $36,000 a year",["Withdrawal rate: 36,000 ÷ 900,000 = 0.04 = <b>4%</b>","500 simulated futures, 40 ran out: success = 460 ÷ 500 = <b>92%</b>"])},
+  {t:"read",html:"<p>Try spending more, or lowering the return:</p>",widget:"mcret"},
+  {fig:{k:"bars",items:[["Bad year first",52000,"fbad"],["Good year first",60000,"fgood"]],u:"$",lw:110},t:"read",html:"<p>Why do some paths fail even with a good average? <b>Sequence of returns risk</b>: when you're withdrawing, the <b>order</b> of the returns matters.</p>"
+    +we("$100,000, withdraw $20,000 at the end of each year, one −20% year and one +20% year",["Bad first: 100,000 × 0.8 − 20,000 = 60,000 → × 1.2 − 20,000 = <b>$52,000</b>","Good first: 100,000 × 1.2 − 20,000 = 100,000 → × 0.8 − 20,000 = <b>$60,000</b>","Same returns, $8,000 apart"]),
+    code:"let bad = 100000;\nbad = bad * 0.8 - 20000;   // 60000\nbad = bad * 1.2 - 20000;   // 52000"},
+  {t:"num",q:"Without any withdrawals, what's $100,000 worth after −20% and then +20%?",a:96000,pre:"$",hints:[[100000,"−20% then +20% doesn't cancel: 0.8 × 1.2 = 0.96."]],why:"100,000 × 0.8 = 80,000<br>80,000 × 1.2 = $96,000, and the same in either order<br>Only withdrawals make the order matter: early losses force you to sell more at low prices"},
+  {t:"choice",q:"A plan shows a 90% success rate. What does that mean?",opts:["In about 1 in 10 simulated futures, the money ran out","You'll end with 90% of your savings","You're guaranteed to be fine"],a:0,fb:{1:"It counts futures where the money lasted, not how much is left.",2:"1 in 10 simulated futures failed. And the model itself can be wrong."},why:"Success rate = paths that lasted ÷ all paths<br>90% lasted, so about 1 in 10 ran out<br>Real people also adapt: spending a little less after a bad year raises the success rate a lot"},
   {t:"read",html:"<p>Using simulations well:</p><p>• Look at the <b>spread</b>, not one number: the median and the bad 1 in 10.<br>• Run enough paths that the error is small (lesson 3).<br>• Question the inputs. Returns that are too high, or volatility that's too low, give false comfort: <b>garbage in, garbage out</b>.<br>• Real markets have more extreme years than a bell curve predicts.</p>"},
   {t:"gen",n:3}
 ]}
