@@ -619,7 +619,7 @@ var WIDGETS={
     });
   },
   fxret:function(root){
-    root.innerHTML='<div id="fxg"></div>'+slider("fxr","US stocks, in US$:",-20,30,1,8,"%")+slider("fxf","US$ vs. C$:",-15,15,1,-5,"%")+'<p class="muted small">Hedging cost: about 0.3% a year.</p>';
+    root.innerHTML='<div id="fxg"></div>'+slider("fxr","US stocks, in US$:",-20,30,1,7,"%")+slider("fxf","US$ vs. C$:",-15,15,1,-4,"%")+'<p class="muted small">Hedging cost: about 0.3% a year.</p>';
     bind(root,["fxr","fxf"],function(){
       var r=val(root,"fxr")/100,f=val(root,"fxf")/100,un=((1+r)*(1+f)-1)*100,he=r*100-0.3;
       root.querySelector("#fxg").innerHTML=figN({k:"bars",items:[["Unhedged",r2w(un),un<0?"fbad":"fc1"],["Hedged",r2w(he),he<0?"fbad":"fc2"]],u:"%",dp:1,lw:84,max:Math.max(10,Math.abs(un),Math.abs(he)),note:"Your return in Canadian dollars. Unhedged = (1 + stock return) × (1 + US$ move) − 1."});

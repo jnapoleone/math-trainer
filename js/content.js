@@ -2933,24 +2933,24 @@ var SKILLS={
     var R=pick([1.32,1.35,1.37,1.4,1.25]),U=pick([50,120,250,800,1500]),a=r2(U*R);
     return{t:"num",q:"1 US dollar = "+R+" Canadian dollars. How many Canadian dollars is US$"+fmt(U)+"?",a:a,pre:"$",
       fig:{k:"chain",nodes:["US$"+fmt(U),"C$?"],ops:["× "+R]},
-      hints:[[r2(U/R),"US to Canadian: multiply by "+R+", since each US dollar is worth more."]],why:fmt(U)+" × "+R+" = C$"+fmt(a)};
+      hints:[[r2(U/R),"US to Canadian: multiply by "+R+", since each US dollar is worth more."]],why:"US$ → C$: multiply by the rate<br>"+fmt(U)+" × "+R+" = C"+money(a)};
   },
   function(){
     var R=pick([1.32,1.35,1.37,1.4,1.25]),C=pick([100,500,1000,2500]),a=r2(C/R);
     return{t:"num",q:"1 US dollar = "+R+" Canadian dollars. How many US dollars do you get for C$"+fmt(C)+"? (Before fees.)",a:a,pre:"$",tol:0.01,
       fig:{k:"chain",nodes:["C$"+fmt(C),"US$?"],ops:["÷ "+R]},
-      hints:[[r2(C*R),"Canadian to US: divide by "+R+". You get fewer US dollars."]],why:fmt(C)+" ÷ "+R+" = US$"+fmt(a)};
+      hints:[[r2(C*R),"Canadian to US: divide by "+R+". You get fewer US dollars."]],why:"C$ → US$: divide by the rate<br>"+fmt(C)+" ÷ "+R+" = US"+money(a)};
   },
   function(){
     var R=pick([1.25,1.35,1.4,1.45]),a=r4(1/R);
     return{t:"num",q:"1 US dollar = "+R+" Canadian dollars. How many US dollars is 1 Canadian dollar? (4 decimals)",a:a,tol:0.0002,
-      hints:[[r4(R-1),"Flip it: 1 ÷ "+R+"."]],why:"1 ÷ "+R+" = "+fmt(a,4)+". The same rate, quoted the other way round."};
+      hints:[[r4(R-1),"Flip it: 1 ÷ "+R+"."]],why:"Flip the rate: 1 ÷ "+R+"<br>= US$"+fmt(a,4)+" per C$<br>The same rate, quoted the other way round"};
   },
   function(){
     var c=pick([[1.30,1.40,"weaker"],[1.40,1.30,"stronger"]]);
     return choice("A year ago US$1 cost C$"+c[0].toFixed(2)+". Now it costs C$"+c[1].toFixed(2)+". What happened to the Canadian dollar?","It got "+c[2],
       [["It got "+(c[2]==="weaker"?"stronger":"weaker"),"Each US dollar now costs "+(c[2]==="weaker"?"more":"fewer")+" Canadian dollars."],["Nothing: only the US dollar moved","An exchange rate is a price of one currency in the other: both sides move together."]],
-      "More C$ per US$ means a weaker Canadian dollar: US trips and US goods cost more.");
+      "US$1 went from C$"+c[0].toFixed(2)+" to C$"+c[1].toFixed(2)+"<br>"+(c[2]==="weaker"?"More":"Fewer")+" C$ per US$ means a "+c[2]+" Canadian dollar<br>"+(c[2]==="weaker"?"US trips and US goods cost more":"US trips and US goods cost less"));
   }
 ]},
 
@@ -2959,22 +2959,22 @@ var SKILLS={
     var M=pick([1.35,1.37,1.4]),m=pick([2,2.5,3]),C=pick([1000,2000,5000]),R=r4(M*(1+m/100)),got=r2(C/R),mid=r2(C/M),a=r2(mid-got);
     return{t:"num",q:"The mid-market rate is US$1 = C$"+M+". Your bank sells US dollars at C$"+R+" (a "+m+"% markup). Converting C$"+fmt(C)+", how many fewer US dollars do you get than at mid-market?",a:a,pre:"$",tol:0.1,
       fig:{k:"bars",items:[["Mid-market",mid],["Your bank",got,"fbad"]],u:"$",lw:90},
-      hints:[[r2(C*m/100),"That's in Canadian dollars. Compare US$ at each rate: "+fmt(C)+" ÷ "+M+" vs ÷ "+R+"."]],why:"C$"+fmt(C)+" ÷ "+M+" = US$"+fmt(mid)+"; ÷ "+R+" = US$"+fmt(got)+". You lose US$"+fmt(a)+", about "+m+"%."};
+      hints:[[r2(C*m/100),"That's in Canadian dollars. Compare US$ at each rate: "+fmt(C)+" ÷ "+M+" vs ÷ "+R+"."]],why:"At mid-market: "+fmt(C)+" ÷ "+M+" = US$"+fmt(mid)+"<br>At the bank: "+fmt(C)+" ÷ "+R+" = US$"+fmt(got)+"<br>"+fmt(mid)+" − "+fmt(got)+" = US$"+fmt(a)+", about "+m+"%"};
   },
   function(){
     var m=pick([2,2.5,3]),a=r2(100*(1-1/((1+m/100)*(1+m/100))));
     return{t:"num",q:"Your bank charges about "+m+"% each way. You convert C$1,000 to US dollars, then change your mind and convert it straight back. About what % do you lose? (1 − 1 ÷ (1 + m)²)",a:a,post:"%",tol:0.05,
-      hints:[[m,"You pay the markup twice: once each way."]],why:"1 − 1 ÷ "+r4(1+m/100)+"² ≈ "+fmt(a)+"%: about $"+fmt(a*10,0)+" of every $1,000."};
+      hints:[[m,"You pay the markup twice: once each way."]],why:"You pay the markup twice<br>"+r4(1+m/100)+"² = "+r4(Math.pow(1+m/100,2))+"<br>1 − 1 ÷ "+r4(Math.pow(1+m/100,2))+" ≈ "+fmt(a)+"%: about $"+fmt(a*10,0)+" of every $1,000"};
   },
   function(){
     var buy=pick([1.40,1.41,1.42]),sell=r2(buy-pick([0.06,0.08,0.1])),a=r2((buy-sell)/((buy+sell)/2)*100);
     return{t:"num",q:"A currency booth buys US$ at C$"+sell.toFixed(2)+" and sells them at C$"+buy.toFixed(2)+". What's the spread as a % of the midpoint?",a:a,post:"%",tol:0.05,
-      hints:[[r2(buy-sell),"That's in dollars. Divide by the midpoint, "+r4((buy+sell)/2)+"."]],why:"("+buy.toFixed(2)+" − "+sell.toFixed(2)+") ÷ "+r4((buy+sell)/2)+" = "+fmt(a)+"%. That's the booth's cut on a round trip."};
+      hints:[[r2(buy-sell),"That's in dollars. Divide by the midpoint, "+r4((buy+sell)/2)+"."]],why:"Gap: "+buy.toFixed(2)+" − "+sell.toFixed(2)+" = "+r2(buy-sell)+"<br>Midpoint: ("+buy.toFixed(2)+" + "+sell.toFixed(2)+") ÷ 2 = "+r4((buy+sell)/2)+"<br>"+r2(buy-sell)+" ÷ "+r4((buy+sell)/2)+" = "+fmt(a)+"%: the booth's cut on a round trip"};
   },
   function(){
     return choice("A store abroad offers to charge your card in Canadian dollars instead of the local currency. What's usually cheaper?","Pay in the local currency and let your card convert",
       [["Pay in Canadian dollars: no surprises","That's 'dynamic currency conversion': the store picks the rate, usually with a big markup."],["They always cost the same","The store's rate usually includes a markup of several %."]],
-      "Choosing local currency lets your card's network rate apply. Pick a card with no foreign transaction fee to save more (Unit 24).");
+      "Paying in C$ lets the store pick the rate, usually with a markup<br>Local currency lets your card's network rate apply<br>A card with no foreign transaction fee saves more (Unit 24)");
   }
 ]},
 
@@ -2984,18 +2984,18 @@ var SKILLS={
     return{t:"num",q:"A US stock fund returns "+signed(r)+" in US dollars. Over the year, the US dollar "+(f>0?"rises":"falls")+" "+Math.abs(f)+"% against the Canadian dollar. What's your return in Canadian dollars?",a:a,post:"%",tol:0.02,
       fig:{k:"chain",nodes:["1","…","?"],ops:["× "+r2(1+r/100),"× "+r2(1+f/100)]},
       hints:[[r+f,"Close, but the effects multiply: (1 + r)(1 + f) − 1."],[r,"Add the currency effect: the US dollars you own changed value too."]].filter(function(h){return Math.abs(h[0]-a)>0.02}),
-      why:"("+r2(1+r/100)+" × "+r2(1+f/100)+") − 1 = "+signed(a)};
+      why:"(1 + stock) × (1 + currency) − 1<br>"+r2(1+r/100)+" × "+r2(1+f/100)+" = "+r4(1+a/100)+"<br>− 1 = "+signed(a)};
   },
   function(){
     var U=pick([10000,20000,50000]),R0=pick([1.3,1.35]),R1=pick([1.25,1.4,1.45]),a=r2(U*(R1-R0));
     return{t:"num",q:"You hold US$"+fmt(U)+" of US stocks. The stocks don't move, but US$1 goes from C$"+R0+" to C$"+R1+". How much did your holding change in Canadian dollars?",a:a,pre:"$",
-      hints:[[0,"The stocks didn't move, but their value in C$ did."],[r2(U*R1),"That's the new value. Subtract the old: "+fmt(U)+" × "+R0+"."]],why:"US$"+fmt(U)+" × ("+R1+" − "+R0+") = C$"+fmt(a)};
+      hints:[[0,"The stocks didn't move, but their value in C$ did."],[r2(U*R1),"That's the new value. Subtract the old: "+fmt(U)+" × "+R0+"."]],why:"Change in rate: "+R1+" − "+R0+" = "+(R1>R0?"":"−")+fmt(Math.abs(r2(R1-R0)))+"<br>"+fmt(U)+" × "+(R1>R0?"":"−")+fmt(Math.abs(r2(R1-R0)))+" = "+(a<0?"−":"+")+"C$"+fmt(Math.abs(a))};
   },
   function(){
     var c=pick([["rises","helps"],["falls","hurts"]]);
     return choice("You own unhedged US stocks. The US dollar "+c[0]+" against the Canadian dollar. How does that affect you?","It "+c[1]+" your return in Canadian dollars",
       [["It "+(c[1]==="helps"?"hurts":"helps")+" your return","Your US dollars are worth "+(c[0]==="rises"?"more":"less")+" Canadian dollars."],["No effect: the stocks didn't change","The stocks' price in US$ didn't change, but their value to you did."]],
-      "Foreign investments carry two risks: the assets and the currency.");
+      "Your US stocks are priced in US$<br>When the US$ "+c[0]+", each one is worth "+(c[0]==="rises"?"more":"fewer")+" C$<br>Foreign investments carry two risks: the assets and the currency");
   }
 ]},
 
@@ -3003,18 +3003,18 @@ var SKILLS={
   function(){
     var P=pick([5,6,7]),R=pick([1.25,1.35,1.4]),C=r2(P*R*pick([0.9,1,1.1])),imp=r2(C/P);
     return{t:"num",q:"A burger costs US$"+P.toFixed(2)+" in the US and C$"+C.toFixed(2)+" in Canada. What exchange rate (C$ per US$) would make them cost the same?",a:imp,tol:0.005,
-      hints:[[r2(P/C),"C$ per US$: Canadian price ÷ US price."]],why:"C$"+C.toFixed(2)+" ÷ US$"+P.toFixed(2)+" = "+fmt(imp,4)+". If the real rate is "+R+", the burger says the C$ is "+(imp<R?"undervalued":imp>R?"overvalued":"about right")+". Purchasing power parity is only a rough, long-run guide."};
+      hints:[[r2(P/C),"C$ per US$: Canadian price ÷ US price."]],why:"Canadian price ÷ US price<br>"+C.toFixed(2)+" ÷ "+P.toFixed(2)+" = "+fmt(imp,4)+"<br>If the real rate is "+R+", the burger says the C$ is "+(imp<R?"undervalued":imp>R?"overvalued":"about right")+": purchasing power parity is only a rough, long-run guide"};
   },
   function(){
     var ic=pick([2,3,5]),iu=pick([2,3,4,6]),S=pick([1.35,1.4]),a=r4(S*(1+ic/100)/(1+iu/100));
     return{t:"num",q:"Spot: US$1 = C$"+S.toFixed(2)+". One-year interest rates: Canada "+ic+"%, US "+iu+"%. What's the one-year forward rate? (F = S × (1 + i<sub>CAD</sub>) ÷ (1 + i<sub>US</sub>); 4 decimals)",a:a,tol:0.0005,
-      hints:[[r4(S*(1+iu/100)/(1+ic/100)),"Canada's rate goes on top, since the rate is C$ per US$."]],why:S+" × "+r2(1+ic/100)+" ÷ "+r2(1+iu/100)+" = "+fmt(a,4)+". Higher-rate currencies trade at a forward discount: no free lunch from rate differences."};
+      hints:[[r4(S*(1+iu/100)/(1+ic/100)),"Canada's rate goes on top, since the rate is C$ per US$."]],why:"F = S × (1 + i<sub>CAD</sub>) ÷ (1 + i<sub>US</sub>)<br>"+S+" × "+r2(1+ic/100)+" = "+r4(S*(1+ic/100))+"<br>÷ "+r2(1+iu/100)+" = "+fmt(a,4)+"<br>Higher-rate currencies trade at a forward discount: no free lunch from rate differences"};
   },
   function(){
     var ic=pick([2,5]),iu=ic===2?4:2,c=ic>iu?"weaken":"strengthen";
     return choice("Inflation is "+ic+"% a year in Canada and "+iu+"% in the US. Over the long run, the Canadian dollar tends to:",c,
       [[c==="weaken"?"strengthen":"weaken","Higher inflation erodes a currency's buying power faster."],["stay exactly the same","Over long periods, inflation gaps show up in exchange rates."]],
-      "Purchasing power parity: the currency with higher inflation tends to lose value, roughly by the inflation gap. Short-term moves are much noisier.");
+      "Canada "+ic+"% vs. US "+iu+"%: "+(ic>iu?"Canada":"the US")+" has higher inflation<br>The currency with higher inflation tends to lose value, roughly by the gap<br>Short-term moves are much noisier");
   }
 ]},
 
@@ -3023,18 +3023,18 @@ var SKILLS={
     var C=pick([10000,25000,50000]),m=pick([1.5,2,2.5]),k=pick([10,20]),a=r2(C*m/100-2*k);
     return{t:"num",q:"Converting C$"+fmt(C)+" to US$ at your bank costs about "+m+"%. Norbert's gambit (buy a dual-listed ETF in C$, sell it in US$) costs two $"+k+" trades instead, ignoring the small spread. Roughly how much does it save?",a:a,pre:"$",
       fig:{k:"bars",items:[["Bank, "+m+"%",r2(C*m/100),"fbad"],["Norbert's gambit",2*k,"fgood"]],u:"$",lw:110},
-      hints:[[r2(C*m/100),"That's the bank's cost. Subtract the two trades: $"+2*k+"."]],why:"C$"+fmt(C)+" × "+m+"% = $"+fmt(r2(C*m/100))+" vs. $"+2*k+": saves about $"+fmt(a)+". Worth it for large amounts."};
+      hints:[[r2(C*m/100),"That's the bank's cost. Subtract the two trades: $"+2*k+"."]],why:"Bank: "+m+"% × "+fmt(C)+" = $"+fmt(r2(C*m/100))+"<br>Gambit: 2 × $"+k+" = $"+2*k+"<br>Saves about $"+fmt(a)+": worth it for large amounts"};
   },
   function(){
     var r=pick([6,8,10]),f=pick([-6,-4,4,6]),h=pick([0.2,0.3,0.5]),un=r2(((1+r/100)*(1+f/100)-1)*100),he=r2(r-h),ask=pick(["un","he"]),a=ask==="un"?un:he;
     return{t:"num",q:"US stocks return "+r+"% in US$; the US$ "+(f>0?"rises":"falls")+" "+Math.abs(f)+"% vs. the C$. A currency-hedged version costs about "+h+"% a year to hedge. What's the "+(ask==="un"?"unhedged":"hedged")+" return in C$?",a:a,post:"%",tol:0.02,
       hints:ask==="un"?[[he,"That's the hedged one. Unhedged includes the currency move."],[r,"Include the currency move: "+r2(1+r/100)+" × "+r2(1+f/100)+"."]]:[[un,"That's unhedged. Hedging removes the currency move, for a small cost."],[r,"Subtract the "+h+"% hedging cost."]],
-      why:"Unhedged: "+signed(un)+". Hedged: "+r+"% − "+h+"% ≈ "+signed(he)+"."};
+      why:ask==="un"?"Unhedged keeps the currency move<br>"+r2(1+r/100)+" × "+r2(1+f/100)+" − 1 = "+signed(un)+"<br>(Hedged would be "+r+"% − "+h+"% = "+signed(he)+")":"Hedged removes the currency move, for a cost<br>"+r+"% − "+h+"% = "+signed(he)+"<br>(Unhedged would be "+r2(1+r/100)+" × "+r2(1+f/100)+" − 1 = "+signed(un)+")"};
   },
   function(){
     return choice("Why do many long-term Canadian investors leave foreign stocks unhedged?","Currency swings tend to even out over decades, and hedging has a cost",
       [["Hedging is illegal in Canada","It's legal and common; hedged ETFs are widely sold."],["Currency always moves in their favour","It goes both ways. Unhedged just accepts that risk to avoid the cost."]],
-      "Hedging reduces short-term swings for a cost. Over long horizons, many investors accept the currency risk; some hedge part of it.");
+      "Hedging reduces short-term swings, but costs something every year<br>Over decades, currency swings tend to partly even out<br>So many accept the currency risk; some hedge part of it");
   }
 ]},
 
@@ -5785,43 +5785,60 @@ var UNITS=[
 {id:"fx",title:"Currency and exchange rates",blurb:"Reading rates, conversion costs, how currency moves change your returns, why rates move, and hedging.",lessons:[
 
 {id:"fx-1",title:"Reading an exchange rate",skill:"fx-read",steps:[
-  {t:"read",html:"<p>An exchange rate is the price of one currency in another. <b>US$1 = C$1.37</b> means one US dollar costs 1.37 Canadian dollars (an example rate).</p><p>• US$ → C$: <b>multiply</b> by 1.37.<br>• C$ → US$: <b>divide</b> by 1.37.<br>• The same rate the other way: C$1 = US$(1 ÷ 1.37) ≈ US$0.73.</p>",
-    fig:{k:"chain",nodes:["US$100","C$137"],ops:["× 1.37"],back:"÷ 1.37"},code:"const cad = usd * 1.37;\nconst usdBack = cad / 1.37;"},
-  {t:"num",q:"At US$1 = C$1.37, how much is a US$80 hotel night in Canadian dollars?",a:109.6,pre:"$",hints:[[58.39,"US$ to C$: multiply, don't divide."]],why:"80 × 1.37 = C$109.60"},
-  {t:"num",q:"How many US dollars is C$500 at that rate? (Before fees.)",a:364.96,pre:"$",tol:0.01,hints:[[685,"C$ to US$: divide by 1.37."]],why:"500 ÷ 1.37 ≈ US$364.96"},
-  {t:"read",html:"<p>When the number goes <b>up</b> (more C$ per US$), the Canadian dollar has <b>weakened</b>: US trips, US goods and US stocks cost more. When it goes down, the C$ has strengthened.</p>"},
+  {t:"read",html:"<p>Every US stock, cross-border purchase and trip runs through an exchange rate, and a few % lost on each one adds up. This unit uses multiplying and dividing by a rate, percentage change (Unit 1) and compounding returns (Unit 2) to answer:</p><p><b>How do I convert correctly? What does my bank's rate really cost? How do currency moves change my investment returns? Why do rates move? Should I hedge?</b></p>"},
+  {t:"read",html:"<p>An exchange rate is the price of one currency in another. <b>US$1 = C$1.37</b> means one US dollar costs 1.37 Canadian dollars (an example rate).</p><p>• US$ → C$: <b>multiply</b> by the rate.<br>• C$ → US$: <b>divide</b> by the rate.<br>• The same rate the other way: C$1 = US$(1 ÷ rate).</p>",
+    fig:{k:"chain",nodes:["US$100","C$137"],ops:["× 1.37"],back:"÷ 1.37"},code:"const cad = usd * rate;\nconst usd2 = cad / rate;"},
+  {t:"read",html:"<p>Check which way you're going: the US dollar is worth more, so you get <b>more</b> C$ and <b>fewer</b> US$.</p>"
+    +we("US$1 = C$1.33",["US$65 → C$: 65 × 1.33 = <b>C$86.45</b>","C$900 → US$: 900 ÷ 1.33 = <b>US$676.69</b>","C$1 = 1 ÷ 1.33 = <b>US$0.7519</b>"])},
+  {t:"num",q:"At US$1 = C$1.37, how much is a US$80 hotel night in Canadian dollars?",a:109.6,pre:"$",hints:[[58.39,"US$ to C$: multiply, don't divide."]],why:"US$ → C$: multiply<br>80 × 1.37 = C$109.60"},
+  {t:"num",q:"At US$1 = C$1.37, how many US dollars is C$500? (Before fees.)",a:364.96,pre:"$",tol:0.01,hints:[[685,"C$ to US$: divide by 1.37."]],why:"C$ → US$: divide<br>500 ÷ 1.37 ≈ US$364.96"},
+  {t:"read",html:"<p>When the number goes <b>up</b> (more C$ per US$), the Canadian dollar has <b>weakened</b>: US trips, US goods and US stocks cost more. When it goes down, the C$ has strengthened.</p>"
+    +we("US$1 went from C$1.33 to C$1.38",["Each US dollar now costs more Canadian dollars","So the C$ got <b>weaker</b>: a US$100 purchase went from C$133 to C$138"])},
   {t:"gen",n:3}
 ]},
 
 {id:"fx-2",title:"Spreads and conversion fees",skill:"fx-fees",steps:[
-  {t:"read",html:"<p>The <b>mid-market rate</b> is the one you see in the news. Nobody sells to you at it. Banks and booths quote a <b>buy</b> rate and a <b>sell</b> rate, and keep the gap: the <b>spread</b>.</p><p>Banks often add about 2–3% to the mid-market rate; airport booths can add much more. Converting there and back costs you twice.</p>",
+  {t:"read",html:"<p>The <b>mid-market rate</b> is the one you see in the news. Nobody sells to you at it. Banks and booths quote a <b>buy</b> rate and a <b>sell</b> rate, and keep the gap: the <b>spread</b>.</p><p>Banks often add about 2–3% to the mid-market rate; airport booths can add much more.</p>",
     fig:{k:"numline",lo:1.32,hi:1.42,m:[[1.335,"they buy: 1.335"],[1.37,"mid: 1.37"],[1.405,"they sell: 1.405"]],dp:3}},
-  {t:"num",q:"Mid-market: US$1 = C$1.37. Your bank sells at C$1.41. How many US dollars does C$2,000 get you?",a:1418.44,pre:"$",tol:0.02,hints:[[1459.85,"That's at mid-market. Use the bank's 1.41."]],why:"2,000 ÷ 1.41 ≈ US$1,418.44, about US$41 less than at mid-market."},
-  {t:"choice",q:"Paying abroad by card, the terminal offers to charge you in Canadian dollars. Usually best?",opts:["Choose the local currency","Choose Canadian dollars","It doesn't matter"],a:0,fb:{1:"That lets the store set the rate, usually with a hefty markup.",2:"The store's conversion rate is usually worse."},why:"Choose local currency, and use a card with no foreign transaction fee (Unit 24)."},
+  {t:"read",html:"<p>To see what the markup costs, convert at both rates and compare.</p>"
+    +we("Mid-market 1.33; your bank sells US$ at 1.36. Converting C$3,000",["At mid-market: 3,000 ÷ 1.33 = US$2,255.64","At the bank: 3,000 ÷ 1.36 = US$2,205.88","You get <b>US$49.76</b> less, about 2.2%"])},
+  {t:"num",q:"Mid-market: US$1 = C$1.37. Your bank sells at C$1.41. How many US dollars does C$2,000 get you?",a:1418.44,pre:"$",tol:0.02,hints:[[1459.85,"That's at mid-market. Use the bank's 1.41."]],why:"Use the bank's rate: 2,000 ÷ 1.41 ≈ US$1,418.44<br>At mid-market: 2,000 ÷ 1.37 = US$1,459.85<br>About US$41 less"},
+  {t:"read",html:"<p>Converting there and back costs you <b>twice</b>: <span class='f'>loss = 1 − 1 ÷ (1 + m)²</span>.</p><p>A booth's spread is <span class='f'>(sell − buy) ÷ midpoint</span>.</p>"
+    +we("1.5% markup each way",["1.015² = 1.0302","1 − 1 ÷ 1.0302 = <b>2.94%</b> lost on a round trip"])
+    +we("A booth buys US$ at 1.30 and sells at 1.39",["Gap: 1.39 − 1.30 = 0.09","Midpoint: (1.39 + 1.30) ÷ 2 = 1.345","0.09 ÷ 1.345 = <b>6.69%</b>"])},
+  {t:"choice",q:"Paying abroad by card, the terminal offers to charge you in Canadian dollars. Usually best?",opts:["Choose the local currency","Choose Canadian dollars","It doesn't matter"],a:0,fb:{1:"That lets the store set the rate, usually with a hefty markup.",2:"The store's conversion rate is usually worse."},why:"Paying in C$ lets the store pick the rate, usually with a markup<br>Choose local currency, and use a card with no foreign transaction fee (Unit 24)"},
   {t:"gen",n:3}
 ]},
 
 {id:"fx-3",title:"Currency and your returns",skill:"fx-invest",steps:[
-  {t:"read",html:"<p>Own US stocks and you own US dollars too. Your return in Canadian dollars combines both:</p><p><span class='f'>C$ return = (1 + stock return) × (1 + currency move) − 1</span></p><p class='ex'>Stocks +10% in US$, US$ −5% vs C$: 1.10 × 0.95 − 1 = +4.5%</p>",
-    fig:{k:"chain",nodes:["1","1.10","1.045"],ops:["stocks +10%","US$ −5%"]},code:"const cadReturn =\n  (1 + assetReturn) * (1 + fxMove) - 1;"},
-  {t:"num",q:"A US fund returns 6% in US$, and the US dollar rises 4% against the C$. Your return in C$?",a:10.24,post:"%",tol:0.02,hints:[[10,"Close: the effects multiply: 1.06 × 1.04 − 1."],[6,"Include the currency gain too."]],why:"1.06 × 1.04 − 1 = 10.24%"},
+  {t:"read",html:"<p>Own US stocks and you own US dollars too. Your return in Canadian dollars combines both, and the two <b>multiply</b>:</p><p><span class='f'>C$ return = (1 + stock return) × (1 + currency move) − 1</span></p>"
+    +we("Stocks +9% in US$; the US$ falls 4% vs. the C$",["1.09 × 0.96 = 1.0464","− 1 = <b>+4.64%</b>, not 9 − 4 = 5%"]),
+    fig:{k:"chain",nodes:["1","1.09","1.0464"],ops:["stocks +9%","US$ −4%"]},code:"const cadReturn =\n  (1 + assetReturn) * (1 + fxMove) - 1;"},
+  {t:"num",q:"A US fund returns 6% in US$, and the US dollar rises 4% against the C$. Your return in C$?",a:10.24,post:"%",tol:0.02,hints:[[10,"Close: the effects multiply: 1.06 × 1.04 − 1."],[6,"Include the currency gain too."]],why:"(1 + stock) × (1 + currency) − 1<br>1.06 × 1.04 = 1.1024<br>− 1 = 10.24%"},
+  {t:"read",html:"<p>Even if the stocks don't move, the C$ value of your US dollars does: <span class='f'>US$ held × (new rate − old rate)</span>.</p>"
+    +we("US$15,000 of stocks; US$1 goes from C$1.32 to C$1.38",["Change in rate: 1.38 − 1.32 = 0.06","15,000 × 0.06 = <b>+C$900</b>"])},
   {t:"read",html:"<p>Try a few combinations. Notice a good stock year can be wiped out by currency, and the other way round:</p>",widget:"fxret"},
   {t:"gen",n:3}
 ]},
 
 {id:"fx-4",title:"Why exchange rates move",skill:"fx-why",steps:[
-  {t:"read",html:"<p>Two big long-run forces:</p><p>• <b>Inflation</b>: if prices rise faster in Canada, each C$ buys less, and the C$ tends to weaken. This is <b>purchasing power parity</b>: the same basket should cost about the same everywhere. A burger index is a fun rough check.<br>• <b>Interest rates</b>: higher rates attract money, but forward rates adjust so you can't lock in the difference for free.</p><p>Short-term, rates swing with commodity prices (oil matters for the C$), news and sentiment: nobody forecasts them well.</p>"},
-  {t:"num",q:"A burger is US$6.00 in the US and C$7.80 in Canada. What exchange rate would make them cost the same (C$ per US$)?",a:1.3,tol:0.005,hints:[[0.77,"C$ per US$: Canadian price ÷ US price."]],why:"7.80 ÷ 6.00 = 1.30. If the actual rate is 1.37, the burger says the C$ is a little undervalued."},
-  {t:"read",html:"<p>The <b>forward rate</b> (a rate locked in today for a future date) reflects the interest rate gap:</p><p><span class='f'>F = S × (1 + i<sub>CAD</sub>) ÷ (1 + i<sub>US</sub>)</span></p><p class='ex'>Spot 1.37, Canada 3%, US 4%: F = 1.37 × 1.03 ÷ 1.04 ≈ 1.3568</p>",code:"const forward =\n  spot * (1 + rateCad) / (1 + rateUs);"},
+  {t:"read",html:"<p>Two big long-run forces:</p><p>• <b>Inflation</b>: if prices rise faster in Canada, each C$ buys less, and the C$ tends to weaken. This is <b>purchasing power parity</b>: the same basket should cost about the same everywhere.<br>• <b>Interest rates</b>: higher rates attract money, but forward rates adjust so you can't lock in the difference for free.</p><p>Short-term, rates swing with commodity prices (oil matters for the C$), news and sentiment: nobody forecasts them well.</p>"},
+  {t:"read",html:"<p>A burger index is a fun rough check of purchasing power parity: the rate that makes the burger cost the same is <span class='f'>Canadian price ÷ US price</span>.</p>"
+    +we("A burger is US$5.50 in the US and C$7.70 in Canada",["7.70 ÷ 5.50 = <b>1.40</b> C$ per US$","If the real rate were 1.33, the burger would say the C$ is overvalued: it buys more abroad than at home"])},
+  {t:"num",q:"A burger is US$6.00 in the US and C$7.80 in Canada. What exchange rate would make them cost the same (C$ per US$)?",a:1.3,tol:0.005,hints:[[0.77,"C$ per US$: Canadian price ÷ US price."]],why:"Canadian price ÷ US price<br>7.80 ÷ 6.00 = 1.30<br>If the actual rate is 1.37, the burger says the C$ is a little undervalued"},
+  {t:"read",html:"<p>The <b>forward rate</b> (a rate locked in today for a future date) reflects the interest rate gap. Canada's rate goes on top because the rate is C$ per US$:</p><p><span class='f'>F = S × (1 + i<sub>CAD</sub>) ÷ (1 + i<sub>US</sub>)</span></p>"
+    +we("Spot 1.38, Canada 4%, US 3.5%",["1.38 × 1.04 = 1.4352","÷ 1.035 = <b>1.3867</b>","Canada's higher rate makes the C$ cheaper in the future: no free lunch"]),code:"const forward =\n  spot * (1 + rateCad) / (1 + rateUs);"},
   {t:"gen",n:3}
 ]},
 
 {id:"fx-5",title:"Hedging and converting cheaply",skill:"fx-hedge",steps:[
-  {t:"read",html:"<p><b>Currency-hedged</b> funds use forward contracts to cancel the currency move. You get roughly the stock return in local terms, minus a small hedging cost.</p><p>Hedging makes short-term results smoother. Over decades, currency swings tend to partly even out, so many long-term investors leave much of their foreign stock unhedged.</p>",
-    fig:{k:"bars",items:[["Unhedged",4.5],["Hedged",9.7,"fc2"]],u:"%",dp:1,lw:84,note:"Stocks +10% in US$, US$ −5%, hedging cost 0.3%"}},
-  {t:"read",html:"<p>Converting large amounts? In Canada, <b>Norbert's gambit</b> avoids most of the bank's markup: buy an ETF that trades in both currencies in C$, have your broker journal it to the US$ side, and sell it for US$. You pay two trading commissions and a small spread instead of about 2%.</p>",
-    fig:{k:"bars",items:[["Bank at 2%",400,"fbad"],["Norbert's gambit",20,"fgood"]],u:"$",lw:110,note:"Converting C$20,000, with two $10 trades"}},
-  {t:"num",q:"Converting C$30,000 at the bank costs about 2%. Norbert's gambit costs two $10 trades. Roughly how much does it save?",a:580,pre:"$",hints:[[600,"Subtract the two trades: $20."]],why:"$600 − $20 = $580"},
+  {t:"read",html:"<p><b>Currency-hedged</b> funds use forward contracts to cancel the currency move. You get roughly the stock return in local terms, minus a small hedging cost.</p><p>Hedging makes short-term results smoother. Over decades, currency swings tend to partly even out, so many long-term investors leave much of their foreign stock unhedged.</p>"
+    +we("Stocks +9% in US$, US$ −4%, hedging costs 0.3%",["Unhedged: 1.09 × 0.96 − 1 = <b>+4.64%</b>","Hedged: 9% − 0.3% = <b>+8.7%</b>","If the US$ had risen instead, unhedged would have won"]),
+    fig:{k:"bars",items:[["Unhedged",4.6],["Hedged",8.7,"fc2"]],u:"%",dp:1,lw:84,note:"Stocks +9% in US$, US$ −4%, hedging cost 0.3%"}},
+  {t:"read",html:"<p>Converting large amounts? In Canada, <b>Norbert's gambit</b> avoids most of the bank's markup: buy an ETF that trades in both currencies in C$, have your broker journal it to the US$ side, and sell it for US$. You pay two trading commissions and a small spread instead of about 2%.</p>"
+    +we("Converting C$15,000: the bank charges 2%; the gambit costs two $10 trades",["Bank: 2% × 15,000 = $300","Gambit: 2 × 10 = $20","Saves about <b>$280</b>"]),
+    fig:{k:"bars",items:[["Bank at 2%",300,"fbad"],["Norbert's gambit",20,"fgood"]],u:"$",lw:110,note:"Converting C$15,000, with two $10 trades"}},
+  {t:"num",q:"Converting C$30,000 at the bank costs about 2%. Norbert's gambit costs two $10 trades. Roughly how much does it save?",a:580,pre:"$",hints:[[600,"Subtract the two trades: $20."]],why:"Bank: 2% × 30,000 = $600<br>Gambit: 2 × $10 = $20<br>$600 − $20 = $580"},
   {t:"gen",n:3}
 ]}
 
