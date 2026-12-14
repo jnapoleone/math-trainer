@@ -2490,23 +2490,23 @@ var SKILLS={
     var T=pick([3000,3600,4000,4500,5000,6000]),c=pick([[50,"needs (rent, groceries, bills)"],[30,"wants"],[20,"savings and extra debt payments"]]),a=T*c[0]/100;
     return{t:"num",q:"The 50/30/20 guideline splits take-home pay: 50% needs, 30% wants, 20% savings and debt. You take home "+money(T)+" a month. How much goes to "+c[1]+"?",a:a,pre:"$",
       fig:{k:"split",parts:[["Needs",50,"fc1"],["Wants",30,"fc2"],["Savings and debt",20,"fgood"]],u:"%"},
-      hints:[[T,"Take "+c[0]+"% of "+money(T)+"."]],why:c[0]+"% of "+money(T)+" = "+money(a)+". A starting point, not a rule: high rent can push needs past 50%."};
+      hints:[[T,"Take "+c[0]+"% of "+money(T)+"."]],why:c[1].split(" (")[0].charAt(0).toUpperCase()+c[1].split(" (")[0].slice(1)+" get "+c[0]+"%<br>"+r2(c[0]/100)+" × "+money(T)+" = "+money(a)+"<br>A starting point, not a rule: high rent can push needs past 50%"};
   },
   function(){
     var T=pick([3200,4000,4800,5000,6400]),p=pick([5,10,12.5,15,20,25]),S=T*p/100;
     return{t:"num",q:"You take home "+money(T)+" a month and save "+money(S)+" of it. What's your savings rate?",a:p,post:"%",
-      hints:[[r2(T/S),"Flip it: saved ÷ take-home."],[r2(S/T),"That's the decimal. × 100."]],why:money(S)+" ÷ "+money(T)+" = "+fmt(p)+"%"};
+      hints:[[r2(T/S),"Flip it: saved ÷ take-home."],[r2(S/T),"That's the decimal. × 100."]],why:"saved ÷ take-home<br>"+money(S)+" ÷ "+money(T)+" = "+r4(p/100)+"<br>× 100 = "+fmt(p)+"%"};
   },
   function(){
     var c=pick([[5.5,"coffee"],[15,"lunch out"],[12,"streaming services"],[40,"takeout"]]),per=pick(["day","week"]),a=r2(c[0]*(per==="day"?365:52));
     return{t:"num",q:"You spend "+money(c[0])+" a "+per+" on "+c[1]+". How much is that a year?",a:a,pre:"$",
-      hints:[[r2(c[0]*(per==="day"?30:4)),"That's about a month. Multiply by "+(per==="day"?"365 days":"52 weeks")+"."]],why:money(c[0])+" × "+(per==="day"?365:52)+" = "+money(a)+". Small regular costs add up; decide if they're worth it."};
+      hints:[[r2(c[0]*(per==="day"?30:4)),"That's about a month. Multiply by "+(per==="day"?"365 days":"52 weeks")+"."]],why:(per==="day"?"365 days":"52 weeks")+" in a year<br>"+money(c[0])+" × "+(per==="day"?365:52)+" = "+money(a)+"<br>Small regular costs add up; decide if they're worth it"};
   },
   function(){
     var T=pick([4000,5000,6000]),N=pick([2400,2800,3300]),W=pick([900,1200,1500]),a=T-N-W,p=r2(a/T*100);
     return{t:"num",q:"Take-home "+money(T)+" a month. Needs cost "+money(N)+" and wants "+money(W)+". What percent of take-home is left to save or pay down debt?",a:p,post:"%",
       fig:{k:"wf",items:[["Take-home",T],["Needs",-N],["Wants",-W]],u:"$",total:"Left",ask:true},
-      hints:[[a,"That's the dollars. As a % of "+money(T)+"?"]],why:money(T)+" − "+money(N)+" − "+money(W)+" = "+money(a)+"; ÷ "+money(T)+" = "+fmt(p)+"%"};
+      hints:[[a,"That's the dollars. As a % of "+money(T)+"?"]],why:"Left: "+money(T)+" − "+money(N)+" − "+money(W)+" = "+money(a)+"<br>"+money(a)+" ÷ "+money(T)+" = "+fmt(p)+"%"};
   }
 ]},
 
@@ -2514,22 +2514,22 @@ var SKILLS={
   function(){
     var E=pick([2200,2500,3000,3500,4000]),m=pick([3,4,6]),a=E*m;
     return{t:"num",q:"Your essential expenses are "+money(E)+" a month. How big an emergency fund covers "+m+" months?",a:a,pre:"$",
-      hints:[[E*12,"Cover "+m+" months, not a year."]],why:money(E)+" × "+m+" = "+money(a)};
+      hints:[[E*12,"Cover "+m+" months, not a year."]],why:"Essentials × months<br>"+money(E)+" × "+m+" = "+money(a)};
   },
   function(){
     var G=pick([6000,9000,12000,15000]),S=pick([300,500,600,750,1000]),a=Math.ceil(G/S);
     return{t:"num",q:"You're building a "+money(G)+" emergency fund, saving "+money(S)+" a month. How many months until it's full? (Round up.)",a:a,
-      hints:[[r2(G/S),"Round up to a whole month."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),why:money(G)+" ÷ "+money(S)+" = "+fmt(r2(G/S))+" → "+a+" months"};
+      hints:[[r2(G/S),"Round up to a whole month."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),why:"goal ÷ monthly saving<br>"+money(G)+" ÷ "+money(S)+" = "+fmt(r2(G/S))+(G%S?"<br>Round up: "+a+" months":" months")};
   },
   function(){
     var c=pick([[1200,"car insurance, paid once a year"],[2400,"a holiday next summer"],[900,"holiday gifts in December"],[1800,"new tires and a service"],[3600,"property tax"]]),m=pick([12,6,9]),a=r2(c[0]/m);
     return{t:"num",q:"A <b>sinking fund</b> spreads a known big cost over the months before it. You need "+money(c[0])+" for "+c[1]+", due in "+m+" months. How much to set aside each month?",a:a,pre:"$",
-      hints:[[r2(c[0]/12),"Spread it over the "+m+" months you have, not 12."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),why:money(c[0])+" ÷ "+m+" = "+money(a)+" a month: a planned cost, not an emergency."};
+      hints:[[r2(c[0]/12),"Spread it over the "+m+" months you have, not 12."]].filter(function(h){return Math.abs(h[0]-a)>0.01}),why:"cost ÷ months left<br>"+money(c[0])+" ÷ "+m+" = "+money(a)+" a month<br>A planned cost, not an emergency"};
   },
   function(){
     return choice("Your car needs a $1,500 repair and your emergency fund has $4,000. What's the best move?","Pay from the emergency fund, then rebuild it",
       [["Put it on a credit card at 20% and keep the fund","That's what the fund is for. Card interest makes the repair cost more."],["Skip the repair until you've saved separately","If you need the car, that's exactly the emergency the fund covers."]],
-      "An emergency fund exists so surprises don't turn into high-interest debt.");
+      "A surprise repair is exactly what the fund is for<br>Using it avoids 20% card interest<br>Then rebuild it, so the next surprise is covered too");
   }
 ]},
 
@@ -2537,25 +2537,25 @@ var SKILLS={
   function(){
     var B=pick([1000,2500,4000,6000,8000,12000]),R=pick([6,9,12,18,21,24]),a=r2(B*R/1200);
     return{t:"num",q:"You owe "+money(B)+" at "+R+"% a year, charged monthly. How much interest is added this month?",a:a,pre:"$",
-      hints:[[r2(B*R/100),"That's a full year. Divide the yearly rate by 12."]],why:money(B)+" × "+R+"% ÷ 12 = "+money(a)};
+      hints:[[r2(B*R/100),"That's a full year. Divide the yearly rate by 12."]],why:"balance × yearly rate ÷ 12<br>"+money(B)+" × "+r2(R/100)+" = "+money(r2(B*R/100))+" a year<br>÷ 12 = "+money(a)};
   },
   function(){
     var B=pick([3000,5000,8000,10000]),R=pick([12,18,24]),r=R/1200,i=r2(B*r),P=pick([i-10,i,r2(i*0.8)]),a=0;
     return choice("You owe "+money(B)+" at "+R+"% a year ("+money(i)+" interest a month) and pay "+money(P)+" a month. When is it paid off?","Never: the payment doesn't beat the interest",
       [["In about "+Math.round(B/Math.max(P,1))+" months","That ignores interest. Each month "+money(i)+" is added and only "+money(P)+" is paid."],["In about 5 years","Check the first month: the balance "+(P<i?"grows":"doesn't shrink")+"."]],
-      "If the payment is at or below the monthly interest, the balance never falls. Pay more than "+money(i)+".");
+      "Monthly interest: "+money(B)+" × "+R+"% ÷ 12 = "+money(i)+"<br>You pay "+money(P)+", which doesn't beat it<br>The balance never falls. Pay more than "+money(i));
   },
   function(){
     var c=pick([[5000,12,150],[8000,18,250],[3000,24,120],[10000,9,300],[2000,18,100],[6000,15,200]]),B=c[0],r=c[1]/1200,P=c[2],n=-Math.log(1-r*B/P)/Math.log(1+r),a=Math.ceil(n-1e-9);
     return{t:"num",q:"You owe "+money(B)+" at "+c[1]+"% a year and pay "+money(P)+" a month. How many months to pay it off? (Round up.) <span class='muted'>n = −ln(1 − rB ÷ P) ÷ ln(1 + r), with r = "+c[1]+"% ÷ 12 = "+r4(r)+"</span>",a:a,
       fig:{k:"chain",nodes:[money(B),"…","$0"],ops:["−"+money(P)+" a month, + interest","?"]},
       hints:[[Math.ceil(B/P),"That ignores interest. Use the formula: it takes longer."]].filter(function(h){return h[0]!==a}),
-      why:"rB ÷ P = "+r4(r*B/P)+"; −ln("+r4(1-r*B/P)+") ÷ ln("+r4(1+r)+") = "+fmt(n,1)+" → "+a+" months (about "+fmt(n/12,1)+" years)."};
+      why:"rB ÷ P = "+r4(r)+" × "+fmt(B)+" ÷ "+P+" = "+r4(r*B/P)+"<br>−ln(1 − "+r4(r*B/P)+") = −ln "+r4(1-r*B/P)+" = "+r4(-Math.log(1-r*B/P))+"<br>ln "+r4(1+r)+" = "+r4(Math.log(1+r))+"<br>n = "+r4(-Math.log(1-r*B/P))+" ÷ "+r4(Math.log(1+r))+" = "+fmt(n,2)+" → "+a+" months (about "+fmt(n/12,1)+" years)"};
   },
   function(){
     var c=pick([[5000,12,150],[8000,18,250],[3000,24,120],[10000,9,300],[6000,15,200]]),B=c[0],r=c[1]/1200,P=c[2],n=-Math.log(1-r*B/P)/Math.log(1+r),a=r2(n*P-B);
     return{t:"num",q:"Paying "+money(P)+" a month, a "+money(B)+" debt at "+c[1]+"% takes about "+fmt(n,1)+" months. About how much interest do you pay in total?",a:a,pre:"$",tol:Math.max(5,a*0.01),
-      hints:[[r2(n*P),"That's everything you pay. Subtract the "+money(B)+" you borrowed."]],why:fmt(n,1)+" × "+money(P)+" − "+money(B)+" ≈ "+money(a)};
+      hints:[[r2(n*P),"That's everything you pay. Subtract the "+money(B)+" you borrowed."]],why:"Total paid: "+fmt(n,1)+" × "+money(P)+" ≈ "+money(r2(n*P))+"<br>Minus the "+money(B)+" borrowed ≈ "+money(a)};
   }
 ]},
 
@@ -2565,18 +2565,18 @@ var SKILLS={
       way=pick(["avalanche","snowball"]),pickD=way==="avalanche"?D.slice().sort(function(a,b){return b[2]-a[2]})[0]:D.slice().sort(function(a,b){return a[1]-b[1]})[0],other=way==="avalanche"?D.slice().sort(function(a,b){return a[1]-b[1]})[0]:D.slice().sort(function(a,b){return b[2]-a[2]})[0];
     return choice("Debts: "+D.map(function(d){return d[0]+" "+money(d[1])+" at "+d[2]+"%"}).join("; ")+". Using the <b>"+way+"</b> method, which gets your extra money first?",pickD[0],
       D.filter(function(d){return d!==pickD}).map(function(d){return[d[0],d===other?"That's the "+(way==="avalanche"?"snowball":"avalanche")+" pick. "+(way==="avalanche"?"Avalanche: highest rate first.":"Snowball: smallest balance first."):(way==="avalanche"?"Avalanche: highest rate first.":"Snowball: smallest balance first.")]}),
-      way==="avalanche"?"Avalanche: pay minimums on all, put extra on the highest rate. It saves the most interest.":"Snowball: pay minimums on all, put extra on the smallest balance. Quick wins keep you going.");
+      way==="avalanche"?"Avalanche: highest rate first<br>Highest rate here: "+pickD[0]+" at "+pickD[2]+"%<br>It saves the most interest":"Snowball: smallest balance first<br>Smallest here: "+pickD[0]+" at "+money(pickD[1])+"<br>Quick wins keep you going");
   },
   function(){
     var X=pick([100,200,300,500]),c=pick([[22,7],[24,6],[20,9],[19,5]]),a=r2(X*12*(c[0]-c[1])/100);
     return{t:"num",q:"You have "+money(X)+" a month extra, "+money(X*12)+" over a year. Roughly how much more interest does that save in a year if it goes to a "+c[0]+"% card instead of a "+c[1]+"% car loan?",a:a,pre:"$",tol:Math.max(1,a*0.02),
-      hints:[[r2(X*12*c[0]/100),"Compare the two: the difference in rates, "+(c[0]-c[1])+" points."]],why:money(X*12)+" × ("+c[0]+"% − "+c[1]+"%) ≈ "+money(a)+" a year. Rough, but it shows why the rate decides."};
+      hints:[[r2(X*12*c[0]/100),"Compare the two: the difference in rates, "+(c[0]-c[1])+" points."]],why:"A year's extra: "+money(X)+" × 12 = "+money(X*12)+"<br>Rate gap: "+c[0]+" − "+c[1]+" = "+(c[0]-c[1])+" points<br>"+money(X*12)+" × "+(c[0]-c[1])+"% ≈ "+money(a)+" a year. Rough, but it shows why the rate decides"};
   },
   function(){
     var m=[pick([40,60,90]),pick([120,150,250]),pick([300,350])],X=pick([100,200,300]),a=m[1]+m[0]+X;
     return{t:"num",q:"Minimum payments: debt A "+money(m[0])+", debt B "+money(m[1])+", debt C "+money(m[2])+". You also pay "+money(X)+" extra on A. Once A is paid off, how much a month goes to B?",a:a,pre:"$",
       fig:{k:"chain",nodes:["A paid off","B: ?"],ops:["roll over"]},
-      hints:[[m[1]+X,"Add A's freed-up "+money(m[0])+" minimum too."],[m[1],"Roll A's minimum and the extra onto B."]],why:money(m[1])+" + "+money(m[0])+" + "+money(X)+" = "+money(a)+". Each payoff frees money that rolls into the next debt: the snowball grows."};
+      hints:[[m[1]+X,"Add A's freed-up "+money(m[0])+" minimum too."],[m[1],"Roll A's minimum and the extra onto B."]],why:"A's minimum and the extra are freed: "+money(m[0])+" + "+money(X)+"<br>B gets its own "+money(m[1])+" plus those: "+money(m[1])+" + "+money(m[0])+" + "+money(X)+" = "+money(a)+"<br>Each payoff rolls into the next debt: the snowball grows"};
   }
 ]},
 
@@ -2584,15 +2584,15 @@ var SKILLS={
   function(){
     var R=pick([4,5,6,7,8]),T=pick([20,30,40,45]),a=r2(R/(1-T/100));
     return{t:"num",q:"Paying off a "+R+"% loan is a guaranteed, tax-free "+R+"% return. In a taxable account taxed at "+T+"%, what pre-tax return would match it?",a:a,post:"%",tol:0.02,
-      hints:[[r2(R*(1+T/100)),"Divide by (1 − tax), don't multiply by (1 + tax)."],[R,"Taxes take a cut of investment returns, so you'd need more than "+R+"%."]],why:R+"% ÷ (1 − "+r2(T/100)+") = "+fmt(a)+"% (Unit 10)"};
+      hints:[[r2(R*(1+T/100)),"Divide by (1 − tax), don't multiply by (1 + tax)."],[R,"Taxes take a cut of investment returns, so you'd need more than "+R+"%."]],why:"rate ÷ (1 − tax rate)<br>1 − "+r2(T/100)+" = "+r2(1-T/100)+"<br>"+R+"% ÷ "+r2(1-T/100)+" = "+fmt(a)+"%"};
   },
   function(){
     var B=pick([8000,10000,15000,20000]),r1=pick([19.99,22.99,24]),r2_=pick([8,9.5,11]),f=pick([0,2,3]),a=r2(B*(r1-r2_)/100-B*f/100);
     return{t:"num",q:"A consolidation loan at "+r2_+"% would replace "+money(B)+" of card debt at "+r1+"%. It charges a "+f+"% fee up front. Roughly how much does it save in the first year?",a:a,pre:"$",tol:Math.max(2,a*0.01),
-      hints:[[r2(B*(r1-r2_)/100),"Subtract the "+f+"% fee: "+money(B*f/100)+"."]].filter(function(h){return Math.abs(h[0]-a)>2}),why:money(B)+" × ("+r1+"% − "+r2_+"%) − "+money(B*f/100)+" fee ≈ "+money(a)+". Only if you don't run the cards back up."};
+      hints:[[r2(B*(r1-r2_)/100),"Subtract the "+f+"% fee: "+money(B*f/100)+"."]].filter(function(h){return Math.abs(h[0]-a)>2}),why:"Interest saved: "+money(B)+" × ("+r1+"% − "+r2_+"%) = "+money(r2(B*(r1-r2_)/100))+"<br>Fee: "+f+"% × "+money(B)+" = "+money(B*f/100)+"<br>Saved ≈ "+money(a)+". Only if you don't run the cards back up"};
   },
   function(){
-    var c=pick([["a 22% credit card","Pay off the card","Card interest is a guaranteed 22% cost; no safe investment beats that."],["a 3% car loan, with no emergency fund","Build the emergency fund first","Cheap debt can wait; without a cushion, the next surprise goes on a card."]]);
+    var c=pick([["a 22% credit card","Pay off the card","Paying the card is a guaranteed 22% return<br>No safe investment beats that"],["a 3% car loan, with no emergency fund","Build the emergency fund first","A 3% loan is cheap, so it can wait<br>Without a cushion, the next surprise goes on a card at 20%+"]]);
     return choice("You have $3,000 spare and "+c[0]+". What's usually smarter?",c[1],
       [[c[1]==="Pay off the card"?"Invest in stocks expecting 7%":"Pay off the car loan","Compare the guaranteed rate with a realistic after-tax return, and keep a cushion."],["Split it evenly across everything","A split is rarely best: the rates decide."]],c[2]);
   }
@@ -5513,46 +5513,70 @@ var UNITS=[
 {id:"debt",title:"Budgeting and debt payoff",blurb:"Budget shares, emergency funds, how long a debt takes to clear, avalanche vs. snowball, and paying down vs. investing.",lessons:[
 
 {id:"debt-1",title:"Where the money goes",skill:"debt-budget",steps:[
-  {t:"read",html:"<p>A budget is just percentages of your <b>take-home pay</b> (after tax). A common starting split is <b>50/30/20</b>:</p><p>• 50% <b>needs</b>: rent, groceries, bills, minimum payments.<br>• 30% <b>wants</b>.<br>• 20% <b>savings</b> and extra debt payments.</p>",
+  {t:"read",html:"<p>Investing math only helps once money is left over each month. This unit uses percentages (Unit 1), monthly interest (Unit 2) and logs (Unit 4) on your own budget and debts to answer:</p><p><b>How much should go where? How big a cushion do I need? How long until this debt is gone, and what will it cost? Which debt first? Pay it down or invest?</b></p>"},
+  {t:"read",html:"<p>A budget is just percentages of your <b>take-home pay</b> (after tax). A common starting split is <b>50/30/20</b>:</p><p>• 50% <b>needs</b>: rent, groceries, bills, minimum payments.<br>• 30% <b>wants</b>.<br>• 20% <b>savings</b> and extra debt payments.</p>"
+    +we("Take-home $3,800 a month",["Needs: 50% × 3,800 = $1,900","Wants: 30% × 3,800 = $1,140","Savings and debt: 20% × 3,800 = <b>$760</b>"]),
     fig:{k:"split",parts:[["Needs",50,"fc1"],["Wants",30,"fc2"],["Savings and debt",20,"fgood"]],u:"%"}},
-  {t:"num",q:"You take home $4,500 a month. Under 50/30/20, how much goes to savings and extra debt payments?",a:900,pre:"$",hints:[[2250,"That's the 50% for needs. Savings is 20%."],[1350,"That's the 30% for wants."]],why:"20% × $4,500 = $900"},
-  {t:"read",html:"<p>The number that matters most is your <b>savings rate</b>: saved ÷ take-home. It decides how fast you clear debt and build wealth.</p><p>Small regular spending adds up: $6 a day is about <b>$2,190 a year</b>. That's fine if you value it, but worth knowing.</p>",code:"const savingsRate = saved / takeHome;\nconst yearly = perDay * 365;"},
-  {t:"num",q:"Take-home $5,000. You save $750 a month. What's your savings rate?",a:15,post:"%",hints:[[6.67,"Flip it: $750 ÷ $5,000."],[0.15,"× 100 for a percent."]],why:"750 ÷ 5,000 = 15%"},
+  {t:"num",q:"You take home $4,500 a month. Under 50/30/20, how much goes to savings and extra debt payments?",a:900,pre:"$",hints:[[2250,"That's the 50% for needs. Savings is 20%."],[1350,"That's the 30% for wants."]],why:"Savings and debt get 20%<br>0.2 × $4,500 = $900"},
+  {t:"read",html:"<p>The number that matters most is your <b>savings rate</b>: <span class='f'>saved ÷ take-home</span>. It decides how fast you clear debt and build wealth.</p>"
+    +we("Take-home $4,500; you save $360 a month",["360 ÷ 4,500 = 0.08","× 100 = <b>8%</b>"]),code:"const savingsRate = saved / takeHome;"},
+  {t:"num",q:"Take-home $5,000. You save $750 a month. What's your savings rate?",a:15,post:"%",hints:[[6.67,"Flip it: $750 ÷ $5,000."],[0.15,"× 100 for a percent."]],why:"saved ÷ take-home<br>750 ÷ 5,000 = 0.15<br>× 100 = 15%"},
+  {t:"read",html:"<p>Small regular spending adds up. Multiply by <b>365</b> for a daily cost or <b>52</b> for a weekly one. That's fine if you value it, but worth knowing.</p>"
+    +we("$6 a day, and $8 a week",["$6 × 365 = <b>$2,190</b> a year","$8 × 52 = <b>$416</b> a year"])
+    +we("Take-home $4,500. Needs $2,600, wants $1,100. What % is left?",["Left: 4,500 − 2,600 − 1,100 = $800","800 ÷ 4,500 = <b>17.78%</b>"]),code:"const yearly = perDay * 365;"},
   {t:"gen",n:3}
 ]},
 
 {id:"debt-2",title:"Emergency and sinking funds",skill:"debt-buffer",steps:[
-  {t:"read",html:"<p>An <b>emergency fund</b> stops surprises (a job loss, a repair) from going on a credit card. A common target: <b>3 to 6 months</b> of essential expenses, kept somewhere safe and easy to reach, like a high-interest savings account.</p>",
-    fig:{k:"bars",items:[["3 months",9000],["6 months",18000]],u:"$",lw:80,note:"With $3,000 a month of essential expenses"}},
-  {t:"num",q:"Essentials cost $2,800 a month. You're saving $400 a month toward a 3-month fund. How many months to build it?",a:21,hints:[[7,"First the target: $2,800 × 3 = $8,400. Then ÷ $400."],[8400,"That's the target. How many months at $400?"]],why:"$2,800 × 3 = $8,400; ÷ $400 = 21 months."},
-  {t:"read",html:"<p>A <b>sinking fund</b> is for costs you <b>know</b> are coming: insurance, gifts, car tires. Divide the cost by the months left and set that aside each month, so it's never a surprise.</p><p class='ex'>$1,200 insurance due in 12 months → $100 a month</p>"},
-  {t:"choice",q:"Which belongs in a sinking fund rather than the emergency fund?",opts:["Car insurance due every March","A sudden job loss","An unexpected furnace repair"],a:0,fb:{1:"That's what the emergency fund is for.",2:"Unexpected: that's the emergency fund's job."},why:"Known, scheduled costs get their own monthly savings. The emergency fund is for the unexpected."},
+  {t:"read",html:"<p>An <b>emergency fund</b> stops surprises (a job loss, a repair) from going on a credit card. A common target: <b>3 to 6 months</b> of essential expenses, kept somewhere safe and easy to reach, like a high-interest savings account.</p>"
+    +we("Essentials cost $2,700 a month",["3 months: 2,700 × 3 = <b>$8,100</b>","6 months: 2,700 × 6 = <b>$16,200</b>","Saving $450 a month, the 3-month fund takes 8,100 ÷ 450 = <b>18 months</b>"]),
+    fig:{k:"bars",items:[["3 months",8100],["6 months",16200]],u:"$",lw:80,note:"With $2,700 a month of essential expenses"}},
+  {t:"read",html:"<p>When the division isn't whole, <b>round up</b>: the fund isn't full until the last month.</p>"
+    +we("$10,000 fund, saving $700 a month",["10,000 ÷ 700 = 14.29","14 months leaves it short, so <b>15 months</b>"])},
+  {t:"num",q:"Essentials cost $2,800 a month. You're saving $400 a month toward a 3-month fund. How many months to build it?",a:21,hints:[[7,"First the target: $2,800 × 3 = $8,400. Then ÷ $400."],[8400,"That's the target. How many months at $400?"]],why:"Target: $2,800 × 3 = $8,400<br>Months: 8,400 ÷ 400 = 21"},
+  {t:"read",html:"<p>A <b>sinking fund</b> is for costs you <b>know</b> are coming: insurance, gifts, car tires. Divide the cost by the months left and set that aside each month, so it's never a surprise.</p>"
+    +we("$1,500 trip in 10 months",["1,500 ÷ 10 = <b>$150</b> a month"])},
+  {t:"choice",q:"Which belongs in a sinking fund rather than the emergency fund?",opts:["Car insurance due every March","A sudden job loss","An unexpected furnace repair"],a:0,fb:{1:"That's what the emergency fund is for.",2:"Unexpected: that's the emergency fund's job."},why:"Insurance is known and scheduled: save for it monthly<br>The emergency fund is for the unexpected"},
   {t:"gen",n:3}
 ]},
 
 {id:"debt-3",title:"How long to pay off a debt",skill:"debt-time",steps:[
-  {t:"read",html:"<p>Each month, interest is added first: <span class='f'>balance × yearly rate ÷ 12</span>. Your payment covers that, and only the rest reduces the debt.</p><p class='ex'>$5,000 at 18%: $75 interest this month. Pay $150 and only $75 reduces the balance.</p>",code:"let balance = 5000, months = 0;\nwhile (balance > 0) {\n  balance += balance * 0.18 / 12;\n  balance -= 150;\n  months++;\n}"},
-  {t:"read",html:"<p>The payoff time has a formula, using logs (Unit 4), with r the monthly rate:</p><p><span class='f'>n = −ln(1 − rB ÷ P) ÷ ln(1 + r)</span></p><p>Slide the payment and watch the months and the interest fall fast:</p>",widget:"debtpay"},
-  {t:"num",q:"$5,000 at 18%, paying $150 a month takes about 47 months and costs about $1,983 in interest. Paying $250 takes about 24 months. About how much interest then? (24 × $250 − $5,000)",a:1000,pre:"$",tol:15,hints:[[6000,"That's everything you pay. Subtract the $5,000 borrowed."]],why:"About 24 × $250 − $5,000 ≈ $1,000 (more precisely $989). $100 more a month halves the interest."},
-  {t:"choice",q:"You owe $10,000 at 24% and pay $200 a month. What happens?",opts:["It's never paid off: interest is $200 a month","It's paid off in 50 months","It's paid off in about 5 years"],a:0,fb:{1:"That ignores interest: 2% of $10,000 is added every month.",2:"Check month one: $200 interest, $200 paid. The balance doesn't move."},why:"$10,000 × 24% ÷ 12 = $200. The payment only covers interest. Any payment must beat the monthly interest to make progress."},
+  {t:"read",html:"<p>Each month, interest is added first: <span class='f'>balance × yearly rate ÷ 12</span>. Your payment covers that, and only the rest reduces the debt.</p>"
+    +we("$7,000 at 15%, paying $150 a month",["Interest: 7,000 × 0.15 ÷ 12 = $87.50","Your $150 covers that first","Only 150 − 87.50 = <b>$62.50</b> reduces the balance"]),code:"let balance = 7000, months = 0;\nwhile (balance > 0) {\n  balance += balance * 0.15 / 12;\n  balance -= 150;\n  months++;\n}"},
+  {t:"read",html:"<p>If the payment <b>doesn't beat</b> the monthly interest, the balance never falls.</p>"
+    +we("$6,000 at 20%, paying $100 a month",["Interest: 6,000 × 0.20 ÷ 12 = $100","The payment only covers interest","The balance stays at $6,000 <b>forever</b>"])},
+  {t:"choice",q:"You owe $10,000 at 24% and pay $200 a month. What happens?",opts:["It's never paid off: interest is $200 a month","It's paid off in 50 months","It's paid off in about 5 years"],a:0,fb:{1:"That ignores interest: 2% of $10,000 is added every month.",2:"Check month one: $200 interest, $200 paid. The balance doesn't move."},why:"Monthly interest: $10,000 × 24% ÷ 12 = $200<br>The payment only covers interest<br>Any payment must beat the monthly interest to make progress"},
+  {t:"read",html:"<p>The payoff time has a formula, using logs (Unit 4), with r the <b>monthly</b> rate:</p><p><span class='f'>n = −ln(1 − rB ÷ P) ÷ ln(1 + r)</span></p>"
+    +we("$4,000 at 15%, paying $200 a month",["r = 15% ÷ 12 = 0.0125","rB ÷ P = 0.0125 × 4,000 ÷ 200 = 0.25","−ln(1 − 0.25) = −ln 0.75 = 0.2877","ln 1.0125 = 0.01242","n = 0.2877 ÷ 0.01242 = 23.2 → <b>24 months</b>"])},
+  {t:"read",html:"<p>Total interest is everything you pay minus what you borrowed: <span class='f'>n × P − B</span>.</p>"
+    +we("That $4,000 debt took 23.2 months at $200",["Paid: 23.2 × 200 ≈ $4,632","Minus the $4,000 borrowed: about <b>$632</b> of interest"])},
+  {t:"read",html:"<p>Slide the payment and watch the months and the interest fall fast:</p>",widget:"debtpay"},
+  {t:"num",q:"$5,000 at 18%, paying $150 a month takes about 47 months and costs about $1,983 in interest. Paying $250 takes about 24 months. About how much interest then? (24 × $250 − $5,000)",a:1000,pre:"$",tol:15,hints:[[6000,"That's everything you pay. Subtract the $5,000 borrowed."]],why:"Paid: 24 × $250 = $6,000<br>Minus the $5,000 borrowed ≈ $1,000 (more precisely $989)<br>$100 more a month halves the interest"},
   {t:"gen",n:3}
 ]},
 
 {id:"debt-4",title:"Avalanche vs. snowball",skill:"debt-order",steps:[
-  {t:"read",html:"<p>Several debts? Pay every minimum, then send all the extra money to <b>one</b> debt. When it's gone, roll its payment into the next. Two ways to choose the order:</p><p>• <b>Avalanche</b>: highest interest rate first. Saves the most money.<br>• <b>Snowball</b>: smallest balance first. Quick wins keep you motivated.</p>",
-    fig:{k:"table",title:"Your debts",rows:[["Card, 22%","$4,000"],["Car loan, 7%","$12,000"],["Line of credit, 11%","$1,500"]]}},
-  {t:"choice",q:"With the avalanche method, which debt gets the extra money first?",opts:["Card, 22%","Line of credit, $1,500","Car loan, $12,000"],a:0,fb:{1:"That's the snowball pick: the smallest balance.",2:"It's the lowest rate, so it goes last."},why:"Highest rate first: every extra dollar there saves 22% a year instead of 11% or 7%."},
+  {t:"read",html:"<p>Several debts? Pay every minimum, then send all the extra money to <b>one</b> debt. When it's gone, roll its payment into the next. Two ways to choose the order:</p><p>• <b>Avalanche</b>: highest interest rate first. Saves the most money.<br>• <b>Snowball</b>: smallest balance first. Quick wins keep you motivated.</p>"
+    +we("Card $3,000 at 21%; store card $700 at 18%; car loan $8,000 at 6%",["Avalanche: highest rate → <b>card, 21%</b>","Snowball: smallest balance → <b>store card, $700</b>","Both leave the car loan, the cheapest debt, for last"])},
+  {t:"choice",q:"Debts: card $4,000 at 22%; car loan $12,000 at 7%; line of credit $1,500 at 11%. With the avalanche method, which debt gets the extra money first?",fig:{k:"table",title:"Your debts",rows:[["Card, 22%","$4,000"],["Car loan, 7%","$12,000"],["Line of credit, 11%","$1,500"]]},opts:["Card, 22%","Line of credit, $1,500","Car loan, $12,000"],a:0,fb:{1:"That's the snowball pick: the smallest balance.",2:"It's the lowest rate, so it goes last."},why:"Avalanche: highest rate first<br>22% beats 11% and 7%<br>Every extra dollar on the card saves 22% a year"},
+  {t:"read",html:"<p>Roughly how much does the rate matter? Over a year, <span class='f'>extra × 12 × (rate gap)</span>.</p>"
+    +we("$150 a month extra to a 21% card instead of a 6% car loan",["A year's extra: 150 × 12 = $1,800","Rate gap: 21 − 6 = 15 points","1,800 × 15% ≈ <b>$270</b> a year saved"])},
+  {t:"read",html:"<p>When a debt is paid off, its minimum <b>and</b> the extra roll onto the next one.</p>"
+    +we("Minimums: A $50, B $200. You pay $150 extra on A",["A is paid off: its $50 + $150 extra are freed","B now gets 200 + 50 + 150 = <b>$400</b> a month"])},
   {t:"read",html:"<p>How much does the order cost? Try it:</p>",widget:"aval"},
-  {t:"choice",q:"The snowball costs a bit more interest here. When might it still be the better choice?",opts:["If you'd give up without quick wins","Never","When all the rates are the same, the snowball saves more"],a:0,fb:{1:"A plan you stick with beats a better plan you abandon.",2:"With equal rates, the two cost about the same."},why:"The avalanche wins on paper. But many people stay on track better with the snowball's early wins. Either is far better than paying only minimums."},
+  {t:"choice",q:"The snowball costs a bit more interest than the avalanche. When might it still be the better choice?",opts:["If you'd give up without quick wins","Never","When all the rates are the same, the snowball saves more"],a:0,fb:{1:"A plan you stick with beats a better plan you abandon.",2:"With equal rates, the two cost about the same."},why:"The avalanche wins on paper<br>Many people stay on track better with the snowball's early wins<br>Either is far better than paying only minimums"},
   {t:"gen",n:3}
 ]},
 
 {id:"debt-5",title:"Pay down or invest?",skill:"debt-choice",steps:[
   {t:"read",html:"<p>Paying off a debt at R% is a <b>guaranteed, tax-free</b> R% return. Investing earns an <b>expected</b> return that's uncertain and often taxed.</p><p>• Above about 7–8% (cards, most consumer loans): pay it down first.<br>• Below about 3–4%: investing may make sense, especially in a TFSA or RRSP.<br>• In between: a judgment call. Splitting is fine.</p>",
     fig:{k:"bars",items:[["Credit card",21.99,"fbad"],["Car loan",7],["Mortgage",4.5],["Expected stocks",7,"fmuted"]],u:"%",lw:96,note:"Interest rates you pay vs. a rough stock return"}},
-  {t:"num",q:"Paying off a 6% loan is a tax-free 6%. At a 30% tax rate, what pre-tax return would an investment need to match it?",a:8.57,post:"%",tol:0.02,hints:[[7.8,"Divide by (1 − 0.30), don't multiply by 1.30."],[6,"Tax takes 30% of the investment's return, so it needs more."]],why:"6% ÷ 0.7 = 8.57% (Unit 10)"},
-  {t:"read",html:"<p>A <b>consolidation loan</b> swaps high-rate debt for one lower-rate loan. It saves roughly <span class='f'>balance × (old rate − new rate)</span> a year, minus any fees.</p><p>It only works if you don't run the cards back up. Close the gap that caused the debt (lessons 1 and 2) first.</p>"},
-  {t:"choice",q:"You get a $3,000 bonus. You have a $2,500 card balance at 21% and a 4% mortgage. Which is usually best?",opts:["Pay off the card, then put the rest toward savings","Prepay the mortgage","Invest it all and keep the card balance"],a:0,fb:{1:"The card costs 21%, more than five times the mortgage.",2:"Few investments reliably beat a guaranteed 21%."},why:"Kill the 21% debt first: it's the highest guaranteed return available to you."},
+  {t:"read",html:"<p>To compare fairly, turn the debt's rate into the <b>pre-tax</b> return an investment would need (Unit 10):</p><p><span class='f'>needed = rate ÷ (1 − tax rate)</span></p>"
+    +we("A 5% loan, 25% tax rate",["1 − 0.25 = 0.75","5% ÷ 0.75 = <b>6.67%</b>","Check: 6.67% taxed at 25% leaves 5%"])},
+  {t:"num",q:"Paying off a 6% loan is a tax-free 6%. At a 30% tax rate, what pre-tax return would an investment need to match it?",a:8.57,post:"%",tol:0.02,hints:[[7.8,"Divide by (1 − 0.30), don't multiply by 1.30."],[6,"Tax takes 30% of the investment's return, so it needs more."]],why:"rate ÷ (1 − tax rate)<br>1 − 0.30 = 0.7<br>6% ÷ 0.7 = 8.57%"},
+  {t:"read",html:"<p>A <b>consolidation loan</b> swaps high-rate debt for one lower-rate loan. In the first year it saves roughly <span class='f'>balance × (old rate − new rate) − fees</span>.</p><p>It only works if you don't run the cards back up. Close the gap that caused the debt (lessons 1 and 2) first.</p>"
+    +we("$12,000 of card debt at 20% moved to a 10% loan with a 1% fee",["Interest saved: 12,000 × (20% − 10%) = $1,200","Fee: 1% × 12,000 = $120","Saved ≈ 1,200 − 120 = <b>$1,080</b>"])},
+  {t:"choice",q:"You get a $3,000 bonus. You have a $2,500 card balance at 21% and a 4% mortgage. Which is usually best?",opts:["Pay off the card, then put the rest toward savings","Prepay the mortgage","Invest it all and keep the card balance"],a:0,fb:{1:"The card costs 21%, more than five times the mortgage.",2:"Few investments reliably beat a guaranteed 21%."},why:"Paying the card is a guaranteed 21% return<br>The mortgage is only 4%, and few investments reliably beat 21%<br>Kill the 21% debt first"},
   {t:"gen",n:3}
 ]}
 
