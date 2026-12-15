@@ -509,7 +509,251 @@ function bind(root,ids,draw){ids.forEach(function(id){root.querySelector("#"+id)
 function val(root,id){var v=+root.querySelector("#"+id).value;root.querySelector("#"+id+"v").textContent=U.fmt(v,1);return v}
 function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
+/* animation helpers (Unit 31). Both stop once their widget leaves the page or a newer run starts. */
+var RMOTION=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function tween(root,ms,f,done){
+  var tok=root._tw=(root._tw||0)+1,t0=null;
+  if(RMOTION){f(1);if(done)done();return}
+  function go(ts){
+    if(!root.isConnected||root._tw!==tok)return;
+    if(t0===null)t0=ts;
+    var t=Math.min(1,(ts-t0)/ms);f(t<0.5?2*t*t:1-2*(1-t)*(1-t));
+    if(t<1)requestAnimationFrame(go);else if(done)done();
+  }
+  requestAnimationFrame(go);
+}
+function seq(root,list){
+  var tok=root._sq=(root._sq||0)+1,t=0;
+  list.forEach(function(p){t+=RMOTION?0:p[0];setTimeout(function(){if(root.isConnected&&root._sq===tok)p[1]()},t)});
+}
+function nf(x,dp){return U.fmt(Math.abs(x)<1e-9?0:x,dp==null?2:dp).replace("-","−")}
+function vs(v,dp){return "["+v.map(function(x){return nf(x,dp)}).join(", ")+"]"}
+/* an SVG arrow from (x1,y1) to (x2,y2), with an optional label past its tip */
+function arr(x1,y1,x2,y2,cls,lab,mid){
+  var dx=x2-x1,dy=y2-y1,L=Math.sqrt(dx*dx+dy*dy);
+  if(L<2)return "";
+  var ux=dx/L,uy=dy/L,hs=Math.min(11,L*0.6),bx=x2-ux*hs,by=y2-uy*hs,w=hs*0.55;
+  return '<g class="'+cls+'"><line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'"/>'
+    +'<polygon points="'+poly([[x2,y2],[bx-uy*w,by+ux*w],[bx+uy*w,by-ux*w]])+'"/>'
+    +(lab?'<text x="'+(mid?(x1+x2)/2-uy*13:x2+ux*15).toFixed(1)+'" y="'+(mid?(y1+y2)/2+ux*13+5:y2+uy*15+4).toFixed(1)+'" text-anchor="middle">'+lab+'</text>':"")+'</g>';
+}
+function svgw(w,h,label,body){return '<svg class="vec" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'">'+body+'</svg>'}
+function trio(rows){return rows.map(function(r){return '<span><b'+(r[2]?' class="'+r[2]+'"':"")+'>'+r[0]+'</b>'+r[1]+'</span>'}).join("")}
+function on2(root,sel,f){Array.prototype.forEach.call(root.querySelectorAll(sel),function(e){e.addEventListener("click",f)})}
 var WIDGETS={
+  vecplay:function(root){
+    var G=32,X0=3*G+8,Y0=5*G+8,W=9*G+16,H=7*G+16,a=[2,1],mode="add",t=1,g="",i;
+    function A(f,to,cls,lab,mid){return arr(X0+f[0]*G,Y0-f[1]*G,X0+to[0]*G,Y0-to[1]*G,cls,lab,mid)}
+    for(i=-3;i<=6;i++)g+='<line class="'+(i?"gl":"ax")+'" x1="'+(X0+i*G)+'" y1="8" x2="'+(X0+i*G)+'" y2="'+(H-8)+'"/>';
+    for(i=-2;i<=5;i++)g+='<line class="'+(i?"gl":"ax")+'" x1="8" y1="'+(Y0-i*G)+'" x2="'+(W-8)+'" y2="'+(Y0-i*G)+'"/>';
+    root.innerHTML='<div class="trio vt" id="vpt"></div><div id="vpg"></div>'+slider("vpx","b across:",-3,4,1,1,"")+slider("vpy","b up:",-2,4,1,2,"")+slider("vpk","Stretch k:",-1,3,0.5,2,"")
+      +'<div class="row"><button class="btn" id="vpa">Play a + b</button><button class="btn" id="vps">Play k × a</button></div>';
+    function draw(){
+      var b=[val(root,"vpx"),val(root,"vpy")],k=val(root,"vpk"),h=g,o=[0,0],tr;
+      if(mode==="add"){
+        var s=[a[0]+b[0],a[1]+b[1]],off=[a[0]*t,a[1]*t],u=Math.max(0,2*t-1);
+        h+=A(o,b,"gh","")+A(o,a,"c1","a",1)+A(off,[off[0]+b[0],off[1]+b[1]],"c2","b",1);
+        if(u>0)h+=A(o,[s[0]*u,s[1]*u],"cg",u>0.99?"a+b":"");
+        tr=[[vs(a),"a"],[vs(b),"b"],[u>0.99?vs(s):"…","a + b"]];
+      }else{
+        var m=1+(k-1)*t;
+        h+=A(o,a,"gh","")+A(o,[a[0]*m,a[1]*m],"cg",t>0.99?"k×a":"");
+        tr=[[vs(a),"a"],[nf(k,1),"k"],[t>0.99?vs([a[0]*k,a[1]*k]):"…","k × a"]];
+      }
+      root.querySelector("#vpg").innerHTML=svgw(W,H,"Vectors drawn as arrows on a grid",h);
+      root.querySelector("#vpt").innerHTML=trio(tr);
+    }
+    ["vpx","vpy","vpk"].forEach(function(id){root.querySelector("#"+id).addEventListener("input",function(){mode=id==="vpk"?"scale":"add";t=1;root._tw=(root._tw||0)+1;draw()})});
+    root.querySelector("#vpa").addEventListener("click",function(){mode="add";tween(root,1600,function(x){t=x;draw()})});
+    root.querySelector("#vps").addEventListener("click",function(){mode="scale";t=0;tween(root,1000,function(x){t=x;draw()})});
+    t=0;draw();setTimeout(function(){if(root.isConnected&&t===0)tween(root,1600,function(x){t=x;draw()})},500);
+  },
+  pythag:function(root){
+    root.innerHTML='<div class="trio" id="pyt"></div><div id="pyg"></div><p class="muted small">However you set it, the two small squares hold exactly as many tiles as the big square: across² + up² = length².</p>'+slider("pyx","Across:",1,5,1,2,"")+slider("pyy","Up:",1,5,1,3,"");
+    bind(root,["pyx","pyy"],function(){
+      var x=val(root,"pyx"),y=val(root,"pyy"),c2=x*x+y*y,minx=-y,maxx=x+y,miny=-x,maxy=x+y,S=Math.min(30,280/(maxx-minx),250/(maxy-miny)),
+        W=(maxx-minx)*S+20,H=(maxy-miny)*S+20,h="",n=0,i,j;
+      function px(X){return (10+(X-minx)*S).toFixed(1)}function py(Y){return (10+(maxy-Y)*S).toFixed(1)}
+      function tile(X,Y,cls){h+='<rect class="'+cls+'" x="'+px(X)+'" y="'+py(Y)+'" width="'+(S-2).toFixed(1)+'" height="'+(S-2).toFixed(1)+'" rx="2" style="animation-delay:'+(n++*35)+'ms"/>'}
+      for(j=0;j<x;j++)for(i=0;i<x;i++)tile(i+0.03,-j-0.03,"t1");
+      for(j=0;j<y;j++)for(i=0;i<y;i++)tile(x+i+0.03,y-j-0.03,"t2");
+      h+='<polygon class="hy" style="animation-delay:'+(n*35+150)+'ms" points="'+[[0,0],[x,y],[x-y,y+x],[-y,x]].map(function(p){return px(p[0])+","+py(p[1])}).join(" ")+'"/>';
+      h+='<polygon class="tri" points="'+px(0)+","+py(0)+" "+px(x)+","+py(0)+" "+px(x)+","+py(y)+'"/>';
+      h+='<text x="'+px(x/2)+'" y="'+(+py(-x/2)+5)+'" text-anchor="middle">'+(x*x)+'</text><text x="'+px(x+y/2)+'" y="'+(+py(y/2)+5)+'" text-anchor="middle">'+(y*y)+'</text>'
+        +'<text class="hyt" style="animation-delay:'+(n*35+300)+'ms" x="'+px((x-y)/2)+'" y="'+(+py((x+y)/2)+5)+'" text-anchor="middle">'+c2+'</text>';
+      root.querySelector("#pyg").innerHTML=svgw(W,H,"Squares on the sides of a right triangle",h);
+      root.querySelector("#pyt").innerHTML=trio([[x*x,x+"² tiles"],[y*y,y+"² tiles"],[nf(Math.sqrt(c2),2),"length = √"+c2]]);
+    });
+  },
+  dotzip:function(root){
+    var cart=[["☕",3,4],["🥯",2,1.5],["🍎",5,2]];
+    root.innerHTML='<div class="zip" id="dzc"></div><div class="rcpt" id="dzr"></div><div class="row"><button class="btn" id="dzgo">Ring it up again</button><button class="btn" id="dzn">New cart</button></div>';
+    function cartHtml(){
+      var h='<span></span>'+cart.map(function(c,i){return '<span class="zi" data-c="'+i+'">'+c[0]+'</span>'}).join("");
+      h+='<span class="zl">qty</span>'+cart.map(function(c,i){return '<b class="c1t" data-c="'+i+'">'+c[1]+'</b>'}).join("");
+      h+='<span class="zl">price</span>'+cart.map(function(c,i){return '<b class="c2t" data-c="'+i+'">'+U.money(c[2])+'</b>'}).join("");
+      root.querySelector("#dzc").innerHTML=h;
+    }
+    function col(k){Array.prototype.forEach.call(root.querySelectorAll("#dzc [data-c]"),function(e){e.classList.toggle("on",+e.dataset.c===k)})}
+    function play(){
+      var R=root.querySelector("#dzr"),tot=0,list=[];
+      R.innerHTML='<p class="rt">qty · price<b id="dzt">$0</b></p>';
+      cart.forEach(function(c,i){
+        list.push([i?700:350,function(){col(i)}]);
+        list.push([450,function(){
+          var p=c[1]*c[2],from=tot;tot+=p;
+          R.querySelector(".rt").insertAdjacentHTML("beforebegin",'<p class="rl">'+c[0]+' '+c[1]+' × '+U.money(c[2])+'<b>'+U.money(p)+'</b></p>');
+          tween(root,400,function(x){var e=root.querySelector("#dzt");if(e)e.textContent=U.money(Math.round((from+(tot-from)*x)*100)/100)});
+        }]);
+      });
+      list.push([700,function(){col(-1);R.querySelector(".rt").classList.add("done")}]);
+      seq(root,list);
+    }
+    root.querySelector("#dzgo").addEventListener("click",play);
+    root.querySelector("#dzn").addEventListener("click",function(){
+      var em=["☕","🥯","🍎","🥛","🍌","🧀","🥐","🍫"],pr=[1,1.25,1.5,2,2.5,3,3.5,4.5];em.sort(function(){return Math.random()-0.5});
+      cart=em.slice(0,3).map(function(e){return[e,1+Math.floor(Math.random()*6),pr[Math.floor(Math.random()*pr.length)]]});cartHtml();play();
+    });
+    cartHtml();play();
+  },
+  dotangle:function(root){
+    var G=36,cx=150,cy=100,W=300,H=200;function pn(x){return x<-0.004?'('+nf(x)+')':nf(x)}
+    root.innerHTML='<div class="trio vt" id="dat"></div><div id="dag"></div><p class="eq" id="dae"></p>'+slider("dath","Angle of b:",0,360,5,60,"°")+'<button class="btn" id="das">Spin b all the way round</button>';
+    function draw(thx){
+      var th=thx==null?val(root,"dath"):thx,r=th*Math.PI/180,b=[2*Math.cos(r),2*Math.sin(r)],d=Math.round(3*b[0]*100)/100,cls=d>0?"pos":d<0?"neg":"",
+        bx=cx+b[0]*G,by=cy-b[1]*G,h="";
+      if(thx!=null){root.querySelector("#dath").value=Math.round(th/5)*5%360;root.querySelector("#dathv").textContent=Math.round(th)%360}
+      for(var i=-4;i<=4;i++)h+='<line class="gl" x1="'+(cx+i*G)+'" y1="8" x2="'+(cx+i*G)+'" y2="'+(H-8)+'"/>';
+      for(i=-3;i<=3;i++)h+='<line class="gl" x1="20" y1="'+(cy+i*G)+'" x2="'+(W-20)+'" y2="'+(cy+i*G)+'"/>';
+      h+='<line class="ax" x1="20" y1="'+cy+'" x2="'+(W-20)+'" y2="'+cy+'"/>';
+      h+='<line class="shadow '+cls+'" x1="'+cx+'" y1="'+cy+'" x2="'+bx.toFixed(1)+'" y2="'+cy+'"/><line class="drop" x1="'+bx.toFixed(1)+'" y1="'+by.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+cy+'"/>';
+      if(th%360)h+='<path class="arc" d="M'+(cx+20)+' '+cy+' A20 20 0 '+(th%360>180?1:0)+' 0 '+(cx+20*Math.cos(r)).toFixed(1)+' '+(cy-20*Math.sin(r)).toFixed(1)+'"/>';
+      h+=arr(cx,cy,cx+3*G,cy,"c1","a")+arr(cx,cy,bx,by,"c2","b");
+      root.querySelector("#dag").innerHTML=svgw(W,H,"Two arrows and the shadow of one on the other",h);
+      root.querySelector("#dat").innerHTML=trio([[vs(b),"b"],[nf(d),"a · b",cls],[d>0?"Agree":d<0?"Disagree":"Right angle","verdict",cls]]);
+      root.querySelector("#dae").innerHTML='a = [3, 0], so a · b = 3 × '+pn(b[0])+' + 0 × '+pn(b[1])+' = <b>'+nf(d)+'</b>';
+    }
+    root.querySelector("#dath").addEventListener("input",function(){root._tw=(root._tw||0)+1;draw()});
+    root.querySelector("#das").addEventListener("click",function(){var s=+root.querySelector("#dath").value;tween(root,4500,function(x){draw(s+360*x)})});
+    draw();
+  },
+  matscan:function(root){
+    var R=[["🚀 Boom",30,1],["🙂 Normal",6,3],["💥 Crash",-40,5]],shown=[0,0,0],cur=-1;
+    root.innerHTML='<div class="mx"><div class="mxr mxh"><span></span><span class="c1t">Stocks</span><span class="c2t">Bonds</span><span>R × w</span></div>'
+      +R.map(function(r,i){return '<div class="mxr" data-r="'+i+'"><span class="mxl">'+r[0]+'</span><span>'+nf(r[1])+'</span><span>'+nf(r[2])+'</span><span class="mxo"><b></b><span class="trk"><i></i></span></span></div>'}).join("")
+      +'</div><p class="eq" id="msv"></p><p class="eq muted small" id="mse"></p>'+slider("msw","In stocks:",0,100,5,70,"%")+'<button class="btn" id="msg">Run the matrix again</button>';
+    function paint(){
+      var w=val(root,"msw")/100,k=cur>=0?cur:2;
+      root.querySelector("#msv").innerHTML='w = [<b class="c1t">'+nf(w)+'</b>, <b class="c2t">'+nf(1-w)+'</b>]';
+      R.forEach(function(r,i){
+        var row=root.querySelector('[data-r="'+i+'"]'),o=Math.round((r[1]*w+r[2]*(1-w))*10)/10,bar=row.querySelector("i"),p=Math.min(50,Math.abs(o)/40*50);
+        row.classList.toggle("on",i===cur);
+        bar.className=o<0?"neg":"pos";bar.style.width=shown[i]?p+"%":"0";bar.style.left=shown[i]&&o<0?(50-p)+"%":"50%";
+        row.querySelector("b").textContent=shown[i]?nf(o,1)+"%":"?";
+      });
+      root.querySelector("#mse").textContent=shown[k]?R[k][0].slice(3)+" row · w: "+nf(R[k][1])+" × "+nf(w)+" + "+nf(R[k][2])+" × "+nf(1-w)+" = "+nf(Math.round((R[k][1]*w+R[k][2]*(1-w))*10)/10,1)+"%":"Each row gets dotted with w…";
+    }
+    function run(){
+      var list=[];shown=[0,0,0];cur=-1;paint();
+      R.forEach(function(r,i){list.push([i?900:400,function(){cur=i;paint()}]);list.push([450,function(){shown[i]=1;paint()}])});
+      list.push([900,function(){cur=-1;paint()}]);seq(root,list);
+    }
+    root.querySelector("#msw").addEventListener("input",paint);
+    root.querySelector("#msg").addEventListener("click",run);
+    run();
+  },
+  mattrans:function(root){
+    var P=[["Stretch",[2,0,0,1],"Every x doubles: the house gets twice as wide."],["Shear",[1,1,0,1],"The top slides sideways, like pushing a deck of cards."],["Rotate",[0,-1,1,0],"A quarter-turn anticlockwise. Nothing changes size."],
+      ["Flip",[-1,0,0,1],"A mirror: x becomes −x."],["Squash",[1,2,0.5,1],"Both columns point the same way, so the whole plane flattens onto one line. Nothing can undo that."],["Reset",[1,0,0,1],"The identity matrix: every point stays put."]],
+      M=[1,0,0,1],G=34,cx=125,cy=175,W=300,H=270,house=[[0,0],[2,0],[2,1.5],[1,2.5],[0,1.5]],door=[[0.75,0],[1.25,0],[1.25,0.9],[0.75,0.9]],base="",i;
+    function T(m,p){return[cx+(m[0]*p[0]+m[1]*p[1])*G,cy-(m[2]*p[0]+m[3]*p[1])*G]}
+    for(i=-7;i<=7;i++)base+='<line class="gl" x1="'+(cx+i*G)+'" y1="0" x2="'+(cx+i*G)+'" y2="'+H+'"/><line class="gl" x1="0" y1="'+(cy+i*G)+'" x2="'+W+'" y2="'+(cy+i*G)+'"/>';
+    root.innerHTML='<div class="mtop"><div class="mmat" id="mtm"></div><p class="small" id="mtn"></p></div><div id="mtg"></div><p class="muted small">Blue arrow: column 1, where [1, 0] lands. Orange arrow: column 2, where [0, 1] lands.</p><div class="pre3">'
+      +P.map(function(p,i){return '<button class="btn" data-p="'+i+'">'+p[0]+'</button>'}).join("")+'</div>';
+    function draw(m){
+      var h=base,j,p,q;
+      for(j=-6;j<=6;j++){p=T(m,[j,-6]);q=T(m,[j,6]);h+='<line class="'+(j?"gt":"gt0")+'" x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'"/>';
+        p=T(m,[-6,j]);q=T(m,[6,j]);h+='<line class="'+(j?"gt":"gt0")+'" x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'"/>'}
+      h+='<polygon class="house" points="'+poly(house.map(function(v){return T(m,v)}))+'"/><polygon class="door" points="'+poly(door.map(function(v){return T(m,v)}))+'"/>';
+      p=T(m,[1,0]);q=T(m,[0,1]);h+=arr(cx,cy,p[0],p[1],"c1","")+arr(cx,cy,q[0],q[1],"c2","");
+      root.querySelector("#mtg").innerHTML=svgw(W,H,"A house drawn on a grid, moved by a matrix",h);
+      root.querySelector("#mtm").innerHTML='<span class="br">[</span><span class="mg"><b class="c1t">'+nf(m[0],1)+'</b><b class="c2t">'+nf(m[1],1)+'</b><b class="c1t">'+nf(m[2],1)+'</b><b class="c2t">'+nf(m[3],1)+'</b></span><span class="br">]</span>';
+    }
+    function go(k){
+      var from=M.slice(),to=P[k][1];root.querySelector("#mtn").innerHTML='<b>'+P[k][0]+'.</b> '+P[k][2];
+      Array.prototype.forEach.call(root.querySelectorAll("[data-p]"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.p===k))});
+      tween(root,1000,function(t){M=from.map(function(v,i){return v+(to[i]-v)*t});draw(M)});
+    }
+    on2(root,"[data-p]",function(){go(+this.dataset.p)});
+    draw(M);root.querySelector("#mtn").innerHTML='Tap a button: the matrix moves every point of the plane.';
+    seq(root,[[700,function(){go(1)}]]);
+  },
+  lines2:function(root){
+    var par=0,L=40,Rt=290,Tp=12,B=202;
+    function sx(x){return L+x*(Rt-L)/12}function sy(y){return B-y*(B-Tp)/12}
+    root.innerHTML='<div class="trio" id="l2t"></div><div id="l2g"></div><p class="lg"><span class="sw c1"></span>x + y = 12,000 <span class="sw c2"></span>return = target</p><p class="small" id="l2n"></p>'
+      +slider("l2r","Target return:",2,7,0.25,4.5,"%")+'<div class="row"><button class="btn" data-m="0" aria-pressed="true">Stocks 7%, bonds 2%</button><button class="btn" data-m="1" aria-pressed="false">Both pay 7%</button></div>';
+    function draw(){
+      var R=val(root,"l2r"),s=7,b=par?7:2,h='<defs><clipPath id="l2c"><rect x="'+L+'" y="'+Tp+'" width="'+(Rt-L)+'" height="'+(B-Tp)+'"/></clipPath></defs>',i;
+      for(i=0;i<=12;i+=2)h+='<line class="'+(i?"gl":"ax")+'" x1="'+sx(i)+'" y1="'+Tp+'" x2="'+sx(i)+'" y2="'+B+'"/><line class="'+(i?"gl":"ax")+'" x1="'+L+'" y1="'+sy(i)+'" x2="'+Rt+'" y2="'+sy(i)+'"/>'
+        +(i%4?"":'<text class="tk" x="'+sx(i)+'" y="'+(B+15)+'" text-anchor="middle">'+i+'</text><text class="tk" x="'+(L-6)+'" y="'+(sy(i)+4)+'" text-anchor="end">'+i+'</text>');
+      h+='<text class="tk" x="'+((L+Rt)/2)+'" y="'+(B+32)+'" text-anchor="middle">Stocks x ($k)</text><text class="tk" transform="translate(12 '+((Tp+B)/2)+') rotate(-90)" text-anchor="middle">Bonds y ($k)</text>';
+      h+='<g clip-path="url(#l2c)"><line class="ln1" x1="'+sx(0)+'" y1="'+sy(12)+'" x2="'+sx(12)+'" y2="'+sy(0)+'"/>'
+        +'<line class="ln2'+(par&&R===7?" same":"")+'" x1="'+sx(-1)+'" y1="'+sy((12*R+s)/b).toFixed(1)+'" x2="'+sx(13)+'" y2="'+sy((12*R-13*s)/b).toFixed(1)+'"/></g>';
+      var x=12*(R-b)/(s-b),n,t;
+      if(!par){
+        h+='<circle class="ping" cx="'+sx(x).toFixed(1)+'" cy="'+sy(12-x).toFixed(1)+'" r="7"/><circle class="hit" cx="'+sx(x).toFixed(1)+'" cy="'+sy(12-x).toFixed(1)+'" r="6"/>';
+        t=[[U.money(Math.round(x*1000)),"stocks"],[U.money(Math.round((12-x)*1000)),"bonds"],["One","answer","pos"]];
+        n="Two lines, one crossing point: exactly one split earns "+nf(R)+"%.";
+      }else if(R===7){t=[["Any","stocks"],["Any","bonds"],["Every","split works","pos"]];n="The same line twice: every split earns 7%, so there are infinitely many answers.";}
+      else{t=[["—","stocks"],["—","bonds"],["None","no answer","neg"]];n="Parallel lines never meet: when everything pays 7%, no split earns "+nf(R)+"%.";}
+      root.querySelector("#l2g").innerHTML=svgw(300,242,"Two equations drawn as lines",h);
+      root.querySelector("#l2t").innerHTML=trio(t);root.querySelector("#l2n").textContent=n;
+    }
+    bind(root,["l2r"],draw);
+    on2(root,"[data-m]",function(){par=+this.dataset.m;Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.m===par))});draw()});
+  },
+  elim:function(root){
+    root.innerHTML='<div class="el" id="elb"><div class="elr"><span class="op"></span><span>x</span><span class="ey">+ y</span><span>= 17</span></div>'
+      +'<div class="elr e2"><span class="op">+</span><span>x</span><span class="ey">− y</span><span>= 5</span></div>'
+      +'<div class="elr e3"><span class="op"></span><span>2x</span><span class="ey"></span><span>= 22</span></div>'
+      +'<div class="elr e4"><span class="op"></span><span>x</span><span></span><span>= 11</span></div></div><p class="eq" id="eln"></p><button class="btn" id="elg">Play it again</button>';
+    var box=root.querySelector("#elb"),note=root.querySelector("#eln"),
+      S=[["",""],["s1","Stack them and add, column by column."],["s2","+y and −y cancel each other out!"],["s3","x + x = 2x, and 17 + 5 = 22."],["s4","Halve both sides: x = 11. Then y = 17 − 11 = 6."]];
+    function play(){
+      var list=[];box.className="el";note.textContent="Two equations, two unknowns: x + y = 17 and x − y = 5.";
+      [500,1100,1200,1100].forEach(function(ms,i){var k=i+1;list.push([ms,function(){box.classList.add(S[k][0]);note.textContent=S[k][1]}])});
+      seq(root,list);
+    }
+    root.querySelector("#elg").addEventListener("click",play);play();
+  },
+  wobble:function(root){
+    var N=80,ra=[],rb=[],sa=0.16/Math.sqrt(52),sb=0.06/Math.sqrt(52),ma=0.07/52,mb=0.03/52,shock=0,last=0,i;
+    root.innerHTML='<div class="trio" id="wbt"></div><div id="wbg"></div><p class="lg"><span class="sw c2"></span>Stocks (16%) <span class="sw c1"></span>Bonds (6%) <span class="sw cg"></span>Your mix</p>'
+      +slider("wbw","In stocks:",0,100,5,40,"%")+slider("wbp","Correlation ρ:",-1,1,0.1,0.3,"")+'<button class="btn" id="wbs">Market shock!</button><p class="muted small">Each step is a week. All three start at 100 on the left edge.</p>';
+    function rn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+    function tick(){
+      var p=+root.querySelector("#wbp").value,z1=shock?-5:rn(),z2=rn();shock=0;
+      ra.push(ma+sa*z1);rb.push(mb+sb*(p*z1+Math.sqrt(Math.max(0,1-p*p))*z2));if(ra.length>N){ra.shift();rb.shift()}
+    }
+    for(i=0;i<N;i++)tick();
+    function draw(){
+      var w=val(root,"wbw")/100,p=val(root,"wbp"),s=[[100],[100],[100]],lo=100,hi=100,k,j;
+      for(k=0;k<ra.length;k++){s[0].push(s[0][k]*(1+ra[k]));s[1].push(s[1][k]*(1+rb[k]));s[2].push(s[2][k]*(1+w*ra[k]+(1-w)*rb[k]))}
+      s.forEach(function(a){a.forEach(function(v){lo=Math.min(lo,v);hi=Math.max(hi,v)})});
+      var pad=(hi-lo)*0.08+0.5;lo-=pad;hi+=pad;
+      function Y(v){return (8+(hi-v)/(hi-lo)*164).toFixed(1)}
+      var h='<line class="ax dash" x1="0" y1="'+Y(100)+'" x2="300" y2="'+Y(100)+'"/>';
+      [[0,"wl2"],[1,"wl1"],[2,"wlg"]].forEach(function(c){h+='<polyline class="'+c[1]+'" points="'+s[c[0]].map(function(v,j){return (j*300/N).toFixed(1)+","+Y(v)}).join(" ")+'"/>'});
+      root.querySelector("#wbg").innerHTML=svgw(300,180,"Three wiggling price lines: stocks, bonds and the mix",h);
+      var avg=w*16+(1-w)*6,vol=Math.sqrt(Math.max(0,w*w*256+(1-w)*(1-w)*36+2*w*(1-w)*p*96));
+      root.querySelector("#wbt").innerHTML=trio([[nf(avg,1)+"%","weighted average"],[nf(vol,1)+"%","mix's volatility"],[nf(avg-vol,1),"points saved",avg-vol>0.05?"pos":""]]);
+    }
+    function frame(ts){if(!root.isConnected)return;if(ts-last>120){last=ts;tick();draw()}requestAnimationFrame(frame)}
+    root.querySelector("#wbw").addEventListener("input",draw);root.querySelector("#wbp").addEventListener("input",draw);
+    root.querySelector("#wbs").addEventListener("click",function(){shock=1;if(RMOTION){tick();draw()}});
+    draw();if(!RMOTION)requestAnimationFrame(frame);
+  },
   intestate:function(root){
     root.innerHTML='<div id="itg"></div>'+slider("ite","Estate ($):",100000,2000000,50000,950000,"")+slider("itk","Children:",0,4,1,2,"");
     bind(root,["ite","itk"],function(){
@@ -546,22 +790,8 @@ var WIDGETS={
         note:"Debt costs 5%, no taxes. ROE = ROA + (ROA − 5) × D/E."});
     });
   },
-  solve2:function(root){
-    root.innerHTML='<div id="s2g"></div>'+slider("s2r","Target return:",3,8,0.25,6,"%");
-    bind(root,["s2r"],function(){
-      var R=val(root,"s2r"),x=10000*(R-3)/5,y=10000-x;
-      root.querySelector("#s2g").innerHTML=figN({k:"split",parts:[["Stocks (8%)",Math.round(x),"fc1"],["Bonds (3%)",Math.round(y),"fc2"]],u:"$",total:"Total",
-        note:"x + y = 10,000 and 0.08x + 0.03y = "+U.fmt(R*100,0)+", so x = 10,000 × ("+U.fmt(R,2)+" − 3) ÷ 5."});
-    });
-  },
-  covmix:function(root){
-    root.innerHTML='<div id="cvg"></div>'+slider("cvw","In stocks:",0,100,5,60,"%")+slider("cvp","Correlation ρ:",-1,1,0.1,0.2,"");
-    bind(root,["cvw","cvp"],function(){
-      var w=val(root,"cvw")/100,p=val(root,"cvp"),a=16,b=6,avg=w*a+(1-w)*b,vol=Math.sqrt(Math.max(0,w*w*a*a+(1-w)*(1-w)*b*b+2*w*(1-w)*p*a*b));
-      root.querySelector("#cvg").innerHTML=figN({k:"bars",items:[["Weighted average",Math.round(avg*10)/10,"fmuted"],["Actual volatility",Math.round(vol*10)/10,"fgood"]],u:"%",dp:1,lw:118,max:16,
-        note:"Stocks 16%, bonds 6%. The gap between the bars is what diversification saves."});
-    });
-  },
+
+
   rrif:function(root){
     var T={71:5.28,72:5.40,73:5.53,74:5.67,75:5.82,76:5.98,77:6.17,78:6.36,79:6.58,80:6.82,81:7.08,82:7.38,83:7.71,84:8.08,85:8.51,86:8.99,87:9.55,88:10.21,89:10.99,90:11.92,91:13.06,92:14.49,93:16.34,94:18.79,95:20};
     function rate(a){return a<71?100/(90-a):T[Math.min(a,95)]}

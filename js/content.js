@@ -3430,23 +3430,23 @@ var SKILLS={
   function(){
     var a=[pick([1,2,3,4]),pick([5,6,7]),pick([-2,0,3])],b=[pick([2,4,6]),pick([-3,1,2]),pick([4,5,8])],k=pick([0,1,2]),a2=a[k]+b[k],nm=["first","second","third"][k];
     return{t:"num",q:"What's the "+nm+" entry of <b>a + b</b>?",src:"const a = ["+a.join(", ")+"];\nconst b = ["+b.join(", ")+"];",a:a2,
-      hints:[[a[k]*b[k],"Adding vectors adds entry by entry: "+a[k]+" + "+b[k]+"."]].filter(function(h){return h[0]!==a2}),why:"a + b = ["+a.map(function(x,i){return x+b[i]}).join(", ")+"]. Entry by entry, like zipping two arrays."};
+      hints:[[a[k]*b[k],"Adding vectors adds entry by entry: "+a[k]+" + "+b[k]+"."]].filter(function(h){return h[0]!==a2}),why:"Add entry by entry, like zipping two arrays:<br>a + b = ["+a.map(function(x,i){return x+b[i]}).join(", ")+"]<br>The "+nm+" entry: "+a[k]+" + "+b[k]+" = "+a2};
   },
   function(){
     var v=[pick([10,20,25]),pick([5,8,12]),pick([3,4,15])],c=pick([2,3,10]),k=pick([0,1,2]),a=v[k]*c;
     return{t:"num",q:"You hold <b>v</b> shares of three stocks. You scale every holding by "+c+". How many shares of the "+["first","second","third"][k]+" stock do you hold now?",src:"const v = ["+v.join(", ")+"];\nconst scaled = v.map(x => x * "+c+");",a:a,
-      hints:[[v[k]+c,"Scaling multiplies each entry by "+c+"."]],why:c+" × v = ["+v.map(function(x){return x*c}).join(", ")+"]"};
+      hints:[[v[k]+c,"Scaling multiplies each entry by "+c+"."]],why:"Scaling multiplies every entry by "+c+":<br>"+c+" × v = ["+v.map(function(x){return x*c}).join(", ")+"]<br>The "+["first","second","third"][k]+" stock: "+v[k]+" × "+c+" = "+a};
   },
   function(){
     var c=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);
     return{t:"num",q:"What's the length of the vector <b>["+c[0]+", "+c[1]+"]</b>? (Its distance from the origin.)",a:c[2],
       fig:{k:"chain",nodes:[c[0]+"² + "+c[1]+"²",String(c[0]*c[0]+c[1]*c[1]),"?"],ops:["add","√"]},
-      hints:[[c[0]+c[1],"Not the sum: use Pythagoras, √("+c[0]+"² + "+c[1]+"²)."]],why:"√("+(c[0]*c[0])+" + "+(c[1]*c[1])+") = √"+(c[2]*c[2])+" = "+c[2]};
+      hints:[[c[0]+c[1],"Not the sum: use Pythagoras, √("+c[0]+"² + "+c[1]+"²)."]],why:"Square: "+c[0]+"² = "+(c[0]*c[0])+", "+c[1]+"² = "+(c[1]*c[1])+"<br>Add: "+(c[0]*c[0])+" + "+(c[1]*c[1])+" = "+(c[2]*c[2])+"<br>√"+(c[2]*c[2])+" = "+c[2]};
   },
   function(){
     return choice("Which of these additions makes sense?","[1, 2, 3] + [4, 5, 6]",
       [["[1, 2, 3] + [4, 5]","Vectors must have the same length to add entry by entry."],["[1, 2] + [3, 4, 5, 6]","The lengths don't match, so there's nothing to pair up."]],
-      "Vectors add entry by entry, so they need the same number of entries (the same dimension).");
+      "Vectors add entry by entry<br>So each entry needs a partner: the same number of entries<br>Only [1, 2, 3] + [4, 5, 6] pairs up: [5, 7, 9]");
   }
 ]},
 
@@ -3455,22 +3455,22 @@ var SKILLS={
     var a=[pick([1,2,3]),pick([-1,2,4]),pick([0,3,5])],b=[pick([2,4,5]),pick([1,3,-2]),pick([1,2,6])],d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
     return{t:"num",q:"What's <b>a · b</b> (the dot product)?",src:"const a = ["+a.join(", ")+"];\nconst b = ["+b.join(", ")+"];",a:d,
       hints:[[a[0]+a[1]+a[2]+b[0]+b[1]+b[2],"Multiply matching entries, then add the products."]].filter(function(h){return h[0]!==d}),
-      why:a.map(function(x,i){return "("+x+" × "+b[i]+")"}).join(" + ")+" = "+d};
+      why:("Multiply pairs: "+a.map(function(x,i){return x+" × "+b[i]+" = "+x*b[i]}).join(", ")+"<br>Add: "+a.map(function(x,i){return x*b[i]}).join(" + ").replace(/\+ -/g,"− ")+" = "+d).replace(/× -([\d.]+)/g,"× (−$1)").replace(/-(\d)/g,"−$1")};
   },
   function(){
     var w=pick([[0.5,0.3,0.2],[0.6,0.3,0.1],[0.4,0.4,0.2]]),r=[pick([6,8,10]),pick([2,3,4]),pick([-5,0,12])],a=r2(w[0]*r[0]+w[1]*r[1]+w[2]*r[2]);
     return{t:"num",q:"A portfolio has weights <b>w</b> and the assets return <b>r</b> (in %). What's the portfolio's return? (w · r)",src:"const w = ["+w.join(", ")+"];  // weights\nconst r = ["+r.join(", ")+"];  // returns, %",a:a,post:"%",tol:0.01,
-      hints:[[r2((r[0]+r[1]+r[2])/3),"That's a plain average. Weight each return: w · r."]],why:w.map(function(x,i){return x+" × "+r[i]}).join(" + ")+" = "+fmt(a)+"%"};
+      hints:[[r2((r[0]+r[1]+r[2])/3),"That's a plain average. Weight each return: w · r."]],why:("Multiply pairs: "+w.map(function(x,i){return x+" × "+r[i]+" = "+fmt(r2(x*r[i]))}).join(", ")+"<br>Add: "+fmt(a)+"%").replace(/× -([\d.]+)/g,"× (−$1)").replace(/-(\d)/g,"−$1")};
   },
   function(){
     var q=[pick([2,3,5]),pick([1,4]),pick([10,12])],p=[pick([1.5,2.5,4]),pick([3,6]),pick([0.5,0.75])],a=r2(q[0]*p[0]+q[1]*p[1]+q[2]*p[2]);
     return{t:"num",q:"<b>qty</b> holds how many of each item you buy; <b>price</b> their prices. What's the total bill? (qty · price)",src:"const qty   = ["+q.join(", ")+"];\nconst price = ["+p.join(", ")+"];",a:a,pre:"$",
-      hints:[[r2(q[0]+q[1]+q[2]),"Multiply each quantity by its price first."]],why:q.map(function(x,i){return x+" × "+p[i]}).join(" + ")+" = "+money(a)};
+      hints:[[r2(q[0]+q[1]+q[2]),"Multiply each quantity by its price first."]],why:"Multiply pairs: "+q.map(function(x,i){return x+" × "+money(p[i])+" = "+money(r2(x*p[i]))}).join(", ")+"<br>Add: "+money(a)};
   },
   function(){
     var w1=pick([0.5,0.45,0.6]),w2=pick([0.2,0.25,0.3]),a=r2(1-w1-w2);
     return{t:"num",q:"Portfolio weights must add up to 1. Two are "+w1+" and "+w2+". What's the third?",a:a,tol:0.001,
-      hints:[[r2(w1+w2),"That's the two together. The third is 1 minus that."]],why:"1 − "+w1+" − "+w2+" = "+a+". Equivalently, w · [1, 1, 1] = 1."};
+      hints:[[r2(w1+w2),"That's the two together. The third is 1 minus that."]],why:"The weights must add up to 1<br>1 − "+w1+" − "+w2+" = "+a};
   }
 ]},
 
@@ -3479,23 +3479,23 @@ var SKILLS={
     var M=[[pick([1,2,3]),pick([0,1,4])],[pick([2,5]),pick([-1,3])]],v=[pick([2,3,4]),pick([1,5])],k=pick([0,1]),a=M[k][0]*v[0]+M[k][1]*v[1];
     return{t:"num",q:"What's the "+["first","second"][k]+" entry of <b>M × v</b>?",src:"const M = [["+M[0].join(", ")+"],\n           ["+M[1].join(", ")+"]];\nconst v = ["+v.join(", ")+"];",a:a,
       hints:[[M[0][k]*v[0]+M[1][k]*v[1],"Use row "+(k+1)+" of M, not column "+(k+1)+"."],[M[k][0]*v[0],"Include both products in the row."]].filter(function(h){return h[0]!==a}),
-      why:"Row "+(k+1)+" · v = "+M[k][0]+" × "+v[0]+" + "+M[k][1]+" × "+v[1]+" = "+a};
+      why:"Entry "+(k+1)+" comes from row "+(k+1)+": ["+M[k].join(", ")+"]<br>Row · v = "+M[k][0]+" × "+v[0]+" + "+M[k][1]+" × "+v[1]+"<br>= "+(M[k][0]*v[0])+" + "+(M[k][1]*v[1])+" = "+a};
   },
   function(){
     var S=[["boom",pick([20,25]),pick([2,3])],["normal",pick([7,8]),pick([3,4])],["crash",pick([-30,-25,-35]),pick([5,6,8])]],w=pick([[0.6,0.4],[0.8,0.2],[0.5,0.5]]),k=pick([0,1,2]),a=r2(S[k][1]*w[0]+S[k][2]*w[1]);
     return{t:"num",q:"Each row of <b>R</b> is a scenario's returns (%) for stocks and bonds. <b>w</b> is your mix. What's your return in the "+S[k][0]+" scenario? (That entry of R × w.)",
       src:"//          stocks bonds\nconst R = [["+S[0][1]+", "+S[0][2]+"],   // boom\n           ["+S[1][1]+", "+S[1][2]+"],    // normal\n           ["+S[2][1]+", "+S[2][2]+"]];  // crash\nconst w = ["+w.join(", ")+"];",a:a,post:"%",tol:0.01,
-      hints:[[S[k][1],"That's stocks alone. Weight both: "+w[0]+" × "+S[k][1]+" + "+w[1]+" × "+S[k][2]+"."]],why:w[0]+" × "+S[k][1]+" + "+w[1]+" × "+S[k][2]+" = "+fmt(a)+"%. One multiplication gives all three scenarios at once."};
+      hints:[[S[k][1],"That's stocks alone. Weight both: "+w[0]+" × "+S[k][1]+" + "+w[1]+" × "+S[k][2]+"."]],why:("The "+S[k][0]+" row · w:<br>"+w[0]+" × "+S[k][1]+" = "+fmt(r2(w[0]*S[k][1]))+"<br>"+w[1]+" × "+S[k][2]+" = "+fmt(r2(w[1]*S[k][2]))+"<br>Add: "+fmt(a)+"%").replace(/× -([\d.]+)/g,"× (−$1)").replace(/-(\d)/g,"−$1")};
   },
   function(){
     var m=pick([3,4,12,250]),n=pick([2,5,10]);
     return{t:"num",q:"A matrix has "+m+" rows and "+n+" columns. You multiply it by a vector with "+n+" entries. How many entries does the result have?",a:m,
-      hints:[[n,"Each row gives one dot product: one entry per row."]],why:"One dot product per row: "+m+" entries. ("+m+"×"+n+") × ("+n+") → ("+m+")."};
+      hints:[[n,"Each row gives one dot product: one entry per row."]],why:"Each row gives one dot product<br>"+m+" rows, so "+m+" entries<br>("+m+"×"+n+") × ("+n+") → ("+m+")"};
   },
   function(){
     return choice("Can you multiply a matrix with 3 rows and 2 columns by a vector with 3 entries?","No: the vector needs 2 entries, one per column",
       [["Yes: the rows match the vector","It's columns that must match: each row (2 numbers) is dotted with the vector."],["Yes, always","Shapes must line up: columns of M = length of v."]],
-      "Each row has 2 numbers, so it can only be dotted with a 2-entry vector.");
+      "Each row has 2 numbers (one per column)<br>A row can only be dotted with a vector of the same length<br>So the vector needs 2 entries, not 3");
   }
 ]},
 
@@ -3504,22 +3504,22 @@ var SKILLS={
     var T=pick([10000,20000,50000]),b=pick([2,3,4]),s=pick([8,9,10]),R=pick([5,6,7]),a=r2(T*(R-b)/(s-b));
     return{t:"num",q:"You have "+money(T)+" to split between bonds ("+b+"%) and stocks ("+s+"%). How much goes in stocks for an expected return of "+R+"% overall?",a:a,pre:"$",tol:1,
       fig:{k:"table",title:"x in stocks, y in bonds",rows:[["All the money","x + y = "+fmt(T)],["The return","" +(s/100).toFixed(2)+"x + "+(b/100).toFixed(2)+"y = "+fmt(T*R/100)]]},
-      hints:[[r2(T*R/s),"Both equations must hold: x + y = "+fmt(T)+" too."]],why:"Substitute y = "+fmt(T)+" − x: x = "+fmt(T)+" × ("+R+" − "+b+") ÷ ("+s+" − "+b+") = "+money(a)};
+      hints:[[r2(T*R/s),"Both equations must hold: x + y = "+fmt(T)+" too."]],why:"Substitute y = "+fmt(T)+" − x into the return equation<br>x = "+fmt(T)+" × ("+R+" − "+b+") ÷ ("+s+" − "+b+")<br>= "+fmt(T)+" × "+(R-b)+" ÷ "+(s-b)+" = "+money(a)};
   },
   function(){
     var x=pick([5,7,12,15]),y=pick([2,3,4]),S=x+y,D=x-y;
     return{t:"num",q:"x + y = "+S+" and x − y = "+D+". What's x?",a:x,
-      hints:[[S,"Add the equations: the y's cancel, leaving 2x = "+(S+D)+"."]],why:"Adding: 2x = "+(S+D)+", so x = "+x+" (and y = "+y+")."};
+      hints:[[S,"Add the equations: the y's cancel, leaving 2x = "+(S+D)+"."]],why:"Add the equations: the y's cancel<br>2x = "+S+" + "+D+" = "+(S+D)+"<br>x = "+x+" (and y = "+S+" − "+x+" = "+y+")"};
   },
   function(){
     var pa=pick([20,30,40]),pb=pick([10,15,25]),X=3*pa+2*pb,Y=pa+pb;
     return{t:"num",q:"3 shares of A and 2 of B cost "+money(X)+". 1 share of A and 1 of B cost "+money(Y)+". What's one share of A?",a:pa,pre:"$",
-      hints:[[pb,"That's B. A = "+fmt(X)+" − 2 × "+fmt(Y)+"."]],why:"Take 2 × the second equation from the first: A = "+fmt(X)+" − "+fmt(2*Y)+" = "+money(pa)+" (and B = "+money(pb)+")."};
+      hints:[[pb,"That's B. A = "+fmt(X)+" − 2 × "+fmt(Y)+"."]],why:"Double the second: 2A + 2B = "+money(2*Y)+"<br>Subtract it from the first: A = "+fmt(X)+" − "+fmt(2*Y)+" = "+money(pa)+"<br>Then B = "+fmt(Y)+" − "+fmt(pa)+" = "+money(pb)};
   },
   function(){
     return choice("Two equations graph as two parallel lines. How many solutions does the system have?","None",
       [["One","One solution is where two lines cross. Parallel lines never cross."],["Infinitely many","That's when the two lines are the same line."]],
-      "Two lines: one crossing point (one solution), parallel (none) or the same line (infinitely many).");
+      "Each equation is a line; a solution is where they cross<br>Parallel lines never cross: no solution<br>(Crossing lines: one solution. The same line: infinitely many.)");
   }
 ]},
 
@@ -3527,22 +3527,22 @@ var SKILLS={
   function(){
     var w=pick([0.5,0.6,0.7]),s1=pick([16,18,20]),s2=pick([5,6,8]),p=pick([-0.2,0,0.2,0.5]),a=r2(Math.sqrt(w*w*s1*s1+(1-w)*(1-w)*s2*s2+2*w*(1-w)*p*s1*s2));
     return{t:"num",q:"Stocks: volatility "+s1+"%. Bonds: "+s2+"%. Correlation "+p+". You hold "+Math.round(w*100)+"% stocks. What's the portfolio's volatility? (σ² = w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂, then √)",a:a,post:"%",tol:0.05,
-      hints:[[r2(w*s1+(1-w)*s2),"That's the weighted average, only right when ρ = 1."]],why:"√("+r2(w*w*s1*s1)+" + "+r2((1-w)*(1-w)*s2*s2)+" + "+r2(2*w*(1-w)*p*s1*s2)+") = "+fmt(a)+"%, less than the weighted average of "+fmt(r2(w*s1+(1-w)*s2))+"%."};
+      hints:[[r2(w*s1+(1-w)*s2),"That's the weighted average, only right when ρ = 1."]],why:"w₁²σ₁² = "+w+"² × "+s1+"² = "+fmt(r2(w*w*s1*s1))+"<br>w₂²σ₂² = "+r2(1-w)+"² × "+s2+"² = "+fmt(r2((1-w)*(1-w)*s2*s2))+"<br>2w₁w₂ρσ₁σ₂ = 2 × "+w+" × "+r2(1-w)+" × "+(p<0?"(−"+(-p)+")":p)+" × "+s1+" × "+s2+" = "+fmt(r2(2*w*(1-w)*p*s1*s2)).replace("-","−")+"<br>√(sum) = "+fmt(a)+"%, less than the weighted average of "+fmt(r2(w*s1+(1-w)*s2))+"%"};
   },
   function(){
     var w=pick([0.4,0.6,0.8]),s1=pick([15,20]),s2=pick([5,10]),a=r2(w*s1+(1-w)*s2);
     return{t:"num",q:"Two assets with correlation exactly 1: volatilities "+s1+"% and "+s2+"%. "+Math.round(w*100)+"% in the first. What's the portfolio's volatility?",a:a,post:"%",tol:0.01,
-      hints:[[r2((s1+s2)/2),"Weight by the holdings: "+w+" and "+r2(1-w)+"."]],why:"With ρ = 1 there's no diversification: "+w+" × "+s1+" + "+r2(1-w)+" × "+s2+" = "+fmt(a)+"%."};
+      hints:[[r2((s1+s2)/2),"Weight by the holdings: "+w+" and "+r2(1-w)+"."]],why:"With ρ = 1 nothing cancels, so it's the weighted average<br>"+w+" × "+s1+" + "+r2(1-w)+" × "+s2+"<br>= "+fmt(r2(w*s1))+" + "+fmt(r2((1-w)*s2))+" = "+fmt(a)+"%"};
   },
   function(){
     var s=pick([10,16,20]),N=pick([2,4,9,16,25]),a=r2(s/Math.sqrt(N));
     return{t:"num",q:N+" assets, each with volatility "+s+"%, completely uncorrelated (ρ = 0). Equal weights. What's the portfolio's volatility?",a:a,post:"%",tol:0.02,
-      hints:[[s,"Uncorrelated risks partly cancel: divide by √"+N+"."],[r2(s/N),"Divide by √"+N+", not "+N+"."]],why:s+" ÷ √"+N+" = "+fmt(a)+"%"};
+      hints:[[s,"Uncorrelated risks partly cancel: divide by √"+N+"."],[r2(s/N),"Divide by √"+N+", not "+N+"."]],why:"Uncorrelated, equal weights: divide by √N<br>√"+N+" = "+(N===2?"1.414":Math.sqrt(N))+"<br>"+s+" ÷ "+(N===2?"1.414":Math.sqrt(N))+(Math.abs(s/Math.sqrt(N)-a)<1e-9?" = ":" ≈ ")+fmt(a)+"%"};
   },
   function(){
     return choice("In a covariance matrix, what's on the diagonal (row i, column i)?","Each asset's variance (σ²)",
       [["Each asset's expected return","Returns go in a separate vector."],["The correlations, all equal to 1","Correlations of an asset with itself are 1, but the covariance matrix holds σ² there."]],
-      "Off the diagonal: covariances ρσᵢσⱼ. The matrix is symmetric, and portfolio variance is wᵀΣw.");
+      "Diagonal: each asset's variance σ²<br>Off the diagonal: covariances ρσᵢσⱼ<br>Portfolio variance is wᵀΣw");
   }
 ]},
 
@@ -6062,49 +6062,63 @@ var UNITS=[
 {id:"la",title:"Linear algebra lite",blurb:"Vectors, dot products, matrices, solving two equations, and diversification as a matrix: the maths behind portfolios and arrays.",lessons:[
 
 {id:"la-1",title:"Vectors are arrays",skill:"la-vec",steps:[
-  {t:"read",html:"<p>A <b>vector</b> is an ordered list of numbers, an array. Your holdings, a portfolio's weights, this week's returns: all vectors.</p><p>• <b>Add</b> two vectors entry by entry (same length needed).<br>• <b>Scale</b> by a number: multiply every entry.</p><p class='ex'>[1, 2, 3] + [10, 20, 30] = [11, 22, 33]<br>2 × [1, 2, 3] = [2, 4, 6]</p>",
+  {t:"read",html:"<p>“Linear algebra” sounds scary. It's really <b>arithmetic on whole lists at once</b>, which is what every spreadsheet, recommendation feed and risk model does all day.</p><p>You already know the cast as a programmer: arrays (<b>vectors</b>), arrays of arrays (<b>matrices</b>), and a loop that multiplies and adds (the <b>dot product</b>). This unit gives each one a picture.</p><p><b>How do arrays add and stretch? What does a dot product measure? How does one matrix price every scenario at once? How do you solve two equations? Why does mixing assets cut risk?</b></p>"},
+  {t:"read",html:"<p>A <b>vector</b> is an ordered list of numbers: an array. Your holdings, a portfolio's weights and this week's returns are all vectors.</p><p>Two moves:</p><p>• <b>Add</b> two vectors entry by entry. They need the same length.<br>• <b>Scale</b> a vector by a number: multiply every entry.</p>"+we("Adding and scaling",["[4, 0, 2] + [1, 5, 3] = [4+1, 0+5, 2+3] = <b>[5, 5, 5]</b>","3 × [2, −1, 4] = [3×2, 3×(−1), 3×4] = <b>[6, −3, 12]</b>"]),
     code:"const add = (a, b) =>\n  a.map((x, i) => x + b[i]);\nconst scale = (k, a) =>\n  a.map(x => k * x);"},
-  {t:"num",q:"Last week you held <b>a</b> shares of three stocks; this week you bought <b>b</b> more. How many shares of the third stock do you have now?",src:"const a = [10, 4, 25];\nconst b = [5, 0, 15];",a:40,hints:[[375,"Add, don't multiply: 25 + 15."]],why:"a + b = [15, 4, 40]"},
-  {t:"read",html:"<p>A 2-entry vector is an arrow on a plane. Its <b>length</b> comes from Pythagoras: ‖[3, 4]‖ = √(3² + 4²) = 5. Same idea in any number of dimensions: square, add, square root.</p>",
-    fig:{k:"chain",nodes:["[3, 4]","9 + 16 = 25","5"],ops:["square, add","√"]},code:"const length = Math.hypot(...v);"},
-  {t:"num",q:"What's the length of [6, 8]?",a:10,hints:[[14,"Not the sum: √(6² + 8²)."]],why:"√(36 + 64) = √100 = 10"},
+  {t:"read",html:"<p>A vector with two entries is an <b>arrow</b>: [2, 1] means 2 across, 1 up.</p><p>• <b>a + b</b>: put b's tail on a's tip. The sum runs from the start to where you end up.<br>• <b>k × a</b>: stretch a by k. A negative k flips it round.</p><p>Watch, then drag b around:</p>",widget:"vecplay"},
+  {t:"num",q:"Last week you held <b>a</b> shares of three stocks; this week you bought <b>b</b> more. How many shares of the third stock do you have now?",src:"const a = [10, 4, 25];\nconst b = [5, 0, 15];",a:40,hints:[[375,"Add, don't multiply: 25 + 15."]],why:"Add entry by entry:<br>a + b = [10+5, 4+0, 25+15] = [15, 4, 40]<br>Third entry: 40"},
+  {t:"read",html:"<p>How long is an arrow? Its two entries are the short sides of a right triangle, so its length is the long side. That's Pythagoras: square each entry, add, take the square root.</p><p>Watch the tiles land:</p>",widget:"pythag"},
+  {t:"read",html:"<p>The length of v is written <b>‖v‖</b>.</p>"+we("‖[7, 24]‖",["Square each entry: 7² = 49, 24² = 576","Add: 49 + 576 = 625","Square root: √625 = <b>25</b>"])+"<p>It works in any number of dimensions: ‖[1, 2, 2]‖ = √(1 + 4 + 4) = 3.</p>",
+    code:"const length = Math.hypot(...v);"},
+  {t:"num",q:"What's the length of [6, 8]?",a:10,hints:[[14,"Not the sum: √(6² + 8²)."]],why:"Square: 6² = 36, 8² = 64<br>Add: 36 + 64 = 100<br>√100 = 10"},
   {t:"gen",n:3}
 ]},
 
 {id:"la-2",title:"The dot product",skill:"la-dot",steps:[
-  {t:"read",html:"<p>The <b>dot product</b> multiplies matching entries and adds the results. It's the single most useful operation in this unit:</p><p><span class='f'>a · b = a₁b₁ + a₂b₂ + … + aₙbₙ</span></p><p>• Portfolio return = <b>weights · returns</b><br>• Total bill = <b>quantities · prices</b><br>• A weighted average is a dot product with weights that add up to 1.</p>",
+  {t:"read",html:"<p>The <b>dot product</b> of two vectors: multiply matching entries, then add up the results.</p><p><span class='f'>a · b = a₁b₁ + a₂b₂ + … + aₙbₙ</span></p><p>You've done one at every checkout: quantities · prices = the bill. Watch the till:</p>",widget:"dotzip"},
+  {t:"read",html:"<p>Same move, different costume:</p><p>• Portfolio return = <b>weights · returns</b><br>• A weighted average is a dot product whose weights add up to 1.</p>"+we("70% stocks returning 9%, 30% bonds returning 4%",["w · r = 0.7 × 9 + 0.3 × 4","= 6.3 + 1.2 = <b>7.5%</b>"])+we("[1, −2, 3] · [4, 2, −1]",["Multiply pairs: 1×4 = 4, −2×2 = −4, 3×(−1) = −3","Add: 4 − 4 − 3 = <b>−3</b>"]),
     code:"const dot = (a, b) =>\n  a.reduce((s, x, i) =>\n    s + x * b[i], 0);"},
-  {t:"num",q:"60% stocks returning 10%, 40% bonds returning 3%. What's the portfolio's return?",src:"const w = [0.6, 0.4];\nconst r = [10, 3];",a:7.2,post:"%",tol:0.01,hints:[[6.5,"That's a plain average. Weight it: 0.6 × 10 + 0.4 × 3."]],why:"0.6 × 10 + 0.4 × 3 = 6 + 1.2 = 7.2%"},
-  {t:"num",q:"What's a · b?",src:"const a = [2, -1, 4];\nconst b = [3, 5, 1];",a:5,hints:[[14,"Multiply matching entries first: 2×3, −1×5, 4×1."]],why:"6 − 5 + 4 = 5"},
+  {t:"num",q:"60% stocks returning 10%, 40% bonds returning 3%. What's the portfolio's return?",src:"const w = [0.6, 0.4];\nconst r = [10, 3];",a:7.2,post:"%",tol:0.01,hints:[[6.5,"That's a plain average. Weight it: 0.6 × 10 + 0.4 × 3."]],why:"Multiply pairs: 0.6 × 10 = 6, 0.4 × 3 = 1.2<br>Add: 6 + 1.2 = 7.2%"},
+  {t:"num",q:"What's a · b?",src:"const a = [2, -1, 4];\nconst b = [3, 5, 1];",a:5,hints:[[14,"Multiply matching entries first: 2×3, −1×5, 4×1."]],why:"Multiply pairs: 2×3 = 6, −1×5 = −5, 4×1 = 4<br>Add: 6 − 5 + 4 = 5"},
+  {t:"read",html:"<p>The dot product has a picture too. It measures how much two arrows <b>point the same way</b>: a's length times the <b>shadow</b> b casts on a.</p><p>• Same direction: positive<br>• At right angles: exactly 0<br>• Opposite: negative</p><p>Spin b and watch the shadow. (Hold that thought: correlation in Lesson 5 is this same idea, for two lists of returns.)</p>",widget:"dotangle"},
+  {t:"choice",q:"Two arrows meet at a <b>right angle</b>. What's their dot product?",opts:["0","1","Negative","It depends on their lengths"],a:0,
+    fb:{1:"At a right angle, b casts no shadow on a, so the product is 0, not 1.",2:"Negative means they point in roughly opposite directions.",3:"Length scales the answer, but 0 times anything is still 0."},
+    why:"At a right angle, b's shadow on a has length 0<br>a · b = (length of a) × 0 = 0<br>Example: [3, 0] · [0, 2] = 3×0 + 0×2 = 0"},
   {t:"gen",n:3}
 ]},
 
 {id:"la-3",title:"Matrices: many dot products at once",skill:"la-mat",steps:[
-  {t:"read",html:"<p>A <b>matrix</b> is a table of numbers: an array of rows. Multiplying a matrix by a vector takes the dot product of <b>each row</b> with the vector:</p><p class='ex'>[[1, 2], [3, 4]] × [10, 1] = [1×10 + 2×1, 3×10 + 4×1] = [12, 34]</p><p>Shapes must line up: an m×n matrix (m rows, n columns) times an n-vector gives an m-vector.</p>",
+  {t:"read",html:"<p>A <b>matrix</b> is a table of numbers: an array of rows. Multiplying a matrix by a vector takes the dot product of <b>each row</b> with the vector, giving one answer per row.</p>"+we("[[2, 1], [0, 3]] × [5, 4]",["Row 1 · v: 2×5 + 1×4 = 14","Row 2 · v: 0×5 + 3×4 = 12","Result: <b>[14, 12]</b>"])+"<p>Shapes must line up: each row needs as many numbers as the vector has. A 5×3 matrix (5 rows, 3 columns) times a 3-entry vector gives 5 entries.</p>",
     code:"const matVec = (M, v) =>\n  M.map(row => dot(row, v));"},
-  {t:"num",q:"Rows are scenarios, columns are stocks and bonds (returns in %). With a 60/40 mix, what's your return in a crash? (Third entry of R × w.)",src:"//          stocks bonds\nconst R = [[25, 2],    // boom\n           [8, 4],     // normal\n           [-30, 6]];  // crash\nconst w = [0.6, 0.4];",a:-15.6,post:"%",tol:0.01,hints:[[-30,"That's stocks alone. Bonds help: 0.6 × −30 + 0.4 × 6."]],why:"0.6 × −30 + 0.4 × 6 = −18 + 2.4 = −15.6%. The full result, [15.8, 6.4, −15.6], gives every scenario at once."},
-  {t:"read",html:"<p>This is how spreadsheets, risk systems and machine learning work in bulk: one matrix of data, one vector of weights, one multiplication. Libraries like NumPy do it in fast native code.</p>"},
+  {t:"read",html:"<p>Here's why investors care. Each row of <b>R</b> is a scenario, each column an asset, and <b>w</b> is your mix. One multiplication prices <b>every scenario at once</b>.</p><p>Watch the rows get scanned, then slide the mix:</p>",widget:"matscan"},
+  {t:"num",q:"Rows are scenarios, columns are stocks and bonds (returns in %). With a 60/40 mix, what's your return in a crash? (Third entry of R × w.)",src:"//          stocks bonds\nconst R = [[25, 2],    // boom\n           [8, 4],     // normal\n           [-30, 6]];  // crash\nconst w = [0.6, 0.4];",a:-15.6,post:"%",tol:0.01,hints:[[-30,"That's stocks alone. Bonds help: 0.6 × −30 + 0.4 × 6."]],why:"Crash row · w:<br>0.6 × −30 = −18<br>0.4 × 6 = 2.4<br>Add: −18 + 2.4 = −15.6%<br>All three rows at once: [15.8, 6.4, −15.6]"},
+  {t:"read",html:"<p>A 2×2 matrix can also <b>move the whole plane</b>: it sends every point (x, y) to (ax + by, cx + dy).</p><p>The trick for reading one: <b>column 1 is where [1, 0] lands</b>, and column 2 is where [0, 1] lands. Everything else just follows along. Try the buttons:</p>",widget:"mattrans"},
+  {t:"read",html:"<p>That's how spreadsheets, risk systems, 3D graphics and machine learning work in bulk: one matrix of data, one vector of weights, one multiplication. Libraries like NumPy run it in fast native code.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"la-4",title:"Solving two equations",skill:"la-sys",steps:[
-  {t:"read",html:"<p>Two unknowns need two equations. To get a 6% return from $10,000 split between bonds (3%) and stocks (8%):</p><p class='ex'>x + y = 10,000 &nbsp; (all the money)<br>0.08x + 0.03y = 600 &nbsp; (6% of it)</p><p><b>Substitute</b> y = 10,000 − x into the second: 0.08x + 300 − 0.03x = 600, so 0.05x = 300 and x = 6,000.</p>",
-    code:"// x = T × (target − b) ÷ (s − b)\nconst x = 10000 * (6 - 3)\n  / (8 - 3);  // 6000"},
-  {t:"read",html:"<p>Slide the target return:</p>",widget:"solve2"},
-  {t:"num",q:"x + y = 20 and x − y = 6. What's x?",a:13,hints:[[20,"Add the two equations: the y's cancel, leaving 2x = 26."]],why:"2x = 26, so x = 13 (and y = 7). Adding or subtracting equations is called elimination."},
-  {t:"read",html:"<p>Geometrically each equation is a line, and the solution is where they cross. Parallel lines never cross (no solution); the same line twice gives infinitely many. With more unknowns, the same idea is written as a matrix equation <b>Ax = b</b>, solved by libraries.</p>"},
+  {t:"read",html:"<p>Two unknowns need two equations. Say you split <b>$12,000</b> between stocks (7%) and bonds (2%) and want 5% overall. Call the stocks x and the bonds y:</p><p class='ex'>x + y = 12,000 &nbsp; (all the money)<br>0.07x + 0.02y = 600 &nbsp; (5% of it)</p>"+we("Substitute",["From the first: y = 12,000 − x","Into the second: 0.07x + 0.02 × (12,000 − x) = 600","So 0.05x + 240 = 600, and 0.05x = 360","x = <b>$7,200</b> in stocks, y = $4,800 in bonds"]),
+    code:"// x = T × (target − bonds) ÷ (stocks − bonds)\nconst x = 12000 * (5 - 2)\n  / (7 - 2);  // 7200"},
+  {t:"read",html:"<p>Each equation is a <b>line</b>: every point on it fits that equation. The answer fits both, so it's where the lines <b>cross</b>.</p><p>Slide the target and watch the crossing move. Then tap <b>Both pay 7%</b>:</p>",widget:"lines2"},
+  {t:"read",html:"<p>A second trick, <b>elimination</b>: add or subtract the equations so one unknown cancels out.</p>",widget:"elim"},
+  {t:"num",q:"x + y = 20 and x − y = 6. What's x?",a:13,hints:[[20,"Add the two equations: the y's cancel, leaving 2x = 26."]],why:"Add the equations: (x + y) + (x − y) = 20 + 6<br>The y's cancel: 2x = 26<br>x = 13 (and y = 20 − 13 = 7)"},
+  {t:"read",html:"<p>Subtracting works too, after scaling one equation so a term matches:</p>"+we("2 shares of A and 3 of B cost $205. 1 of A and 1 of B cost $80.",["Double the second: 2A + 2B = 160","Subtract it from the first: B = 205 − 160 = <b>$45</b>","Then A = 80 − 45 = <b>$35</b>"])+"<p>With more unknowns, the same idea is written as a matrix equation <b>Ax = b</b>, and a library solves it.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"la-5",title:"Diversification in matrix form",skill:"la-cov",steps:[
-  {t:"read",html:"<p>Volatility (Unit 8) doesn't simply average. For two assets with correlation ρ:</p><p><span class='f'>σ² = w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂</span></p><p>Only when ρ = 1 is the result the weighted average. Anything less and the risks partly cancel: that's diversification, as arithmetic.</p><p>Try it with stocks (16%) and bonds (6%):</p>",widget:"covmix"},
-  {t:"num",q:"50% stocks (16% volatility), 50% bonds (6%), correlation 0. What's the portfolio's volatility? (2 decimals)",a:8.54,post:"%",tol:0.02,hints:[[11,"That's the weighted average, true only when ρ = 1."]],why:"√(0.25 × 256 + 0.25 × 36) = √73 ≈ 8.54%, well below the 11% average."},
-  {t:"read",html:"<p>With many assets, put every variance and covariance in a <b>covariance matrix Σ</b>: variances σᵢ² on the diagonal, covariances ρσᵢσⱼ off it. Then portfolio variance is a matrix sandwich:</p><p><span class='f'>σ² = wᵀ Σ w</span></p><p>That's Σ × w (a vector), then a dot product with w. The two-asset formula above is exactly this, written out.</p>",
+  {t:"read",html:"<p>Volatility (Unit 8) doesn't simply average. For two assets with correlation ρ:</p><p><span class='f'>σ² = w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂</span></p><p>Only when ρ = 1 does that come out as the weighted average. Below 1, one asset's ups partly cancel the other's downs: that's diversification, as arithmetic.</p>"+we("50% in a 20% asset, 50% in a 10% asset, ρ = 0",["w₁²σ₁² = 0.25 × 400 = 100","w₂²σ₂² = 0.25 × 100 = 25","ρ = 0, so the last term is 0","σ = √125 ≈ <b>11.18%</b>, not the 15% average"])},
+  {t:"read",html:"<p>Watch it live. The orange line is jumpy stocks, the blue is calm bonds, and the thick green line is your mix.</p><p>Drag the correlation down and the mix smooths out. Tap <b>Market shock!</b> to see who takes the hit.</p>",widget:"wobble"},
+  {t:"num",q:"50% stocks (16% volatility), 50% bonds (6%), correlation 0. What's the portfolio's volatility? (2 decimals)",a:8.54,post:"%",tol:0.02,hints:[[11,"That's the weighted average, true only when ρ = 1."]],why:"0.5² × 16² = 0.25 × 256 = 64<br>0.5² × 6² = 0.25 × 36 = 9<br>ρ = 0, so no third term<br>√(64 + 9) = √73 ≈ 8.54%, well below the 11% average"},
+  {t:"read",html:"<p>More assets, more cancelling. With N <b>uncorrelated</b> assets of the same volatility σ, held in equal amounts:</p><p><span class='f'>portfolio σ = σ ÷ √N</span></p>"+we("36 uncorrelated assets, each 12%",["√36 = 6","12 ÷ 6 = <b>2%</b>"])+"<p>That's why a fund of hundreds of stocks is far calmer than any one of them. Real stocks are partly correlated, so the drop stops short of this.</p>"},
+  {t:"read",html:"<p>For many assets, keep every pair in a <b>covariance matrix Σ</b>: each asset's variance σ² on the diagonal, and ρσᵢσⱼ for each pair off it. Stocks 16%, bonds 6%, gold 15%:</p><table class='cm'><tr><th></th><th>Stocks</th><th>Bonds</th><th>Gold</th></tr><tr><th>Stocks</th><td class='dg'>256</td><td>19.2</td><td class='ng'>−24</td></tr><tr><th>Bonds</th><td>19.2</td><td class='dg'>36</td><td>27</td></tr><tr><th>Gold</th><td class='ng'>−24</td><td>27</td><td class='dg'>225</td></tr></table><p>Blue: variances (16² = 256). Red: a negative pair, which hedges. It's symmetric: stocks-with-bonds equals bonds-with-stocks.</p><p>Then portfolio variance is a matrix sandwich, <span class='f'>σ² = wᵀ Σ w</span>: Σ × w (a vector), then a dot product with w. The two-asset formula above is exactly this, written out.</p>",
     code:"const variance =\n  dot(w, matVec(Sigma, w));\nconst vol = Math.sqrt(variance);"},
   {t:"gen",n:3}
 ]}
 
 ]},
+
 
 {id:"cf",title:"Corporate finance",blurb:"How companies decide: the cost of capital (WACC), project cash flows, ranking projects, debt and leverage, and paying shareholders.",lessons:[
 
