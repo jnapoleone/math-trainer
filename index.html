@@ -249,15 +249,37 @@ input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .cm{border-collapse:separate;border-spacing:4px;margin:4px auto 10px;font-variant-numeric:tabular-nums;font-size:15px}.cm th{font-size:13px;color:var(--muted);font-weight:600}
 .cm td{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center;min-width:52px}.cm td.dg{background:var(--soft);border-color:var(--c1);font-weight:700}.cm td.ng{background:var(--bad-bg);color:var(--bad)}
+/* Unit 32 widgets */
+.vec .hb{transform-box:fill-box;transform-origin:bottom;transition:fill .3s,opacity .3s}.vec .hb.ok{fill:var(--good);opacity:.75}.vec .hb.no{fill:var(--bad);opacity:.4}.vec .hb.grow{animation:grow .6s both}
+@keyframes grow{from{transform:scaleY(0)}}
+.vec .hurdle{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:8 5}
+.cap{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:0 0 8px;font-size:13px;font-weight:650;color:#fff}.cap span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:flex .3s}.cap .ce{background:var(--c1)}.cap .cd{background:var(--c2)}
+.vec .wl2.thick{stroke-width:3.5}
+.vec .wr{animation:slide .45s both}@keyframes slide{from{opacity:0;transform:translateY(-14px)}}
+.vec .wb,.vec .wt{fill:var(--c1)}.vec .wt{opacity:.85}.vec .wm{fill:var(--bad);opacity:.7}.vec .wp{fill:var(--good);opacity:.8}.vec .wc{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 2}.vec .tk.b{font-weight:700;fill:var(--ink)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.bin{border:2px dashed var(--line);border-radius:12px;padding:6px 8px;min-height:70px;text-align:center;font-size:14px}.bin b{display:block;color:var(--muted)}
+.bin i{display:inline-block;font-style:normal;font-size:26px;margin:2px;animation:pop .35s both}
+.scard{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:72px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}.scard .se{font-size:34px;flex:none}
+.scard.in{animation:up .3s both}.scard.fly1{animation:flyL .45s forwards}.scard.fly0{animation:flyR .45s forwards}.scard.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes flyL{to{transform:translate(-25%,-110px) scale(.3);opacity:0}}@keyframes flyR{to{transform:translate(25%,-110px) scale(.3);opacity:0}}
+.vec .pr{transition:fill .3s}.vec .pr.c1{fill:var(--c1)}.vec .pr.c2{fill:var(--c2)}.vec .pr.ok{fill:var(--good)}
+.vec .plank{stroke:var(--c2);stroke-width:7;stroke-linecap:round}.vec .fulc{fill:var(--muted)}.vec .d1{fill:var(--c1);stroke:var(--card);stroke-width:2}.vec .dg{fill:var(--good);stroke:var(--card);stroke-width:2}.vec .dn{fill:var(--bad);stroke:var(--card);stroke-width:2}
+.vec .mm{stroke:var(--muted);stroke-width:2;stroke-dasharray:6 5}.lg .sw.mu{background:var(--muted)}
+.co{border:1.5px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}.biz{font-weight:600}.biz b{float:right}
+.cash,.shs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.co .lbl{width:100%;font-size:12px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+.coin,.sh{font-style:normal;display:inline-grid;place-items:center;font-size:11px;font-weight:700;transition:transform .5s,opacity .5s,background .3s}
+.coin{width:28px;height:28px;border-radius:50%;background:#e2b23a;color:#5a3d00;border:2px solid #c9951c}.sh{min-width:44px;height:28px;padding:0 4px;border-radius:6px;background:var(--soft);color:var(--brand);border:1.5px solid var(--c1);font-variant-numeric:tabular-nums}
+.coin.gone,.sh.gone{transform:translateY(46px) scale(.6);opacity:0}
+.widget .btn:disabled{opacity:.45}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <noscript>Math Trainer needs JavaScript.</noscript>
-<script src="js/content.js?v=67"></script>
-<script src="js/figs.js?v=67"></script>
-<script src="js/sync.js?v=67"></script>
-<script src="js/app.js?v=67"></script>
+<script src="js/content.js?v=68"></script>
+<script src="js/figs.js?v=68"></script>
+<script src="js/sync.js?v=68"></script>
+<script src="js/app.js?v=68"></script>
 </body>
 </html>

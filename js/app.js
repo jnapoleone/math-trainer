@@ -541,6 +541,194 @@ function svgw(w,h,label,body){return '<svg class="vec" viewBox="0 0 '+w+' '+h+'"
 function trio(rows){return rows.map(function(r){return '<span><b'+(r[2]?' class="'+r[2]+'"':"")+'>'+r[0]+'</b>'+r[1]+'</span>'}).join("")}
 function on2(root,sel,f){Array.prototype.forEach.call(root.querySelectorAll(sel),function(e){e.addEventListener("click",f)})}
 var WIDGETS={
+  wacc:function(root){
+    var rE=11,rD=6.5,PR=[["Spin-off",6.5],["Warehouse",7.5],["Store",8.8],["App",9.6],["Robots",11.5]],first=1;
+    root.innerHTML='<div class="trio" id="wct"></div><div class="cap" id="wcs"></div><div id="wcg"></div>'+slider("wcd","Funded by debt:",0,70,5,40,"%")+slider("wcx","Tax rate:",0,40,1,25,"%")
+      +'<p class="muted small">Equity costs 11%, debt 6.5% before tax. Each bar is a project as risky as the company, with its expected return.</p>';
+    bind(root,["wcd","wcx"],function(){
+      var d=val(root,"wcd")/100,t=val(root,"wcx")/100,e=1-d,ad=rD*(1-t),w=e*rE+d*ad,h="",tx="",n=0,i,BW=58;
+      function Y(v){return 172-v*12}
+      root.querySelector("#wcs").innerHTML='<span class="ce" style="flex:'+e+'">'+(e>=0.42?"Equity "+Math.round(e*100)+"% at 11%":Math.round(e*100)+"%")+'</span>'
+        +(d>0?'<span class="cd" style="flex:'+d+'">'+(d>=0.42?"Debt "+Math.round(d*100)+"% at "+nf(ad)+"%":Math.round(d*100)+"%")+'</span>':"");
+      for(i=0;i<5;i++){
+        var ok=PR[i][1]>=w,x=6+i*BW,bw=BW-12;if(ok)n++;
+        h+='<rect class="hb '+(ok?"ok":"no")+(first?" grow":"")+'" style="animation-delay:'+(i*120)+'ms" x="'+x+'" y="'+Y(PR[i][1])+'" width="'+bw+'" height="'+(172-Y(PR[i][1])).toFixed(1)+'" rx="4"/>'
+          ;tx+='<text class="tk" x="'+(x+bw/2)+'" y="190" text-anchor="middle">'+PR[i][0]+'</text><text x="'+(x+bw/2)+'" y="'+(Y(PR[i][1])-6)+'" text-anchor="middle">'+(ok?"✓":"✗")+" "+nf(PR[i][1],1)+'</text>';
+      }
+      h+='<line class="hurdle" x1="2" y1="'+Y(w).toFixed(1)+'" x2="298" y2="'+Y(w).toFixed(1)+'"/>'+tx;
+      first=0;
+      root.querySelector("#wcg").innerHTML=svgw(300,196,"Five projects compared with the WACC hurdle line",h);
+      root.querySelector("#wct").innerHTML=trio([[nf(ad)+"%","debt after tax"],[nf(w)+"%","WACC (the line)"],[n+" of 5","projects clear it",n?"pos":"neg"]]);
+    });
+  },
+  beta:function(root){
+    var N=140,t=0,m=[],last=0,i;
+    root.innerHTML='<div class="trio vt" id="btt"></div><div id="btg"></div><p class="lg"><span class="sw c1"></span>The market <span class="sw c2"></span>Your stock</p>'
+      +slider("btb","β (beta):",0,2,0.1,1.3,"")+'<p class="muted small">Risk-free rate 2.5%, market risk premium 6.5%.</p>';
+    function mk(x){return 8*Math.sin(x)+4*Math.sin(2.3*x+1)+2*Math.sin(5.1*x+2)}
+    for(i=0;i<N;i++){m.push(mk(t));t+=0.06}
+    function draw(){
+      var b=val(root,"btb");
+      function X(i){return (i*300/(N-1)).toFixed(1)}function Y(v){return (92-v*2.7).toFixed(1)}
+      var h='<line class="ax" x1="0" y1="92" x2="300" y2="92"/><text class="tk" x="2" y="86">0%</text>'
+        +'<polyline class="wl1" points="'+m.map(function(v,i){return X(i)+","+Y(v)}).join(" ")+'"/><polyline class="wl2 thick" points="'+m.map(function(v,i){return X(i)+","+Y(b*v)}).join(" ")+'"/>';
+      root.querySelector("#btg").innerHTML=svgw(300,184,"A stock's price swings compared with the market's",h);
+      root.querySelector("#btt").innerHTML=trio([[nf(b,1),"β"],[nf(b*10,0)+"%","move per 10% market move"],[nf(2.5+6.5*b)+"%","cost of equity"]]);
+    }
+    function frame(ts){if(!root.isConnected)return;if(ts-last>40){last=ts;m.shift();m.push(mk(t));t+=0.06;draw()}requestAnimationFrame(frame)}
+    root.querySelector("#btb").addEventListener("input",draw);draw();if(!RMOTION)requestAnimationFrame(frame);
+  },
+  fcfwf:function(root){
+    root.innerHTML='<div id="fwg"></div><p class="eq" id="fwe"></p>'+slider("fwc","Capital spending ($k):",0,300,10,180,"")+'<button class="btn" id="fwp">Build it again</button>';
+    function S(v){return (122+v*0.22).toFixed(1)}
+    function draw(anim){
+      var cx=val(root,"fwc"),R=[["EBIT",600,"b"],["− Tax at 25%",-150,"m"],["+ Depreciation",70,"p"],["− Capital spending",-cx,"m"],["− Working capital",-40,"m"]],run=0,h="";
+      R.forEach(function(r,i){
+        var a=run,b=run+r[1],y=6+i*34;run=b;
+        h+='<g class="'+(anim?"wr":"")+'" style="animation-delay:'+(i*420)+'ms"><text class="tk" x="0" y="'+(y+18)+'">'+r[0]+'</text>'
+          +'<rect class="w'+r[2]+'" x="'+S(Math.min(a,b))+'" y="'+y+'" width="'+(Math.abs(r[1])*0.22).toFixed(1)+'" height="26" rx="3"/>'
+          +'<text x="'+(+S(Math.max(a,b))+4)+'" y="'+(y+18)+'">'+(r[1]<0?"−":i?"+":"")+Math.abs(r[1])+'</text>'
+          +(i?'<line class="wc" x1="'+S(a)+'" y1="'+(y-8)+'" x2="'+S(a)+'" y2="'+y+'"/>':"")+'</g>';
+      });
+      h+='<g class="'+(anim?"wr":"")+'" style="animation-delay:'+(5*420)+'ms"><text class="tk b" x="0" y="'+(176+18)+'">Free cash flow</text><rect class="wt" x="'+S(0)+'" y="176" width="'+(run*0.22).toFixed(1)+'" height="26" rx="3"/>'
+        +'<text x="'+(+S(run)+4)+'" y="194">'+run+'</text><line class="wc" x1="'+S(run)+'" y1="168" x2="'+S(run)+'" y2="176"/></g>';
+      root.querySelector("#fwg").innerHTML=svgw(300,208,"A waterfall from EBIT down to free cash flow",h);
+      root.querySelector("#fwe").innerHTML="600 − 150 + 70 − "+cx+" − 40 = <b>$"+run+"k</b>";
+    }
+    root.querySelector("#fwc").addEventListener("input",function(){draw(0)});
+    root.querySelector("#fwp").addEventListener("click",function(){draw(1)});
+    draw(1);
+  },
+  sorter:function(root){
+    var C=[["📋","A market study you already paid for: $60k",0,"Sunk: it's spent whatever you decide."],["🏞️","Land you own that could sell for $450k",1,"Opportunity cost: using it means giving up the sale."],
+      ["📉","Lost sales of your old product: $90k a year",1,"Side effect: it only happens because of the project."],["🏦","Interest on the loan that pays for it",0,"Financing: the WACC already charges for it. Counting it again double-counts."],
+      ["📦","Extra inventory the project needs: $30k",1,"Working capital: cash tied up only because of the project."]],k=0,score=0,busy=0;
+    root.innerHTML='<div class="bins"><div class="bin"><b>✓ Count it</b><span id="sb1"></span></div><div class="bin"><b>✗ Ignore it</b><span id="sb0"></span></div></div>'
+      +'<div class="scard" id="scd"></div><p class="small" id="sfb"></p><div class="row"><button class="btn" data-v="1">Count it</button><button class="btn" data-v="0">Ignore it</button></div>';
+    var card=root.querySelector("#scd"),fb=root.querySelector("#sfb");
+    function show(){
+      busy=0;
+      if(k>=C.length){card.className="scard in";card.innerHTML='<span class="se">🎉</span><span><b>'+score+' of '+C.length+'</b> right first time. <button class="link" id="sag">Sort again</button></span>';root.querySelector("#sag").addEventListener("click",reset);return}
+      card.className="scard in";card.innerHTML='<span class="se">'+C[k][0]+'</span><span>'+C[k][1]+'</span>';
+    }
+    function reset(){k=0;score=0;root.querySelector("#sb1").innerHTML="";root.querySelector("#sb0").innerHTML="";fb.textContent="Does it change because you do the project? Tap where it goes.";show()}
+    function file(ok){
+      var c=C[k];card.className="scard fly"+c[2];if(ok)fb.innerHTML="<b>Yes.</b> "+c[3];
+      seq(root,[[450,function(){root.querySelector("#sb"+c[2]).insertAdjacentHTML("beforeend","<i>"+c[0]+"</i>");k++;show()}]]);
+    }
+    on2(root,"[data-v]",function(){
+      if(busy||k>=C.length)return;busy=1;
+      if(+this.dataset.v===C[k][2]){score++;file(1)}
+      else{card.className="scard shake";fb.innerHTML="<b>Not quite.</b> "+C[k][3];seq(root,[[1700,function(){file(0)}]])}
+    });
+    reset();
+  },
+  payrace:function(root){
+    var P=[["X",[500,500,0,0],"c2",2],["Y",[200,300,500,600],"c1",3]],T=0;
+    root.innerHTML='<div class="trio" id="prt"></div><div id="prg"></div><p class="small" id="prn"></p><button class="btn" id="prb">Race again</button>';
+    function cum(f,t){var s=0;for(var i=0;i<4;i++){if(t>=i+1)s+=f[i];else{s+=f[i]*Math.max(0,t-i);break}}return s}
+    function Y(v){return (190-v*0.11).toFixed(1)}
+    function draw(){
+      var h="",v;
+      for(v=0;v<=1500;v+=500)h+='<line class="gl" x1="40" y1="'+Y(v)+'" x2="296" y2="'+Y(v)+'"/><text class="tk" x="36" y="'+(+Y(v)+4)+'" text-anchor="end">'+(v?"$"+U.fmt(v):"0")+'</text>';
+      P.forEach(function(p,j){
+        var c=cum(p[1],T),x=60+j*90,done=T>=p[3]-1e-9;
+        h+='<rect class="pr '+(done?"ok":p[2])+'" x="'+x+'" y="'+Y(c)+'" width="70" height="'+(190-Y(c)).toFixed(1)+'" rx="4"/>'
+          +'<text x="'+(x+35)+'" y="'+(Y(c)-6)+'" text-anchor="middle">'+U.money(Math.round(c))+'</text><text class="tk" x="'+(x+35)+'" y="206" text-anchor="middle">Project '+p[0]+'</text>';
+      });
+      h+='<line class="hurdle" x1="40" y1="'+Y(1000)+'" x2="296" y2="'+Y(1000)+'"/><text class="tk" x="296" y="'+(Y(1000)-5)+'" text-anchor="end">cost $1,000</text>';
+      root.querySelector("#prg").innerHTML=svgw(300,212,"Two projects collecting cash toward their cost",h);
+      root.querySelector("#prt").innerHTML=trio([["Year "+nf(Math.floor(T*10+1e-6)/10,1),"so far"],[T>=2?"2 years":"…","X pays back",T>=2?"pos":""],[T>=3?"3 years":"…","Y pays back",T>=3?"pos":""]]);
+    }
+    function run(){
+      root.querySelector("#prn").textContent="Both cost $1,000. X pays $500, $500. Y pays $200, $300, $500, $600. Who reaches the line first?";
+      tween(root,6000,function(x){T=4*x;draw()},function(){root.querySelector("#prn").innerHTML="Payback crowns <b>X</b>. But Y keeps paying after the line: at 8%, X's NPV is <b>−$108</b> and Y's is <b>+$280</b>. Payback ignores everything after it."});
+    }
+    root.querySelector("#prb").addEventListener("click",run);draw();setTimeout(function(){if(root.isConnected&&T===0)run()},500);
+  },
+  lever:function(root){
+    var ph=0.6,paused=0,bad=0,last=0,roa=9;
+    root.innerHTML='<div class="trio" id="lvt"></div><div id="lvg"></div>'+slider("lvd","Debt per $1 of equity (D/E):",0,3,0.5,1.5,"")
+      +'<div class="row"><button class="btn" id="lvp">Pause</button><button class="btn" id="lvb">Bad year</button></div><p class="muted small">Debt costs 5%. The plank is hinged at 5%: more debt makes it longer, so its tip swings further. Its height is the return.</p>';
+    function Y(v){return (10+(40-v)*3.3)}
+    function draw(){
+      var de=val(root,"lvd"),roe=5+(roa-5)*(1+de),px=44,u=58,h="",v;
+      [-20,0,20,40].forEach(function(v){h+='<line class="gl" x1="'+px+'" y1="'+Y(v)+'" x2="296" y2="'+Y(v)+'"/><text class="tk" x="38" y="'+(Y(v)+4)+'" text-anchor="end">'+nf(v,0)+'%</text>'});
+      h+='<line class="ax dash" x1="'+px+'" y1="'+Y(5)+'" x2="296" y2="'+Y(5)+'"/><text class="tk" x="296" y="'+(Y(5)+15)+'" text-anchor="end">debt costs 5%</text>';
+      var ex=px+u*(1+de),ey=Y(roe);
+      h+='<line class="plank" x1="'+px+'" y1="'+Y(5)+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'"/><polygon class="fulc" points="'+px+','+(Y(5)+4)+' '+(px-10)+','+(Y(5)+20)+' '+(px+10)+','+(Y(5)+20)+'"/>';
+      h+='<circle class="d1" cx="'+(px+u)+'" cy="'+Y(roa).toFixed(1)+'" r="7"/>'+(de?'<circle class="'+(roe<0?"dn":"dg")+'" cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="9"/>':"");
+      h+='<text x="'+(px+u)+'" y="'+(Y(roa)-12).toFixed(1)+'" text-anchor="middle">'+(de?"ROA":"ROA = ROE")+'</text>'+(de?'<text x="'+Math.min(ex,270).toFixed(1)+'" y="'+(ey+(roe>5?-14:24)).toFixed(1)+'" text-anchor="middle">ROE</text>':"");
+      root.querySelector("#lvg").innerHTML=svgw(300,230,"A plank hinged at the cost of debt: return on assets near the hinge, return on equity at the tip",h);
+      root.querySelector("#lvt").innerHTML=trio([[nf(roa,1)+"%","ROA"],[nf(roe,1)+"%","ROE",roe<0?"neg":"pos"],["×"+nf(1+de,1),"the swing"]]);
+    }
+    function frame(ts){
+      if(!root.isConnected)return;
+      if(ts-last>33){var dt=last?ts-last:33;last=ts;
+        if(bad)roa+=(1-roa)*0.12;else if(!paused){ph+=dt/1000*0.9;roa=5+7*Math.sin(ph)}
+        draw()}
+      requestAnimationFrame(frame);
+    }
+    root.querySelector("#lvd").addEventListener("input",draw);
+    root.querySelector("#lvp").addEventListener("click",function(){paused=!paused;this.textContent=paused?"Play":"Pause"});
+    root.querySelector("#lvb").addEventListener("click",function(){
+      if(RMOTION){roa=1;draw();return}
+      bad=1;seq(root,[[2600,function(){bad=0;ph=Math.asin(Math.max(-1,Math.min(1,(roa-5)/7)));if(Math.cos(ph)<0)ph=Math.PI-ph}]]);
+    });
+    draw();if(!RMOTION)requestAnimationFrame(frame);
+  },
+  tradeoff:function(root){
+    var L=40,R=292;
+    function V(D){return 100+0.25*D-40*Math.pow(D/100,3)}
+    function X(D){return (L+D*(R-L)/100).toFixed(1)}function Y(v){return (196-(v-80)*5.4).toFixed(1)}
+    root.innerHTML='<div class="trio" id="tot"></div><div id="tog"></div><p class="lg"><span class="sw mu"></span>No taxes or distress <span class="sw c2"></span>+ tax shield <span class="sw cg"></span>Real world</p>'
+      +slider("tod","Debt ($M):",0,100,5,10,"")+'<button class="btn" id="tob">Find the sweet spot</button>';
+    function draw(dx){
+      var D=dx==null?val(root,"tod"):dx,h="",i,a=[],b=[];
+      if(dx!=null){root.querySelector("#tod").value=Math.round(D/5)*5;root.querySelector("#todv").textContent=Math.round(D)}
+      [80,90,100,110].forEach(function(v){h+='<line class="gl" x1="'+L+'" y1="'+Y(v)+'" x2="'+R+'" y2="'+Y(v)+'"/><text class="tk" x="'+(L-4)+'" y="'+(+Y(v)+4)+'" text-anchor="end">$'+v+'M</text>'});
+      for(i=0;i<=100;i+=25)h+='<text class="tk" x="'+X(i)+'" y="212" text-anchor="middle">'+i+'</text>';
+      for(i=0;i<=100;i+=2){a.push(X(i)+","+Y(100+0.25*i));b.push(X(i)+","+Y(V(i)))}
+      h+='<line class="mm" x1="'+L+'" y1="'+Y(100)+'" x2="'+R+'" y2="'+Y(100)+'"/><polyline class="wl2" points="'+a.join(" ")+'"/><polyline class="wlg" points="'+b.join(" ")+'"/>';
+      h+='<line class="drop" x1="'+X(D)+'" y1="'+Y(V(D))+'" x2="'+X(D)+'" y2="196"/><circle class="dg" cx="'+X(D)+'" cy="'+Y(V(D))+'" r="8"/>';
+      root.querySelector("#tog").innerHTML=svgw(300,218,"Firm value against debt: a hump where tax savings and distress costs balance",h);
+      root.querySelector("#tot").innerHTML=trio([["+$"+nf(0.25*D,1)+"M","tax shield"],["−$"+nf(40*Math.pow(D/100,3),D<30?2:1)+"M","distress costs"],["$"+nf(V(D),1)+"M","firm value","pos"]]);
+    }
+    root.querySelector("#tod").addEventListener("input",function(){root._tw=(root._tw||0)+1;draw()});
+    root.querySelector("#tob").addEventListener("click",function(){var s=+root.querySelector("#tod").value;tween(root,1200,function(x){draw(s+(45-s)*x)})});
+    draw();
+  },
+  buyback:function(root){
+    var st;
+    root.innerHTML='<div class="trio" id="bbt"></div><div class="co"><div class="biz">🏭 The business <b>$800</b></div><div class="cash" id="bbc"></div><div class="shs" id="bbs"></div></div><p class="small" id="bbn"></p>'
+      +'<div class="row"><button class="btn" data-m="d">Pay a $200 dividend</button><button class="btn" data-m="b">Do a $200 buyback</button></div><button class="btn ghost" id="bbr">Start over</button>';
+    function rep(s,n){var o="";for(var i=0;i<n;i++)o+=s;return o}
+    function paint(){
+      Array.prototype.forEach.call(root.querySelectorAll("#bbs .sh:not(.gone)"),function(e){e.textContent=U.money(Math.round(st.price))});
+      root.querySelector("#bbt").innerHTML=trio([[U.money(Math.round(st.price)),"share price"],["$"+nf(80/st.n),"EPS"],[U.money(Math.round(st.price+st.cashPer)),"per share: price + cash out","pos"]]);
+    }
+    function reset(){
+      root._sq=(root._sq||0)+1;st={n:10,price:100,cashPer:0,done:0};
+      root.querySelector("#bbc").innerHTML='<span class="lbl">Cash</span>'+rep('<i class="coin">$20</i>',10);
+      root.querySelector("#bbs").innerHTML='<span class="lbl">Shares</span>'+rep('<i class="sh">$100</i>',10);
+      root.querySelector("#bbn").textContent="An $800 business plus $200 of cash, split into 10 shares of $100. It earns $80 a year. Tap a way to hand back the cash, then start over and try the other.";
+      Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.disabled=false});paint();
+    }
+    on2(root,"[data-m]",function(){
+      if(st.done)return;st.done=1;var m=this.dataset.m,coins=root.querySelectorAll("#bbc .coin"),list=[];
+      Array.prototype.forEach.call(root.querySelectorAll("[data-m]"),function(b){b.disabled=true});
+      Array.prototype.forEach.call(coins,function(c,i){list.push([i?110:150,function(){c.classList.add("gone")}])});
+      if(m==="d"){
+        list.push([400,function(){tween(root,700,function(x){st.price=100-20*x;st.cashPer=20*x;paint()})}]);
+        list.push([800,function(){root.querySelector("#bbn").innerHTML="Every holder got $20 a share, and each share fell from $100 to $80. Still <b>$100</b> a share in total. EPS stays $8."}]);
+      }else{
+        list.push([400,function(){var s=root.querySelectorAll("#bbs .sh");s[8].classList.add("gone");s[9].classList.add("gone")}]);
+        list.push([600,function(){st.n=8;st.cashPer=0;paint();root.querySelector("#bbn").innerHTML="The $200 bought 2 shares at $100 from holders who wanted out, and they were cancelled. 8 shares, still <b>$100</b> each. EPS jumps to $10, yet nobody got richer."}]);
+      }
+      seq(root,list);
+    });
+    root.querySelector("#bbr").addEventListener("click",reset);reset();
+  },
   vecplay:function(root){
     var G=32,X0=3*G+8,Y0=5*G+8,W=9*G+16,H=7*G+16,a=[2,1],mode="add",t=1,g="",i;
     function A(f,to,cls,lab,mid){return arr(X0+f[0]*G,Y0-f[1]*G,X0+to[0]*G,Y0-to[1]*G,cls,lab,mid)}
@@ -782,14 +970,7 @@ var WIDGETS={
         note:"At "+r+"%: NPV of A "+U.money(a)+", B "+U.money(b)+". Pick "+best+". IRRs (where each line crosses $0): A 20.1%, B 15.2%. The lines cross at about 11%."});
     });
   },
-  roelev:function(root){
-    root.innerHTML='<div id="rlg"></div>'+slider("rla","Return on assets:",-5,15,1,10,"%")+slider("rld","Debt per $1 of equity:",0,3,0.25,1,"");
-    bind(root,["rla","rld"],function(){
-      var roa=val(root,"rla"),de=val(root,"rld"),roe=roa+(roa-5)*de;
-      root.querySelector("#rlg").innerHTML=figN({k:"bars",items:[["Return on assets",roa,roa<0?"fbad":"fc1"],["Return on equity",Math.round(roe*100)/100,roe<0?"fbad":"fgood"]],u:"%",dp:2,lw:118,max:45,zero:0.4,
-        note:"Debt costs 5%, no taxes. ROE = ROA + (ROA − 5) × D/E."});
-    });
-  },
+
 
 
   rrif:function(root){
