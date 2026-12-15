@@ -6225,28 +6225,35 @@ var UNITS=[
 {id:"mix",title:"Mixed review",blurb:"Questions drawn from across the course, weighted toward the skills you miss most. Replay these any time.",lessons:[
 
 {id:"mix-1",title:"Core maths",skill:"mix-core",steps:[
-  {t:"read",html:"<p>Real problems don't tell you which unit they're from. Mixing topics makes you choose the method yourself, which is the skill you'll actually need.</p><p>This round draws from percentages, growth, algebra, logs, series, functions, exponents, Big-O and linear algebra. Each question shows its unit, so you know where to look if it's rusty.</p><p>Questions lean toward skills you've <b>missed</b> before, and toward ones <b>due for review</b>.</p>",
+  {t:"read",html:"<p>Real problems don't tell you which unit they're from. Picking the method yourself is the real skill, and mixing topics is how you practise it. (It also makes memories stick far better than doing one topic at a time.)</p><p>Every mixed question shows the unit it came from, and <b>Stuck? Show me how</b> takes you back to that unit's explanation.</p><p>A four-step habit for any problem:</p>"+we("Your rent rose from $1,850 to $2,035. By what percent?",["<b>Spot the type</b>: a before and an after, so it's a percent change","<b>Set it up</b>: change ÷ before = (2,035 − 1,850) ÷ 1,850","<b>Work it out</b>: 185 ÷ 1,850 = 0.10 = <b>10%</b>","<b>Sanity check</b>: 10% of 1,850 is 185, and 1,850 + 185 = 2,035 ✓"])},
+  {t:"read",html:"<p>Practise step 1 on its own. This round mixes percentages, growth, algebra, logs, series, functions, exponents, Big-O and linear algebra. Which tool does each problem need?</p>",widget:"whichtool"},
+  {t:"read",html:"<p>Questions aren't drawn evenly. Topics you've <b>missed</b>, or that are <b>due for review</b>, come up more often. This wheel is built from your own answers so far. Spin it:</p>",widget:"wheel",
     code:"// weight per skill\nconst w = 1 + 4 * missRate\n  + (isDue ? 1 : 0)\n  + (justMissed ? 1 : 0);"},
   {t:"gen",n:8}
 ]},
 
 {id:"mix-2",title:"Probability and risk",skill:"mix-risk",steps:[
-  {t:"read",html:"<p>This round mixes probability and expected value, statistics, Bayes, Monte Carlo, risk and return, and behavioural finance.</p><p>Before computing anything, ask: is this a probability, an average, a spread, or an update to a belief?</p>"},
+  {t:"read",html:"<p>This round mixes probability and expected value, statistics, Bayes, Monte Carlo, risk and return, and behavioural finance.</p><p>Before computing anything, ask: is this a <b>probability</b>, an <b>average</b>, a <b>spread</b>, or an <b>update</b> to a belief?</p>"+we("A coin-flip bet: heads you win $10, tails you lose $6. Worth playing?",["<b>Spot the type</b>: an average payoff, so expected value","<b>Set it up</b>: 0.5 × 10 + 0.5 × (−6)","<b>Work it out</b>: 5 − 3 = <b>+$2</b> a flip on average","<b>Sanity check</b>: you win more than you lose at even odds, so positive makes sense ✓"])},
+  {t:"read",html:"<p>Which tool does each problem need?</p>",widget:"whichtool"},
   {t:"gen",n:8}
 ]},
 
 {id:"mix-3",title:"Investing",skill:"mix-invest",steps:[
-  {t:"read",html:"<p>This round mixes time value of money, bonds, options, funds and fees, financial statements, valuing stocks, currencies and corporate finance.</p><p>Most of these come back to one idea: money now vs. money later, at some rate. Look for the cash flows and the rate first.</p>"},
+  {t:"read",html:"<p>This round mixes time value of money, bonds, options, funds and fees, financial statements, valuing stocks, currencies and corporate finance.</p><p>Most of these come back to one idea: <b>money now vs. money later, at some rate</b>. Find the cash flows and the rate first.</p>"+we("You're promised $5,000 in 4 years. At 6%, what's it worth today?",["<b>Spot the type</b>: money later, valued now, so present value","<b>Set it up</b>: 5,000 ÷ 1.06⁴","<b>Work it out</b>: 1.06⁴ = 1.2625, so 5,000 ÷ 1.2625 = <b>$3,960.47</b>","<b>Sanity check</b>: less than $5,000, as money later should be ✓"])},
+  {t:"read",html:"<p>Which tool does each problem need?</p>",widget:"whichtool"},
   {t:"gen",n:8}
 ]},
 
 {id:"mix-4",title:"Money and taxes",skill:"mix-money",steps:[
-  {t:"read",html:"<p>This round mixes taxes and registered accounts, mortgages, retirement, budgeting and debt, credit cards, rent vs. buy, insurance, RESP/FHSA/RDSP, withdrawals and estates.</p><p>Watch for the tax angle: is this taxed as income, as a capital gain, or not at all?</p>"},
+  {t:"read",html:"<p>This round mixes taxes and registered accounts, mortgages, retirement, budgeting and debt, credit cards, rent vs. buy, insurance, RESP/FHSA/RDSP, withdrawals and estates.</p><p>Watch for the tax angle: is this taxed as <b>income</b>, as a <b>capital gain</b>, or <b>not at all</b>?</p>"+we("You take $8,000 out of your RRSP. Your marginal rate is 30%. How much tax?",["<b>Spot the type</b>: RRSP withdrawals are income, at your marginal rate","<b>Set it up</b>: 8,000 × 30%","<b>Work it out</b>: <b>$2,400</b>","<b>Sanity check</b>: not a capital gain, so no halving; and a TFSA withdrawal would be $0 ✓"])},
+  {t:"read",html:"<p>Which tool does each problem need?</p>",widget:"whichtool"},
   {t:"gen",n:8}
 ]},
 
 {id:"mix-5",title:"Everything, weighted to your misses",skill:"mix-all",steps:[
-  {t:"read",html:"<p>The whole course in one round. Questions come from any skill you've learned, picked more often the more you've missed it.</p><p>Replay this lesson whenever you like. Every answer also updates the review schedule of the skill it came from.</p>"},
+  {t:"read",html:"<p>The whole course in one round. Questions come from any skill you've learned, picked more often the more you've missed it.</p><p>Here's your wheel for the whole course. The biggest slices are where the next questions will most likely come from:</p>",widget:"wheel"},
+  {t:"read",html:"<p>A warm-up from every corner of the course:</p>",widget:"whichtool"},
+  {t:"read",html:"<p>Replay this lesson whenever you like. Every answer also updates the review schedule of the skill it came from, so the wheel keeps reshaping around you.</p>"},
   {t:"gen",n:10}
 ]}
 

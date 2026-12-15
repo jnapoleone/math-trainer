@@ -46,11 +46,15 @@ var lastGen={},lastSub={};
 var SKILL_UNIT={};UNITS.forEach(function(u,ui){u.lessons.forEach(function(l){if(!(l.skill in SKILL_UNIT))SKILL_UNIT[l.skill]=ui})});
 /* Mixed skills (content.js: SKILLS[id].mix) draw from many skills. Pick one, weighted toward
    skills with a high miss rate, due for review, or just missed (box 1). Learned skills only, once there are 3. */
-function pickSub(id){
+function subWeights(id,skipLast){
   var ids=SKILLS[id].mix,t=today(),learned=ids.filter(function(x){return skill(x).b>0}),pool=learned.length>=3?learned:ids;
   var ws=pool.map(function(x){var s=skill(x),n=s.r+s.w;
-    if(x===lastSub[id]&&pool.length>1)return 0;
+    if(skipLast&&x===lastSub[id]&&pool.length>1)return 0;
     return 1+(n?4*s.w/n:0)+(s.b>0&&s.due<=t?1:0)+(s.b===1&&s.w>0?1:0)});
+  return{pool:pool,ws:ws,learned:learned.length};
+}
+function pickSub(id){
+  var sw=subWeights(id,true),pool=sw.pool,ws=sw.ws;
   var tot=ws.reduce(function(a,b){return a+b},0),r=Math.random()*tot;
   for(var i=0;i<pool.length;i++){r-=ws[i];if(r<0)return pool[i]}
   return pool[pool.length-1];
@@ -511,13 +515,13 @@ function gcd(a,b){return b?gcd(b,a%b):a}
 function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
 /* animation helpers (Unit 31). Both stop once their widget leaves the page or a newer run starts. */
 var RMOTION=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-function tween(root,ms,f,done){
+function tween(root,ms,f,done,raw){
   var tok=root._tw=(root._tw||0)+1,t0=null;
   if(RMOTION){f(1);if(done)done();return}
   function go(ts){
     if(!root.isConnected||root._tw!==tok)return;
     if(t0===null)t0=ts;
-    var t=Math.min(1,(ts-t0)/ms);f(t<0.5?2*t*t:1-2*(1-t)*(1-t));
+    var t=Math.min(1,(ts-t0)/ms);f(raw?t:t<0.5?2*t*t:1-2*(1-t)*(1-t));
     if(t<1)requestAnimationFrame(go);else if(done)done();
   }
   requestAnimationFrame(go);
@@ -541,6 +545,89 @@ function svgw(w,h,label,body){return '<svg class="vec" viewBox="0 0 '+w+' '+h+'"
 function trio(rows){return rows.map(function(r){return '<span><b'+(r[2]?' class="'+r[2]+'"':"")+'>'+r[0]+'</b>'+r[1]+'</span>'}).join("")}
 function on2(root,sel,f){Array.prototype.forEach.call(root.querySelectorAll(sel),function(e){e.addEventListener("click",f)})}
 var WIDGETS={
+  wheel:function(root){
+    var id=sess&&sess.lesson&&SKILLS[sess.lesson.skill]&&SKILLS[sess.lesson.skill].mix?sess.lesson.skill:"mix-all",sw=subWeights(id),G={},order=[],rot=0,tot=0,hl=-1,C=["c1","c2","cg","cm"];
+    sw.pool.forEach(function(x,i){var u=SKILL_UNIT[x],s=skill(x);if(!(u in G)){G[u]={w:0,r:0,x:0,due:0};order.push(u)}G[u].w+=sw.ws[i];G[u].r+=s.r;G[u].x+=s.w;if(s.b>0&&s.due<=today())G[u].due++;tot+=sw.ws[i]});
+    var a=0,sec=order.map(function(u){var s={u:u,a0:a,a1:a+G[u].w/tot*360};a=s.a1;return s});
+    root.innerHTML='<div id="whg"></div><p class="small" id="whn"></p><button class="btn" id="whs">Spin</button>';
+    function pt(r,deg){var t=(deg-90)*Math.PI/180;return [(140+r*Math.cos(t)).toFixed(1),(146+r*Math.sin(t)).toFixed(1)]}
+    function draw(){
+      var h='<g transform="rotate('+rot.toFixed(2)+' 140 146)">';
+      sec.forEach(function(s,i){
+        var p0=pt(120,s.a0),p1=pt(120,s.a1),big=s.a1-s.a0>180?1:0,m=pt(88,(s.a0+s.a1)/2);
+        h+=(s.a1-s.a0>=359.9?'<circle class="ws '+C[i%4]+(i===hl?" hl":"")+'" cx="140" cy="146" r="120"/>':'<path class="ws '+C[i%4]+(i===hl?" hl":"")+'" d="M140 146 L'+p0[0]+' '+p0[1]+' A120 120 0 '+big+' 1 '+p1[0]+' '+p1[1]+'Z"/>')
+          +(s.a1-s.a0>9?'<text class="wn" x="'+m[0]+'" y="'+(+m[1]+5)+'" text-anchor="middle" transform="rotate('+(-rot).toFixed(2)+' '+m[0]+' '+m[1]+')">'+(s.u+1)+'</text>':"");
+      });
+      h+='</g><circle class="hub" cx="140" cy="146" r="14"/><polygon class="ptr" points="140,32 130,12 150,12"/>';
+      root.querySelector("#whg").innerHTML=svgw(280,272,"A wheel of units, each slice sized by how likely it is to come up next",h);
+    }
+    function info(s){
+      var g=G[s.u],n=g.r+g.x;
+      return "<b>Unit "+(s.u+1)+" · "+UNITS[s.u].title+"</b>: "+nf((s.a1-s.a0)/3.6,0)+"% chance. "+(n?"You've missed "+g.x+" of "+n+" answers there":"No answers there yet")+(g.due?", and "+g.due+" skill"+(g.due>1?"s are":" is")+" due for review.":".");
+    }
+    root.querySelector("#whn").innerHTML=sw.learned<3?"You've learned fewer than 3 of these topics, so they all get equal slices. As you answer questions, slices grow where you miss and shrink where you're solid.":"Each numbered slice is a unit, sized by its odds of coming up next. Misses and overdue reviews make a slice bigger.";
+    root.querySelector("#whs").addEventListener("click",function(){
+      var r=Math.random()*360,k=0;while(k<sec.length-1&&sec[k].a1<r)k++;
+      var c=sec[k].a0+(sec[k].a1-sec[k].a0)*(0.25+Math.random()*0.5),from=rot,to=rot-(((rot%360)+360)%360)+360*4+(360-c);
+      hl=-1;this.disabled=true;var b=this;
+      tween(root,3200,function(x){rot=from+(to-from)*(1-Math.pow(1-x,3));draw()},function(){hl=k;draw();root.querySelector("#whn").innerHTML=info(sec[k]);b.disabled=false;b.textContent="Spin again"},1);
+    });
+    draw();
+  },
+  whichtool:function(root){
+    var D={
+      "mix-core":[["Percent change","Compound growth","Logs","A series (sum)"],[
+        ["A coffee went from $4.00 to $4.60. How big was the rise?",0,"pct","Before and after, as a share of before."],
+        ["$3,000 grows 5% a year for 12 years. What's it worth?",1,"grow","A rate applied again and again: 3,000 × 1.05¹²."],
+        ["At 6% a year, how long until money triples?",2,"log","The unknown is the exponent, the number of years."],
+        ["You save $200 a month for 20 years. What does it all add up to?",3,"sum","Adding up many growing payments."],
+        ["Sales fell from 250 to 210 units. By what share?",0,"pct","Before and after again: (210 − 250) ÷ 250."],
+        ["How many times can you halve 1,024 before you reach 1?",2,"log","Counting repeated halvings: log₂ 1,024."]]],
+      "mix-risk":[["Probability","Expected value","Bayes' rule","Standard deviation"],[
+        ["Two dice: what are the chances of a double six?",0,"prob","Two independent events: multiply ⅙ × ⅙."],
+        ["A $5 raffle ticket has a 1-in-200 chance at $800. Worth it on average?",1,"prob","Weigh each payoff by its chance and add."],
+        ["Only 2% of transactions are fraud. An alert fires. How likely is this one real?",2,"bayes","Update a base rate with new evidence."],
+        ["Fund A's yearly returns bounce around far more than fund B's. How do you measure that?",3,"stat","Spread around the average."],
+        ["An insurer charges $300 for a 1% chance of a $20,000 claim. Fair price?",1,"ins","The average claim is 1% × $20,000."],
+        ["A test is 95% accurate and you test positive for a rare illness. Chance you have it?",2,"bayes","A rare base rate plus a test result: Bayes."]]],
+      "mix-invest":[["Present value","Bond pricing","Fee drag","NPV"],[
+        ["You'll receive $10,000 in 6 years. What's it worth today at 5%?",0,"tvm","Money later, brought back to now."],
+        ["Interest rates jump. What happens to a bond you already own?",1,"bond","Rates up, existing bond prices down."],
+        ["Fund A charges 2% a year, fund B 0.2%. What does the gap cost over 30 years?",2,"fund","A yearly fee compounds against you."],
+        ["A $50,000 machine saves $12,000 a year for 6 years. Buy it?",3,"cf","Cost now, cash later, at the cost of capital."],
+        ["A stock pays $2 a year forever. What's it worth at 8%?",0,"val","A perpetuity: the present value of forever."],
+        ["Your 10-year bond pays 3%; new ones pay 5%. Why is yours below $1,000?",1,"bond","It must be cheaper to compete with new bonds."]]],
+      "mix-money":[["Marginal tax","Mortgage payment","Opportunity cost","Estate rules"],[
+        ["You withdraw $8,000 from your RRSP. How much tax?",0,"tax","RRSP money is income, taxed at your marginal rate."],
+        ["$500,000 borrowed at 5% over 25 years. Monthly cost?",1,"mort","A loan paid off in equal instalments."],
+        ["Pay down the mortgage, or invest an extra $500 a month?",2,"rb","Compare what each use of the money earns."],
+        ["Someone dies with no will, leaving a spouse and two kids. Who gets what?",3,"est","Intestacy: the province's rules decide."],
+        ["A $2,000 raise moves you into a higher bracket. Do you take home less?",0,"tax","Only the dollars above the line pay the higher rate."],
+        ["Buying ties up a $150,000 down payment. What is that money costing you?",2,"rb","What it could have earned invested."]]]};
+    var id=sess&&sess.lesson&&D[sess.lesson.skill]?sess.lesson.skill:null,deck,k,score,busy;
+    root.innerHTML='<div class="scard" id="wtc"></div><p class="small" id="wtf"></p><div class="pre2" id="wtb"></div>';
+    var card=root.querySelector("#wtc"),fb=root.querySelector("#wtf"),bt=root.querySelector("#wtb");
+    function start(){
+      if(id)deck=shuffle(D[id][1].map(function(c){return c.concat([D[id][0]])}));
+      else{deck=[];Object.keys(D).forEach(function(x){shuffle(D[x][1]).slice(0,2).forEach(function(c){deck.push(c.concat([D[x][0]]))})});deck=shuffle(deck).slice(0,6)}
+      k=0;score=0;fb.textContent="Before any arithmetic: which tool does each problem need? Tap one.";show();
+    }
+    function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+    function show(){
+      busy=0;
+      if(k>=deck.length){card.className="scard in";card.innerHTML='<span class="se">🧰</span><span><b>'+score+' of '+deck.length+'</b> right first time. <button class="link" id="wta">Play again</button></span>';bt.innerHTML="";root.querySelector("#wta").addEventListener("click",start);return}
+      var c=deck[k];card.className="scard in";card.innerHTML='<span class="se">'+(k+1)+'/'+deck.length+'</span><span>'+c[0]+'</span>';
+      bt.innerHTML=c[4].map(function(t,i){return '<button class="btn" data-t="'+i+'">'+t+'</button>'}).join("");
+      on2(bt,"[data-t]",function(){
+        if(busy)return;busy=1;var c=deck[k],v=+this.dataset.t,ui=-1;UNITS.forEach(function(u,i){if(u.id===c[2])ui=i});
+        var where=ui>=0?' <span class="muted">(Unit '+(ui+1)+' · '+UNITS[ui].title+')</span>':"";
+        bt.querySelector('[data-t="'+c[1]+'"]').classList.add("good");
+        if(v===c[1]){score++;fb.innerHTML="<b>Yes: "+c[4][c[1]]+".</b> "+c[3]+where;seq(root,[[1500,function(){k++;show()}]])}
+        else{this.classList.add("bad");card.className="scard shake";fb.innerHTML="<b>This one needs: "+c[4][c[1]]+".</b> "+c[3]+where;seq(root,[[2600,function(){k++;show()}]])}
+      });
+    }
+    start();
+  },
   flowwill:function(root){
     var will=0,married=1,key="";function kf(v){return v>=1e6?"$"+nf(v/1e6,2)+"M":"$"+U.fmt(Math.round(v/1000))+"k"}
     root.innerHTML='<div class="trio" id="flt"></div><div class="heirs" id="flh"></div><p class="small" id="fln"></p>'+slider("fle","Estate ($):",400000,2000000,50000,1200000,"")+slider("flk","Children:",0,4,1,3,"")
