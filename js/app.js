@@ -541,6 +541,93 @@ function svgw(w,h,label,body){return '<svg class="vec" viewBox="0 0 '+w+' '+h+'"
 function trio(rows){return rows.map(function(r){return '<span><b'+(r[2]?' class="'+r[2]+'"':"")+'>'+r[0]+'</b>'+r[1]+'</span>'}).join("")}
 function on2(root,sel,f){Array.prototype.forEach.call(root.querySelectorAll(sel),function(e){e.addEventListener("click",f)})}
 var WIDGETS={
+  flowwill:function(root){
+    var will=0,married=1,key="";function kf(v){return v>=1e6?"$"+nf(v/1e6,2)+"M":"$"+U.fmt(Math.round(v/1000))+"k"}
+    root.innerHTML='<div class="trio" id="flt"></div><div class="heirs" id="flh"></div><p class="small" id="fln"></p>'+slider("fle","Estate ($):",400000,2000000,50000,1200000,"")+slider("flk","Children:",0,4,1,3,"")
+      +'<div class="row"><button class="btn" data-f="1" aria-pressed="true">Married</button><button class="btn" data-f="0" aria-pressed="false">Common-law</button></div>'
+      +'<div class="row"><button class="btn" data-w="0" aria-pressed="true">No will</button><button class="btn" data-w="1" aria-pressed="false">Will: all to partner</button></div>';
+    function press(sel,v){Array.prototype.forEach.call(root.querySelectorAll("["+sel+"]"),function(b){b.setAttribute("aria-pressed",String(+b.getAttribute(sel)===v))})}
+    function draw(){
+      var E=val(root,"fle"),k=val(root,"flk"),P=[],sp,kid,n;
+      if(will){sp=E;kid=0;n="Your will decides: everything goes to your "+(married?"spouse":"partner")+", married or not.";}
+      else if(married){sp=k===0||E<=350000?E:350000+(E-350000)*(k===1?0.5:1/3);kid=k?(E-sp)/k:0;n=k?"Ontario, no will: the spouse gets the first $350,000, then "+(k===1?"half":"a third")+" of the rest. The children share what's left.":"Ontario, no will, no children: the spouse gets everything.";}
+      else{sp=0;kid=k?E/k:0;n=k?"No will: a common-law partner gets <b>nothing</b> automatically. The children split it all; the partner would have to sue for support.":"No will, no children: a common-law partner gets <b>nothing</b>. It goes to parents, then siblings.";}
+      P.push([married?"💍":"🤝",married?"Spouse":"Partner",sp]);
+      for(var i=0;i<k;i++)P.push([["👧","👦","🧒","👶"][i],"Child "+(i+1),kid]);
+      if(!will&&!married&&!k)P.push(["👵","Relatives",E]);
+      var nk=P.map(function(p){return p[1]}).join()+will+married;
+      if(nk!==key){
+        key=nk;
+        root.querySelector("#flh").innerHTML=P.map(function(p,i){return '<div class="hcol"><i class="cdr" style="animation-delay:'+(i*160)+'ms"></i><div class="hbar"><div class="hfill" style="transition-delay:'+(i*160)+'ms"></div></div><span class="he">'+p[0]+'</span><span class="hn">'+p[1]+'</span><b class="hv"></b></div>'}).join("");
+        root.querySelector("#flh").offsetWidth;
+      }
+      Array.prototype.forEach.call(root.querySelectorAll("#flh .hcol"),function(c,i){
+        c.querySelector(".hfill").style.height=(P[i][2]/E*100)+"%";c.querySelector(".hv").textContent=P[i][2]?kf(P[i][2]):"$0";c.classList.toggle("zero",!P[i][2]);
+      });
+      root.querySelector("#fln").innerHTML=n;
+      root.querySelector("#flt").innerHTML=trio([[kf(E),"estate"],[sp?kf(sp):"$0",married?"spouse":"partner",sp?"pos":"neg"],[k?kf(kid):"—","each child"]]);
+    }
+    bind(root,["fle","flk"],draw);
+    on2(root,"[data-f]",function(){married=+this.dataset.f;press("data-f",married);draw()});
+    on2(root,"[data-w]",function(){will=+this.dataset.w;press("data-w",will);draw()});
+  },
+  finaltax:function(root){
+    var sp=0,A=[["📈","RRIF",350000,157500,"The whole balance is income: about 45%"],["📊","Shares",260000,37500,"Gain $150,000 (cost $110,000): half taxable at 50%"],["🛡️","TFSA",90000,0,"Tax-free"]];
+    root.innerHTML='<div class="trio" id="ftt"></div><div id="ftr">'+A.map(function(a,i){return '<div class="ftrow"><span class="fte">'+a[0]+'<b>'+a[1]+'</b></span><div class="ftbar" style="width:'+(a[2]/350000*100)+'%"><i class="ftx"></i></div><span class="ftv"></span><span class="ftd">'+a[4]+'</span></div>'}).join("")+'</div><p class="small" id="ftn"></p>'
+      +'<div class="row"><button class="btn" data-s="0" aria-pressed="true">Leave it to adult children</button><button class="btn" data-s="1" aria-pressed="false">Leave it to a spouse</button></div>';
+    function draw(){
+      var tot=0;
+      Array.prototype.forEach.call(root.querySelectorAll(".ftrow"),function(r,i){var t=sp?0:A[i][3];tot+=t;r.querySelector(".ftx").style.width=(t/A[i][2]*100)+"%";r.querySelector(".ftv").innerHTML=U.money(A[i][2])+(t?' <b class="neg">−'+U.money(t)+'</b>':' <b class="pos">no tax now</b>')});
+      root.querySelector("#ftt").innerHTML=trio([[U.money(tot),"tax on the final return",tot?"neg":"pos"],[U.money(700000-tot),"heirs keep"],[nf(tot/7000,0)+"%","lost"]]);
+      root.querySelector("#ftn").innerHTML=sp?"Left to a spouse, the RRIF rolls into their plan and the shares' gain carries over. Nothing is taxed <b>yet</b>: it's taxed when they withdraw, sell or die.":"With no spouse, you're treated as cashing in the RRIF and selling the shares on the day you die. The red bites are the tax.";
+    }
+    on2(root,"[data-s]",function(){sp=+this.dataset.s;Array.prototype.forEach.call(root.querySelectorAll("[data-s]"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.s===sp))});draw()});
+    sp=1;draw();seq(root,[[600,function(){sp=0;draw()}]]);
+  },
+  lanes:function(root){
+    var A=[["🏦","Bank account",80000,0,0],["📊","Investments",270000,0,0],["📈","RRSP",300000,1,1],["🛡️","TFSA",60000,1,0],["☂️","Life insurance",250000,1,0]],shown=0;
+    root.innerHTML='<div class="trio" id="lnt"></div><div class="lanes" id="lnl"><div class="lh"><b>🏛️ Through the estate</b><span>probate tax · months · public</span></div><div class="lh r"><b>⚡ To a beneficiary</b><span>no probate · weeks · private</span></div>'
+      +A.map(function(a,i){return '<button class="lchip" data-i="'+i+'"><span>'+a[0]+'</span>'+a[1]+'<b>$'+U.fmt(a[2]/1000)+'k</b></button>'}).join("")+'</div><p class="small" id="lnn">Tap an account to name a beneficiary on it, or to take the name off.</p>';
+    function draw(){
+      var c=[0,0],est=0;
+      A.forEach(function(a,i){var l=a[4],el=root.querySelector('[data-i="'+i+'"]');el.style.top=(58+c[l]*50)+"px";el.style.left=l?"51%":"0";c[l]++;if(!l)est+=a[2]});
+      var tax=Math.max(0,est-50000)*0.015,all=A.reduce(function(s,a){return s+a[2]},0),save=Math.max(0,all-50000)*0.015-tax,from=shown;
+      tween(root,500,function(x){var v=from+(tax-from)*x;shown=v;root.querySelector("#lnt").innerHTML=trio([["$"+U.fmt(est/1000)+"k","through the estate"],[U.money(Math.round(v)),"probate tax","neg"],[U.money(Math.round(save)),"saved by beneficiaries","pos"]])});
+    }
+    on2(root,".lchip",function(){
+      var i=+this.dataset.i,a=A[i],el=this;
+      if(!a[3]){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");root.querySelector("#lnn").textContent="A "+a[1].toLowerCase()+" in your name alone can't name a beneficiary: it goes through the estate.";return}
+      a[4]=1-a[4];root.querySelector("#lnn").textContent=a[4]?a[1]+": beneficiary named. It skips the estate and probate.":a[1]+": no beneficiary, so it's paid to the estate and probated.";draw();
+    });
+    draw();
+  },
+  cottagetax:function(root){
+    root.innerHTML='<div class="cot">🏡 <b>The family cottage</b>, not your principal residence</div><div id="ctr"></div>'+slider("cti","Improvements, with receipts ($):",0,200000,10000,60000,"")+'<button class="btn" id="ctp">Work it out again</button>';
+    function draw(anim){
+      var I=val(root,"cti"),G=680000-180000-I,R=[["Worth at death",680000,"cb"],["− Bought for",180000,"cq"],["− Improvements",I,"cq"],["= Capital gain",G,"cg"],["× ½ = taxable",G/2,"cg"],["× 50% = tax",G/4,"cx"]];
+      root.querySelector("#ctr").innerHTML=R.map(function(r,i){return '<div class="ctrow'+(anim?" in":"")+'" style="animation-delay:'+(i*380)+'ms"><span>'+r[0]+'</span><div class="cttrk"><i class="'+r[2]+'" style="width:'+(r[1]/680000*100)+'%"></i></div><b>'+U.money(r[1])+'</b></div>'}).join("");
+    }
+    root.querySelector("#cti").addEventListener("input",function(){draw(0)});
+    root.querySelector("#ctp").addEventListener("click",function(){draw(1)});
+    draw(1);
+  },
+  fairsplit:function(root){
+    var S=[
+      [[450,0,0,0],[0,300,0,150],[0,0,300,150],"<b>Looks equal:</b> $450k each. Child 1 gets the cottage, child 2 the RRSP, child 3 the TFSA, and cash evens it out."],
+      [[450,0,0,0],[0,165,0,150],[0,0,300,150],"<b>After tax:</b> the RRSP is taxed as income at death (about 45%, $135k). Child 2's share is really worth $315k."],
+      [[450,0,0,5],[0,165,0,290],[0,0,300,155],"<b>Fixed:</b> count the RRSP after tax and share the cash to match. Everyone ends up with $455k."]],cur=-1;
+    var K=["cott","rrsp","tfsa","cash"],L=["🏡 Cottage","📈 RRSP","🛡️ TFSA","💵 Cash"];
+    root.innerHTML='<p class="lg">'+L.map(function(l,i){return '<span class="sw '+K[i]+'"></span>'+l}).join(" ")+'</p><div class="kids">'+[1,2,3].map(function(n){return '<div class="kid"><b class="kt"></b><div class="kst">'+K.map(function(k){return '<i class="'+k+'"></i>'}).join("")+'</div><span>Child '+n+'</span></div>'}).join("")+'</div><p class="small" id="fsn"></p>'
+      +'<div class="pre3"><button class="btn" data-s="0">Looks equal</button><button class="btn" data-s="1">After tax</button><button class="btn" data-s="2">Fix it</button></div>';
+    function go(s){
+      cur=s;var st=S[s];
+      Array.prototype.forEach.call(root.querySelectorAll(".kid"),function(kd,j){var tot=0;Array.prototype.forEach.call(kd.querySelectorAll(".kst i"),function(e,q){e.style.height=(st[j][q]*0.3)+"px";tot+=st[j][q]});kd.querySelector(".kt").textContent="$"+tot+"k";kd.classList.toggle("short",tot<450)});
+      root.querySelector("#fsn").innerHTML=st[3];
+      Array.prototype.forEach.call(root.querySelectorAll("[data-s]"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.s===s))});
+    }
+    on2(root,"[data-s]",function(){root._sq=(root._sq||0)+1;go(+this.dataset.s)});
+    go(0);seq(root,[[2200,function(){go(1)}],[2800,function(){go(2)}]]);
+  },
   wacc:function(root){
     var rE=11,rD=6.5,PR=[["Spin-off",6.5],["Warehouse",7.5],["Store",8.8],["App",9.6],["Robots",11.5]],first=1;
     root.innerHTML='<div class="trio" id="wct"></div><div class="cap" id="wcs"></div><div id="wcg"></div>'+slider("wcd","Funded by debt:",0,70,5,40,"%")+slider("wcx","Tax rate:",0,40,1,25,"%")
@@ -942,23 +1029,8 @@ var WIDGETS={
     root.querySelector("#wbs").addEventListener("click",function(){shock=1;if(RMOTION){tick();draw()}});
     draw();if(!RMOTION)requestAnimationFrame(frame);
   },
-  intestate:function(root){
-    root.innerHTML='<div id="itg"></div>'+slider("ite","Estate ($):",100000,2000000,50000,950000,"")+slider("itk","Children:",0,4,1,2,"");
-    bind(root,["ite","itk"],function(){
-      var E=val(root,"ite"),k=val(root,"itk"),sp=k===0||E<=350000?E:350000+(E-350000)*(k===1?0.5:1/3),each=k?(E-sp)/k:0,parts=[["Spouse",Math.round(sp),"fc1"]];
-      for(var i=1;i<=k;i++)parts.push(["Child "+i,Math.round(each),i%2?"fc2":"fgood"]);
-      root.querySelector("#itg").innerHTML=figN({k:"split",parts:parts,u:"$",total:"Estate",
-        note:"Ontario, married spouse, no will. A common-law partner would get nothing under these rules; with no spouse, the children split it all."});
-    });
-  },
-  deathtax:function(root){
-    root.innerHTML='<div id="dtg"></div>'+slider("dtr","RRSP or RRIF ($):",0,1000000,25000,400000,"")+slider("dtg2","Unrealized capital gains ($):",0,1000000,25000,200000,"");
-    bind(root,["dtr","dtg2"],function(){
-      var R=val(root,"dtr"),G=val(root,"dtg2"),tr=Math.round(R*0.45),tg=Math.round(G*0.5*0.5);
-      root.querySelector("#dtg").innerHTML=figN({k:"bars",items:[["Tax on the RRSP/RRIF",tr,"fbad"],["Tax on gains",tg,"fc2"],["Left to a spouse",0,"fgood"]],u:"$",lw:140,max:450000,
-        note:"Rough: RRSP/RRIF taxed at a 45% average, gains ½ taxable at 50%. Total with no spouse: "+U.money(tr+tg)+". Left to a spouse, both roll over: $0 now."});
-    });
-  },
+
+
   npvprof:function(root){
     var A=[-1000,1000,200,50],B=[-1000,100,300,1050];
     function npv(c,r){return c.reduce(function(s,x,i){return s+x/Math.pow(1+r,i)},0)}

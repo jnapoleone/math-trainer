@@ -3697,23 +3697,23 @@ var SKILLS={
     return{t:"num",q:"Ontario example, no will: a married spouse gets the first $350,000, then "+(n===1?"half":"a third")+" of the rest (with "+(n===1?"one child":n+" children")+"). The estate is "+money(E)+". How much does the spouse get?",a:a,pre:"$",tol:1,
       fig:{k:"split",parts:[["Spouse: first $350,000",350000,"fc1"],["The rest",E-350000,"fmuted"]],u:"$",total:"Estate"},
       hints:[[Math.round(E*f),"The spouse gets $350,000 first, then "+(n===1?"half":"a third")+" of what's left."],[350000,"Add the spouse's share of the remaining "+money(E-350000)+"."]],
-      why:"$350,000 + "+(n===1?"½":"⅓")+" × "+money(E-350000)+" = "+money(a)};
+      why:"The spouse gets the first $350,000<br>The rest: "+money(E)+" − $350,000 = "+money(E-350000)+"<br>Spouse's share of it: "+(n===1?"½":"⅓")+" × "+money(E-350000)+" = "+money(a-350000)+"<br>Total: $350,000 + "+money(a-350000)+" = "+money(a)};
   },
   function(){
     var E=pick([650000,950000,1250000]),n=pick([2,3,4]),a=Math.round((E-350000)*2/3/n);
     return{t:"num",q:"Same rules, "+n+" children: the spouse gets $350,000 plus a third of the rest; the children split the other two thirds equally. The estate is "+money(E)+". How much does each child get?",a:a,pre:"$",tol:1,
       hints:[[Math.round(E/n),"First take out the spouse's $350,000 and their third."],[Math.round((E-350000)*2/3),"That's all the children together. Split it "+n+" ways."]],
-      why:"⅔ × "+money(E-350000)+" = "+money(Math.round((E-350000)*2/3))+", ÷ "+n+" = "+money(a)};
+      why:"The rest after $350,000: "+money(E-350000)+"<br>The children share ⅔ of it: "+money(Math.round((E-350000)*2/3))+"<br>Each: "+money(Math.round((E-350000)*2/3))+" ÷ "+n+" = "+money(a)};
   },
   function(){
     return choice("In Ontario, someone dies with no will. Their common-law partner of 15 years: what do they inherit under the intestacy rules?","Nothing automatically: they'd have to go to court for support",
       [["The same as a married spouse","Ontario's intestacy rules only cover married spouses."],["Half the estate","There's no automatic share for a common-law partner."]],
-      "One of the strongest reasons for a will if you're not married. Rules differ by province: some do include common-law partners.");
+      "Ontario's intestacy rules cover married spouses only<br>A common-law partner gets nothing automatically<br>A will is the fix (rules differ by province)");
   },
   function(){
     var c=pick([["Who carries out your will: gathering assets, paying debts and taxes, and handing out what's left?","Your executor (in Ontario, the estate trustee)",[["Your lawyer, automatically","A lawyer can help, but you name the executor."],["The government","Only if nobody suitable applies."]]],
       ["Your children are 4 and 7. Where do you name who should raise them if you die?","In your will",[["In a power of attorney","Those cover you while you're alive but unable to decide."],["Nowhere: the court always decides","A court makes the final call, but your choice in the will carries a lot of weight."]]]]);
-    return choice(c[0],c[1],c[2],"A will names the executor and a guardian for minor children, and says who gets what.");
+    return choice(c[0],c[1],c[2],"A will does three jobs:<br>says who gets what<br>names an executor (estate trustee)<br>names a guardian for minor children");
   }
 ]},
 
@@ -3721,27 +3721,27 @@ var SKILLS={
   function(){
     var A=pick([50000,100000,200000]),V=A+pick([100000,200000,400000]),a=(V-A)/2;
     return{t:"num",q:"At death you're treated as selling everything (a deemed disposition). Your non-registered shares cost "+money(A)+" and are worth "+money(V)+". Half of a capital gain is taxable. What's the taxable capital gain?",a:a,pre:"$",
-      hints:[[V/2,"The gain is value minus cost: "+fmt(V)+" − "+fmt(A)+"."],[V-A,"Only half of a capital gain is taxable."]],why:"("+money(V)+" − "+money(A)+") × ½ = "+money(a)};
+      hints:[[V/2,"The gain is value minus cost: "+fmt(V)+" − "+fmt(A)+"."],[V-A,"Only half of a capital gain is taxable."]],why:"Gain: "+money(V)+" − "+money(A)+" = "+money(V-A)+"<br>Half is taxable: "+money(a)};
   },
   function(){
     var G=pick([200000,300000,500000]),t=pick([45,50,53]),a=r2(G/2*t/100);
     return{t:"num",q:"A "+money(G)+" capital gain is triggered at death. Half is taxable, at a "+t+"% marginal rate. How much tax?",a:a,pre:"$",
-      hints:[[r2(G*t/100),"Only half of the gain is taxed."]],why:money(G)+" × ½ × "+t+"% = "+money(a)};
+      hints:[[r2(G*t/100),"Only half of the gain is taxed."]],why:"Half is taxable: "+money(G)+" × ½ = "+money(G/2)+"<br>Tax: "+money(G/2)+" × "+t+"% = "+money(a)};
   },
   function(){
     var B=pick([300000,500000,800000]),t=pick([40,45,48]),a=B*t/100;
     return{t:"num",q:"A RRIF of "+money(B)+" goes to adult children, not a spouse. The whole balance is income on the final tax return, taxed at an average of about "+t+"%. How much tax?",a:a,pre:"$",
-      hints:[[B/2*t/100,"RRIF money isn't a capital gain: all of it is income."]],why:money(B)+" × "+t+"% = "+money(a)+". A huge final income pushes most of it into top brackets."};
+      hints:[[B/2*t/100,"RRIF money isn't a capital gain: all of it is income."]],why:"All of a RRIF is income, not a capital gain<br>Tax: "+money(B)+" × "+t+"% = "+money(a)};
   },
   function(){
     return choice("Which account usually creates the biggest tax bill at death, if there's no spouse to roll it to?","The RRSP or RRIF: the whole balance counts as income",
       [["The TFSA","TFSA balances pass tax-free (only growth after death is taxable)."],["A non-registered account","Only the gains are taxed, and only half of them."]],
-      "Left to a spouse, an RRSP or RRIF can roll over tax-deferred to their own plan.");
+      "RRSP/RRIF: the whole balance is income on the final return<br>Capital gains: only half is taxable<br>TFSA: tax-free");
   },
   function(){
     return choice("You leave your RRSP to your spouse. What happens to the tax?","It rolls into their RRSP or RRIF and is taxed later, when they withdraw",
       [["It's all taxed on your final return","That's what happens without a spouse (or eligible dependent)."],["It's tax-free forever","It's deferred, not forgiven."]],
-      "Spousal rollovers also apply to capital property: the gain is deferred until the spouse sells or dies.");
+      "Left to a spouse, the RRSP rolls into their plan<br>No tax now: it's deferred, not forgiven<br>They pay it as they withdraw, or at their death");
   }
 ]},
 
@@ -3749,22 +3749,22 @@ var SKILLS={
   function(){
     var E=pick([300000,500000,850000,1200000]),a=r2((E-50000)*0.015);
     return{t:"num",q:"Ontario's estate administration tax (probate): nothing on the first $50,000, then 1.5% of the rest. An estate going through probate is worth "+money(E)+". How much tax?",a:a,pre:"$",
-      hints:[[r2(E*0.015),"The first $50,000 is free."]],why:"1.5% × ("+money(E)+" − $50,000) = "+money(a)};
+      hints:[[r2(E*0.015),"The first $50,000 is free."]],why:"The first $50,000 is free: "+money(E)+" − $50,000 = "+money(E-50000)+"<br>1.5% of that: "+money(E-50000)+" × 0.015 = "+money(a)};
   },
   function(){
     var R=pick([200000,400000,600000]),a=r2(R*0.015);
     return{t:"num",q:"Your "+money(R)+" RRSP names your daughter as beneficiary, so it goes straight to her instead of through your estate. At Ontario's 1.5% probate rate, how much probate does that avoid?",a:a,pre:"$",
-      hints:[[r2(R*0.15),"1.5% is 0.015, not 0.15."]],why:money(R)+" × 1.5% = "+money(a)+". (Income tax on the RRSP is still owed by the estate.)"};
+      hints:[[r2(R*0.15),"1.5% is 0.015, not 0.15."]],why:"The RRSP skips the estate, so no probate on it<br>Probate avoided: "+money(R)+" × 0.015 = "+money(a)+"<br>(Income tax on the RRSP is still owed.)"};
   },
   function(){
     return choice("Which of these passes outside your estate, avoiding probate?","An RRSP with a named beneficiary",
       [["A non-registered account in your name alone","It goes through your estate under your will."],["Your car, left to a friend in your will","Anything distributed by the will goes through the estate."]],
-      "Named beneficiaries on RRSPs, RRIFs, TFSAs and life insurance, and joint ownership with right of survivorship, skip the estate. (In Quebec, notarial wills don't need probate at all.)");
+      "A named beneficiary means the RRSP is paid straight to them<br>So it never enters the estate and skips probate<br>Anything handed out by the will goes through the estate");
   },
   function(){
     return choice("To avoid probate, a parent adds an adult child to their investment account as a joint owner. What's the main risk?","The child's creditors or a divorce could reach the money, and siblings may fight over it",
       [["None: it's the standard way to avoid probate","It can backfire: the child legally co-owns it."],["The account becomes taxable to the child","Tax stays with the parent in most cases. The legal risks are the issue."]],
-      "Probate is 1.5% in Ontario. Saving it can cost far more if things go wrong. Get advice before using joint ownership.");
+      "A joint owner legally co-owns the account<br>Their creditors or ex-spouse may reach it, and siblings may dispute it<br>That can cost far more than 1.5% probate");
   }
 ]},
 
@@ -3772,23 +3772,23 @@ var SKILLS={
   function(){
     var A=pick([150000,200000,300000]),V=A+pick([300000,400000,600000]),t=pick([50,53]),a=r2((V-A)/2*t/100);
     return{t:"num",q:"A family cottage cost "+money(A)+" and is worth "+money(V)+" at death. It isn't your principal residence. Half the gain is taxable at "+t+"%. How much tax is owed?",a:a,pre:"$",
-      hints:[[r2((V-A)*t/100),"Only half the gain is taxable."],[r2(V/2*t/100),"Tax the gain, not the whole value: "+fmt(V)+" − "+fmt(A)+"."]],why:"("+money(V)+" − "+money(A)+") × ½ × "+t+"% = "+money(a)};
+      hints:[[r2((V-A)*t/100),"Only half the gain is taxable."],[r2(V/2*t/100),"Tax the gain, not the whole value: "+fmt(V)+" − "+fmt(A)+"."]],why:"Gain: "+money(V)+" − "+money(A)+" = "+money(V-A)+"<br>Half is taxable: "+money((V-A)/2)+"<br>Tax: "+money((V-A)/2)+" × "+t+"% = "+money(a)};
   },
   function(){
     var A=pick([150000,200000]),R=pick([30000,50000,80000]),V=pick([550000,650000]),a=V-A-R;
     return{t:"num",q:"A cottage cost "+money(A)+". You later spent "+money(R)+" on a new wing (a capital improvement, which adds to its cost base). It's worth "+money(V)+". What's the capital gain?",a:a,pre:"$",
-      hints:[[V-A,"Improvements add to the cost base: subtract the "+money(R)+" too."]],why:money(V)+" − ("+money(A)+" + "+money(R)+") = "+money(a)+". Keep renovation receipts."};
+      hints:[[V-A,"Improvements add to the cost base: subtract the "+money(R)+" too."]],why:"Cost base: "+money(A)+" + "+money(R)+" = "+money(A+R)+"<br>Gain: "+money(V)+" − "+money(A+R)+" = "+money(a)};
   },
   function(){
     var G=pick([400000,600000,900000]);
     return choice("Your family home, designated as your principal residence for every year you owned it, has gained "+money(G)+". How much capital gains tax is owed at death?","$0",
       [[money(G*0.25),"That's what an ordinary half-taxable gain might cost. The principal residence exemption removes it."],[money(G*0.5),"The principal residence exemption covers the whole gain."]],
-      "A family can designate one property per year. Usually that's the home, but it can be the cottage if its gain per year is bigger.");
+      "Designated for every year owned, so the whole gain is exempt<br>Tax owed: $0<br>(A family can designate one property per year.)");
   },
   function(){
     return choice("You own a home and a cottage. Only one can be your principal residence for a given year. Which should you usually designate?","Whichever has the bigger gain per year owned",
       [["Always the home you live in most","You can designate any property you ordinarily inhabit, including a cottage."],["Whichever is worth more","Value doesn't matter: the exemption shelters gains, so pick the bigger gain per year."]],
-      "A last-to-die life insurance policy is also commonly used to pay the tax on a cottage, so it doesn't have to be sold.");
+      "The exemption shelters gains, year by year<br>So use it on the property gaining the most each year<br>Divide each gain by the years owned and compare");
   }
 ]},
 
@@ -3796,22 +3796,22 @@ var SKILLS={
   function(){
     var T=pick([1200000,1500000,1800000]),n=3,C=pick([300000,400000]),a=Math.round(T/n-C);
     return{t:"num",q:"Your estate is worth "+money(T)+" in total, including a cottage worth "+money(C)+" that goes to one of your "+n+" children. To keep it equal, how much cash should that child get on top of the cottage?",a:a,pre:"$",tol:1,
-      hints:[[Math.round(T/n),"That's each child's equal share. The cottage counts toward it."]],why:money(T)+" ÷ "+n+" = "+money(Math.round(T/n))+" each. Cottage "+money(C)+", plus "+money(a)+" cash."};
+      hints:[[Math.round(T/n),"That's each child's equal share. The cottage counts toward it."]],why:"Equal share: "+money(T)+" ÷ "+n+" = "+money(Math.round(T/n))+"<br>The cottage counts toward it: "+money(Math.round(T/n))+" − "+money(C)+" = "+money(a)+" in cash"};
   },
   function(){
     var A=pick([20000,50000]),V=A+pick([30000,60000,100000]),a=(V-A)/2;
     return{t:"num",q:"While alive, you give your adult son stock worth "+money(V)+" that you bought for "+money(A)+". Gifting it counts as selling it at today's value. What's your taxable capital gain?",a:a,pre:"$",
-      hints:[[0,"There's no gift tax, but a gift of appreciated property triggers your capital gain."],[V-A,"Only half of a capital gain is taxable."]],why:"("+money(V)+" − "+money(A)+") × ½ = "+money(a)};
+      hints:[[0,"There's no gift tax, but a gift of appreciated property triggers your capital gain."],[V-A,"Only half of a capital gain is taxable."]],why:"A gift counts as a sale at today's value<br>Gain: "+money(V)+" − "+money(A)+" = "+money(V-A)+"<br>Half is taxable: "+money(a)};
   },
   function(){
     return choice("Does Canada have a gift tax or an inheritance tax?","No, but gifting or dying with appreciated assets counts as selling them",
       [["Yes: 40% on gifts above $10,000","That resembles the US system, not Canada's."],["Only on gifts to non-family","Canada has no gift tax at all."]],
-      "Cash gifts to adult children are tax-free. Gifts to a spouse or minor children can bring attribution rules: income may be taxed back to you.");
+      "No gift tax and no inheritance tax in Canada<br>But gifting or dying with assets that grew counts as selling them<br>So the gain is taxed on your return");
   },
   function(){
     return choice("When should you review your will and beneficiary designations?","After big life changes: marriage, separation, a child, a move to another province",
       [["Only once, when you write it","Life changes can make an old will wrong, or partly invalid."],["Every year, by law","There's no legal requirement; review it when life changes."]],
-      "Check that beneficiary designations match the will. A designation on an RRSP usually beats the will for that account.");
+      "Marriage, separation, children or a move can make an old will wrong<br>Review the will and beneficiary designations after each one<br>(An RRSP's designation usually beats the will for that account.)");
   }
 ]}
 
@@ -6178,47 +6178,49 @@ var UNITS=[
 {id:"est",title:"Estate planning and wills",blurb:"What happens to your money when you die: wills, taxes at death, probate, homes and cottages, and fair shares (Canadian rules, Ontario examples).",lessons:[
 
 {id:"est-1",title:"Why a will matters",skill:"est-will",steps:[
-  {t:"read",html:"<p>A <b>will</b> says who gets what, names an <b>executor</b> (estate trustee in Ontario) to carry it out, and names a <b>guardian</b> for minor children.</p><p>Without one, you die <b>intestate</b> and provincial rules decide. Ontario's, as an example:</p><p>• Married spouse, no children: the spouse gets everything.<br>• Spouse and children: the spouse gets the first <b>$350,000</b>, then half the rest (one child) or a third (two or more). The children share what's left.<br>• <b>Common-law partners get nothing</b> automatically.</p><p>Rules differ by province. This is general information, not legal advice.</p>",
+  {t:"read",html:"<p>Everything you've saved in this course ends up somewhere. Without a plan, the province, the tax rules and the courts decide where, and the result can surprise your family.</p><p><b>Who gets your money without a will? What's taxed when you die? How do you skip probate? What about the cottage? And how do you split things fairly?</b></p><p>Canadian rules, with Ontario as the example. General information, not legal advice.</p>"},
+  {t:"read",html:"<p>A <b>will</b> says who gets what, names an <b>executor</b> (in Ontario, the estate trustee) to carry it out, and names a <b>guardian</b> for minor children.</p><p>Without one, you die <b>intestate</b> and provincial rules decide. Ontario's:</p><p>• Married spouse, no children: the spouse gets everything.<br>• Spouse and children: the spouse gets the first <b>$350,000</b>, then half the rest (one child) or a third (two or more). The children share what's left.<br>• <b>Common-law partners get nothing</b> automatically.</p><p>Watch where the money goes, then flip to common-law:</p>",widget:"flowwill"},
+  {t:"read",html:we("No will: $1,000,000 estate, a married spouse and one child",["The spouse gets the first $350,000","The rest: 1,000,000 − 350,000 = $650,000","One child, so the spouse gets half of it: $325,000","Spouse: 350,000 + 325,000 = <b>$675,000</b>; the child gets <b>$325,000</b>"])+"<p>With two or more children, the spouse gets a third of the rest instead, and the children split the other two thirds.</p>",
     code:"const share = kids === 1 ? 1/2 : 1/3;\nconst spouse = 350000\n  + (estate - 350000) * share;"},
-  {t:"read",html:"<p>Slide the estate size and number of children to see the Ontario split with no will:</p>",widget:"intestate"},
-  {t:"num",q:"No will, Ontario. A $950,000 estate, a married spouse and two children. How much does the spouse get?",a:550000,pre:"$",hints:[[316666.67,"The spouse gets $350,000 first."],[350000,"Plus a third of the remaining $600,000."]],why:"$350,000 + ⅓ × $600,000 = $550,000. Each child gets $200,000."},
+  {t:"num",q:"No will, Ontario. A $950,000 estate, a married spouse and two children. How much does the spouse get?",a:550000,pre:"$",hints:[[316666.67,"The spouse gets $350,000 first."],[350000,"Plus a third of the remaining $600,000."]],why:"The spouse gets the first $350,000<br>The rest: 950,000 − 350,000 = $600,000<br>Two children, so the spouse gets a third: $200,000<br>Spouse: 350,000 + 200,000 = $550,000 (each child gets $200,000)"},
   {t:"read",html:"<p>Also part of an estate plan: <b>powers of attorney</b>, for property and for personal care. They name who decides for you if you're alive but can't decide yourself, after a stroke, say. A will does nothing until you die.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"est-2",title:"Taxes at death",skill:"est-tax",steps:[
-  {t:"read",html:"<p>Canada has no inheritance tax, but your final tax return can be large:</p><p>• <b>Deemed disposition</b>: you're treated as selling everything at market value. Half of each capital gain is taxable.<br>• <b>RRSPs and RRIFs</b>: the whole balance counts as income that year, often taxed at top rates.<br>• <b>TFSAs</b>: pass tax-free.</p><p>Leaving things to a <b>spouse</b> defers it: RRSPs roll into their plan and gains carry over, taxed only when they sell or die.</p>",
-    fig:{k:"bars",items:[["RRIF $400,000",180000,"fbad"],["Stock gain $200,000",50000,"fc2"],["TFSA $100,000",0,"fgood"]],u:"$",lw:132,note:"Rough tax at death with no spouse (RRIF at ~45% average; gain ½ taxable at 50%)"}},
-  {t:"num",q:"Your non-registered shares have a $300,000 gain at death. Half is taxable, at 50%. How much tax?",a:75000,pre:"$",hints:[[150000,"Only half of the gain is taxable."]],why:"$300,000 × ½ × 50% = $75,000"},
-  {t:"read",html:"<p>Try your own mix:</p>",widget:"deathtax"},
+  {t:"read",html:"<p>Canada has no inheritance tax, but your <b>final tax return</b> can be large:</p><p>• <b>Deemed disposition</b>: you're treated as selling everything at market value. Half of each capital gain is taxable.<br>• <b>RRSPs and RRIFs</b>: the whole balance counts as income that year, often at top rates.<br>• <b>TFSAs</b>: pass tax-free.</p><p>Leaving things to a <b>spouse</b> defers the tax: RRSPs roll into their plan and gains carry over. Watch the bites:</p>",widget:"finaltax"},
+  {t:"read",html:we("Shares cost $80,000 and are worth $230,000 at death; 48% tax rate",["Gain: 230,000 − 80,000 = $150,000","Half is taxable: $75,000","Tax: 75,000 × 48% = <b>$36,000</b>"])+we("A $250,000 RRIF left to adult children, taxed at about 42% on average",["All of it is income: 250,000 × 42% = <b>$105,000</b>"])},
+  {t:"num",q:"Your non-registered shares have a $300,000 gain at death. Half is taxable, at 50%. How much tax?",a:75000,pre:"$",hints:[[150000,"Only half of the gain is taxable."]],why:"Half is taxable: 300,000 × ½ = $150,000<br>Tax: 150,000 × 50% = $75,000"},
   {t:"gen",n:3}
 ]},
 
 {id:"est-3",title:"Probate and beneficiaries",skill:"est-prob",steps:[
-  {t:"read",html:"<p><b>Probate</b> is the court confirming the will and the executor. Provinces charge a fee or tax on assets that pass through the estate. Ontario's estate administration tax: nothing on the first $50,000, then <b>1.5%</b>.</p><p>Some assets <b>skip the estate</b>, and so skip probate:</p><p>• RRSPs, RRIFs, TFSAs and life insurance with a <b>named beneficiary</b>.<br>• Property held <b>jointly with right of survivorship</b> (common for spouses).</p><p>They're also paid out faster, and stay private: a probated will becomes a public record.</p>",
-    fig:{k:"split",parts:[["Named beneficiaries: no probate",600000,"fgood"],["Through the estate: probate",400000,"fc1"]],u:"$",total:"Everything you own"},
+  {t:"read",html:"<p><b>Probate</b> is the court confirming the will and the executor. Provinces charge a fee or tax on assets that pass through the estate. Ontario's estate administration tax: nothing on the first $50,000, then <b>1.5%</b>.</p>"+we("A $700,000 estate goes through probate",["The first $50,000 is free: 700,000 − 50,000 = $650,000","1.5% of that: 650,000 × 0.015 = <b>$9,750</b>"]),
     code:"const probate = 0.015\n  * Math.max(0, estate - 50000);"},
-  {fig:{k:"split",parts:[["Named beneficiaries: no probate",600000,"fgood"],["Through the estate: probate",400000,"fc1"]],u:"$",total:"Everything you own"},t:"num",q:"From the chart: $400,000 goes through the estate. What's Ontario's probate tax on it?",a:5250,pre:"$",hints:[[6000,"The first $50,000 is free."]],why:"1.5% × $350,000 = $5,250. Had everything gone through the estate: 1.5% × $950,000 = $14,250."},
+  {t:"read",html:"<p>Some assets <b>skip the estate</b>, and so skip probate:</p><p>• RRSPs, RRIFs, TFSAs and life insurance with a <b>named beneficiary</b>.<br>• Property held <b>jointly with right of survivorship</b> (common for spouses).</p><p>They're paid out faster and stay private, too: a probated will becomes a public record. Move the accounts across:</p>",widget:"lanes"},
+  {t:"num",q:"$400,000 of your assets goes through your estate; the rest has named beneficiaries. What's Ontario's probate tax?",a:5250,pre:"$",hints:[[6000,"The first $50,000 is free."]],why:"The first $50,000 is free: 400,000 − 50,000 = $350,000<br>1.5% of that: 350,000 × 0.015 = $5,250"},
   {t:"read",html:"<p>Be careful with tricks to dodge probate. Adding an adult child as joint owner of your accounts can expose the money to their creditors or divorce, and cause fights among siblings. Saving 1.5% isn't worth that. Get advice.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"est-4",title:"Homes, cottages and the tax bill",skill:"est-home",steps:[
-  {t:"read",html:"<p>Your <b>principal residence</b> is usually exempt from capital gains tax. A family can designate one property per year.</p><p>A <b>cottage</b> that isn't designated is taxed like any other gain at death: half the gain is taxable. A big tax bill can force a sale. Common fixes:</p><p>• Keep receipts: <b>capital improvements</b> (a new roof, an addition) add to the cost base and shrink the gain.<br>• Designate the property with the bigger <b>gain per year</b> as the principal residence.<br>• A <b>last-to-die life insurance</b> policy sized to pay the tax.</p>",
-    fig:{k:"wf",items:[["Worth at death",700000],["Bought for",-200000],["Improvements",-50000]],total:"Gain",u:"$"}},
-  {fig:{k:"wf",items:[["Worth at death",700000],["Bought for",-200000],["Improvements",-50000]],total:"Gain",u:"$"},t:"num",q:"From the chart: a $450,000 gain on a cottage, half taxable at 50%. How much tax is owed?",a:112500,pre:"$",hints:[[225000,"Only half the gain is taxable. Then apply 50%."]],why:"$450,000 × ½ × 50% = $112,500"},
+  {t:"read",html:"<p>Your <b>principal residence</b> is usually exempt from capital gains tax. A family can designate one property per year.</p><p>A <b>cottage</b> that isn't designated is taxed like any other gain at death: half the gain is taxable. <b>Capital improvements</b> (a new roof, an addition) add to the cost base and shrink the gain, so keep the receipts. Watch the gain turn into a tax bill:</p>",widget:"cottagetax"},
+  {t:"read",html:we("Cottage bought for $250,000, $40,000 of improvements, worth $720,000; 53% tax rate",["Cost base: 250,000 + 40,000 = $290,000","Gain: 720,000 − 290,000 = $430,000","Half is taxable: $215,000","Tax: 215,000 × 53% = <b>$113,950</b>"])},
+  {t:"num",q:"A cottage worth $700,000 at death was bought for $200,000, with $50,000 of improvements. Half the gain is taxable, at 50%. How much tax is owed?",a:112500,pre:"$",hints:[[225000,"Only half the gain is taxable. Then apply 50%."],[125000,"Improvements add to the cost base: subtract the $50,000 too."]],why:"Cost base: 200,000 + 50,000 = $250,000<br>Gain: 700,000 − 250,000 = $450,000<br>Half is taxable: $225,000<br>Tax: 225,000 × 50% = $112,500"},
+  {t:"read",html:"<p>Own a home and a cottage? Only one can be the principal residence for a given year, so pick the one with the bigger <b>gain per year</b>.</p>"+we("Home: $300,000 gain over 20 years. Cottage: $280,000 gain over 10 years.",["Home: 300,000 ÷ 20 = $15,000 a year","Cottage: 280,000 ÷ 10 = $28,000 a year","Designate the <b>cottage</b> for the years you owned both"])+"<p>Another common fix: a <b>last-to-die life insurance</b> policy sized to pay the tax, so the family doesn't have to sell.</p>"},
   {t:"gen",n:3}
 ]},
 
 {id:"est-5",title:"Fair shares and gifts",skill:"est-share",steps:[
-  {t:"read",html:"<p><b>Equal isn't always simple.</b> If one child gets the cottage, count its value toward their share and top up the others with cash. Also remember the tax: an RRSP left to one child and a TFSA to another may look equal but aren't. The estate pays the RRSP's tax, out of everyone's share.</p>",
-    fig:{k:"bars",items:[["Child 1: cottage + cash",500000,"fc1"],["Child 2: cash",500000,"fc2"],["Child 3: cash",500000,"fc2"]],u:"$",lw:150,note:"$1,500,000 estate; the cottage is worth $400,000"}},
-  {fig:{k:"bars",items:[["Child 1: cottage + cash",500000,"fc1"],["Child 2: cash",500000,"fc2"],["Child 3: cash",500000,"fc2"]],u:"$",lw:150,note:"$1,500,000 estate; the cottage is worth $400,000"},t:"num",q:"From the chart: how much cash goes to child 1 along with the $400,000 cottage?",a:100000,pre:"$",hints:[[500000,"That's the full equal share. The cottage counts toward it."]],why:"$500,000 − $400,000 = $100,000"},
-  {t:"read",html:"<p><b>Gifts while alive</b>: Canada has no gift tax. Cash gifts to adult children are simply tax-free, and you get to see them used. But giving away appreciated property (shares, a cottage) counts as selling it, so you pay tax on the gain. Gifts to a spouse or minor child can trigger attribution rules, taxing the income back to you.</p><p>Review your will and beneficiary designations after big changes: marriage, separation, children, a move.</p>"},
+  {t:"read",html:"<p><b>Equal isn't always simple.</b> If one child gets the cottage, count its value toward their share and top up the others with cash.</p>"+we("A $2,100,000 estate, 3 children; child 1 gets the $500,000 cottage",["Equal share: 2,100,000 ÷ 3 = $700,000","Child 1: cottage $500,000 + cash 700,000 − 500,000 = <b>$200,000</b>","Children 2 and 3: $700,000 each"])},
+  {t:"read",html:"<p>The trap: accounts with different tax. An RRSP and a TFSA with the same balance aren't worth the same, because the RRSP is taxed at death and the TFSA isn't. Watch:</p>",widget:"fairsplit"},
+  {t:"num",q:"Your estate is $1,500,000 in total, including a $400,000 cottage going to one of your 3 children. To keep things equal, how much cash should that child get on top of the cottage?",a:100000,pre:"$",hints:[[500000,"That's the full equal share. The cottage counts toward it."]],why:"Equal share: 1,500,000 ÷ 3 = $500,000<br>The cottage counts toward it: 500,000 − 400,000 = $100,000 in cash"},
+  {t:"read",html:"<p><b>Gifts while alive</b>: Canada has no gift tax. Cash gifts to adult children are simply tax-free, and you get to see them used. But giving away property that has grown in value counts as selling it, so you pay tax on the gain.</p>"+we("You give your daughter shares you bought for $15,000, now worth $45,000",["Treated as a sale: gain 45,000 − 15,000 = $30,000","Half is taxable: <b>$15,000</b> on your return"])+"<p>Gifts to a spouse or minor child can trigger <b>attribution rules</b>, taxing the income back to you. Review your will and beneficiaries after big changes: marriage, separation, children, a move.</p>"},
   {t:"gen",n:3}
 ]}
 
 ]},
+
 
 {id:"mix",title:"Mixed review",blurb:"Questions drawn from across the course, weighted toward the skills you miss most. Replay these any time.",lessons:[
 
