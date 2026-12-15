@@ -612,7 +612,7 @@ var WIDGETS={
     });
   },
   rdspmatch:function(root){
-    root.innerHTML='<div id="rdg"></div>'+slider("rdc","Put in this year ($):",0,2500,50,1500,"");
+    root.innerHTML='<div id="rdg"></div>'+slider("rdc","Put in this year ($):",0,2500,50,900,"");
     bind(root,["rdc"],function(){
       var c=val(root,"rdc"),lo=3*Math.min(c,500)+2*Math.min(Math.max(c-500,0),1000),hi=Math.min(c,1000);
       root.querySelector("#rdg").innerHTML=figN({k:"bars",items:[["You put in",c,"fc1"],["Grant, lower income",lo,"fgood"],["Grant, higher income",hi,"fc2"]],u:"$",lw:140,max:3500,note:"Lower income: 300% on the first $500, then 200% on the next $1,000. Higher income: 100% on the first $1,000."});
